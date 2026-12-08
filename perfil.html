@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>LUMEN HUB — Mi Perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-body: #090714;
+      --bg-surface: #131024;
+      --bg-surface-2: #1B1633;
+      --bg-input: #17122B;
+      --border-color: rgba(167, 139, 250, 0.16);
+      --border-strong: rgba(167, 139, 250, 0.30);
+      --text-primary: #F8FAFC;
+      --text-secondary: #B5AFD1;
+      --text-muted: #7C759C;
+
+      --accent-purple: #7C3AED;
+      --accent-purple-bright: #A78BFA;
+      --accent-purple-soft: rgba(139, 92, 246, 0.16);
+      --accent-cyan: #22D3EE;
+      --accent-emerald: #10B981;
+      --accent-amber: #F59E0B;
+      --accent-rose: #F43F5E;
+
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { font-size: 15px; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient Orbs (Same Dark Palette as index.html & login.html) */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.44;
+    }
+
+    .bg-orb-1 {
+      width: 380px;
+      height: 380px;
+      top: -110px;
+      left: -100px;
+      background: radial-gradient(circle, #7C3AED 0%, #4C1D95 60%, transparent 100%);
+    }
+
+    .bg-orb-2 {
+      width: 360px;
+      height: 360px;
+      bottom: -120px;
+      right: -100px;
+      background: radial-gradient(circle, #6D28D9 0%, #0E7490 65%, transparent 100%);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    input { font-family: inherit; }
+
+    /* Top Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 11px;
+      background: rgba(27, 22, 51, 0.84);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-size: 0.80rem;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--accent-purple);
+      color: var(--text-primary);
+    }
+
+    .preview-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: #FBBF24;
+      font-size: 0.70rem;
+      font-weight: 800;
+    }
+
+    .preview-badge.show { display: inline-flex; }
+
+    /* =========================================================
+       RESPONSIVE PROFILE SHELL (MOBILE: STACKED | PC: 2 COLS)
+    ========================================================= */
+    .profile-shell {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Left Sidebar / Top Hero Card */
+    .profile-aside {
+      background: rgba(19, 16, 36, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      padding: 20px 18px 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-aside::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      background: radial-gradient(ellipse at 50% -20%, rgba(124, 58, 237, 0.34), transparent 74%);
+      pointer-events: none;
+    }
+
+    .user-hero {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hero-avatar-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .hero-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-avatar-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .hero-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-edit-dot {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-purple);
+      border: 2px solid var(--bg-surface);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .user-hero-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-hero-name {
+      margin: 0 0 2px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-hero-email {
+      margin: 0 0 7px;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .status-pill.approved {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34D399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-pill.admin-role {
+      background: var(--accent-purple-soft);
+      color: var(--accent-purple-bright);
+      border: 1px solid rgba(139, 92, 246, 0.40);
+    }
+
+    /* Navigation Tabs (Horizontal Pills on Mobile | Vertical Menu on PC) */
+    .profile-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 16px;
+      padding: 4px;
+      border-radius: 15px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .nav-tab-btn:hover { color: var(--text-primary); }
+
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.34);
+    }
+
+    .nav-tab-btn svg { flex-shrink: 0; }
+
+    .aside-stats {
+      display: none;
+    }
+
+    .aside-logout-wrap {
+      display: none;
+    }
+
+    /* Main Content Card */
+    .profile-main {
+      background: rgba(19, 16, 36, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      padding: 22px 20px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+
+    .section-view.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-head {
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 0.80rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* PC Split Dashboard (>= 860px) */
+    @media (min-width: 860px) {
+      body {
+        justify-content: center;
+        padding: 24px 20px 44px;
+      }
+
+      .top-bar {
+        max-width: 940px;
+        margin-bottom: 16px;
+      }
+
+      .profile-shell {
+        max-width: 940px;
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+
+      .profile-aside {
+        padding: 28px 22px 22px;
+      }
+
+      .user-hero {
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+      }
+
+      .hero-avatar-wrap {
+        width: 94px;
+        height: 94px;
+      }
+
+      .hero-avatar {
+        width: 94px;
+        height: 94px;
+        padding: 3.5px;
+      }
+
+      .hero-avatar-inner { font-size: 2rem; }
+
+      .hero-edit-dot {
+        width: 28px;
+        height: 28px;
+        right: 2px;
+        bottom: 2px;
+      }
+
+      .user-hero-info { width: 100%; }
+      .user-hero-name { font-size: 1.16rem; }
+
+      .aside-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 18px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .stat-chip {
+        padding: 10px;
+        border-radius: 13px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-color);
+        text-align: center;
+      }
+
+      .stat-chip strong {
+        display: block;
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: var(--text-primary);
+      }
+
+      .stat-chip span {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .profile-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 18px;
+        padding: 0;
+        background: transparent;
+        border: none;
+      }
+
+      .nav-tab-btn {
+        justify-content: flex-start;
+        padding: 11px 13px;
+        font-size: 0.84rem;
+        gap: 10px;
+      }
+
+      .aside-logout-wrap {
+        display: block;
+        margin-top: auto;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .profile-main {
+        padding: 30px 32px 30px;
+      }
+
+      .mobile-logout-wrap { display: none; }
+    }
+
+    /* Alerts */
+    .alert-box {
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      line-height: 1.42;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .alert-box.show { display: block; }
+
+    .alert-box.error {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #FDA4AF;
+    }
+
+    .alert-box.success {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #6EE7B7;
+    }
+
+    /* =========================================================
+       SECTION 1: AVATAR PICKER (SAME 12 UNISEX AVATARS)
+    ========================================================= */
+    .avatar-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .avatar-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar-preview-thumb {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-cyan);
+      overflow: hidden;
+      background: var(--bg-surface-2);
+      flex-shrink: 0;
+    }
+
+    .avatar-preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-preview-meta small {
+      display: block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .avatar-preview-meta strong {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .avatar-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-radius: 18px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .avatar-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
+    }
+
+    .avatar-opt {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 4px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .avatar-opt:hover {
+      transform: translateY(-2px);
+      border-color: rgba(167, 139, 250, 0.42);
+      background: rgba(139, 92, 246, 0.08);
+    }
+
+    .avatar-opt.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.10);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.18);
+    }
+
+    .avatar-opt-circle {
+      width: 100%;
+      max-width: 52px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(167, 139, 250, 0.22);
+      background: var(--bg-surface-2);
+      flex-shrink: 0;
+    }
+
+    .avatar-opt.selected .avatar-opt-circle {
+      border-color: var(--accent-cyan);
+    }
+
+    .avatar-opt-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-opt-name {
+      max-width: 100%;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .avatar-opt.selected .avatar-opt-name {
+      color: var(--accent-cyan);
+    }
+
+    /* =========================================================
+       FORM FIELDS & INPUTS
+    ========================================================= */
+    .form-field { margin-bottom: 14px; }
+
+    .form-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 45px;
+      padding: 0 14px 0 40px;
+      border-radius: 13px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .form-input.has-toggle { padding-right: 44px; }
+    .form-input::placeholder { color: var(--text-muted); }
+
+    .form-input:focus {
+      border-color: var(--accent-purple-bright);
+      background: #1C1635;
+      box-shadow: 0 0 0 3px var(--accent-purple-soft);
+    }
+
+    .form-input[readonly] {
+      opacity: 0.76;
+      cursor: not-allowed;
+      background: rgba(23, 18, 43, 0.55);
+    }
+
+    .field-hint {
+      margin: 6px 0 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    /* Password Strength Meter */
+    .strength-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .strength-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
+    .strength-label {
+      font-size: 0.70rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    .security-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      color: #CFFAFE;
+      font-size: 0.75rem;
+      line-height: 1.42;
+      margin-bottom: 16px;
+    }
+
+    .security-notice svg {
+      flex-shrink: 0;
+      color: var(--accent-cyan);
+      margin-top: 1px;
+    }
+
+    .pass-rules {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      margin: 2px 0 14px;
+    }
+
+    @media (min-width: 460px) {
+      .pass-rules {
+        grid-template-columns: 1fr 1fr;
+        gap: 7px 10px;
+      }
+    }
+
+    .pass-rule {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.18s ease;
+    }
+
+    .pass-rule-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(167, 139, 250, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .pass-rule.met {
+      color: #6EE7B7;
+    }
+
+    .pass-rule.met .pass-rule-dot {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--accent-emerald);
+      color: #6EE7B7;
+    }
+
+    .sec-option-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(139, 92, 246, 0.07);
+      border: 1px solid var(--border-color);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      margin-bottom: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sec-option-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      accent-color: #7C3AED;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sec-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 4px 0 14px;
+    }
+
+    /* Info Summary Grid inside Datos */
+    .meta-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 6px 0 18px;
+    }
+
+    .meta-info-card {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+    }
+
+    .meta-info-card small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-info-card strong {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-size: 0.89rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.34);
+      transition: transform 0.15s ease, filter 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.07); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.62; cursor: not-allowed; }
+
+    .btn-danger-soft {
+      width: 100%;
+      height: 43px;
+      border-radius: 13px;
+      background: rgba(244, 63, 94, 0.10);
+      border: 1px solid rgba(244, 63, 94, 0.32);
+      color: #FDA4AF;
+      font-size: 0.83rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.50);
+    }
+
+    .mobile-logout-wrap {
+      margin-top: 2px;
+    }
+
+    .support-inline {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .support-inline a {
+      color: var(--accent-emerald);
+      font-weight: 800;
+      text-decoration: none;
+      margin-left: 3px;
+    }
+
+    .support-inline a:hover { text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: #141129;
+      color: #FFFFFF;
+      border: 1px solid rgba(167, 139, 250, 0.42);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.80rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Smart Country Code + WhatsApp Optional Field */
+    .wa-phone-group {
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+      position: relative;
+    }
+    .wa-country-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 118px;
+      flex-shrink: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 13px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .wa-country-wrap:focus-within {
+      border-color: var(--accent-purple-bright);
+      box-shadow: 0 0 0 3px var(--accent-purple-soft);
+    }
+    .wa-country-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      padding: 0 6px 0 9px;
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .wa-country-btn svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0.75;
+    }
+    .wa-dial-input {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0 6px 0 2px;
+    }
+    .wa-num-wrap {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .wa-num-wrap .form-input {
+      padding-left: 13px;
+      padding-right: 54px;
+    }
+    .wa-digit-count {
+      position: absolute;
+      right: 11px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .wa-digit-count.ok { color: var(--accent-emerald); }
+    .wa-digit-count.warn { color: var(--accent-amber); }
+    .wa-country-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: min(84vw, 290px);
+      max-height: 240px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .wa-country-dropdown.open { display: flex; }
+    .wa-country-search {
+      width: 100%;
+      height: 36px;
+      padding: 0 11px;
+      border: none;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.80rem;
+      outline: none;
+    }
+    .wa-country-list {
+      overflow-y: auto;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .wa-country-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: left;
+    }
+    .wa-country-opt:hover { background: var(--bg-surface-2); }
+    .wa-country-opt.active {
+      background: var(--accent-purple-soft);
+      color: var(--accent-purple-bright);
+      font-weight: 800;
+    }
+    .wa-optional-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #D1FAE5;
+      font-size: 0.71rem;
+      line-height: 1.42;
+      font-weight: 500;
+    }
+    .wa-optional-notice svg {
+      flex-shrink: 0;
+      color: var(--accent-emerald);
+      margin-top: 1px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <a href="index.html" class="back-link">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      <span>Volver al catálogo</span>
+    </a>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="admin.html" class="back-link" id="adminPanelTopLink" style="display:none;border-color:rgba(167,139,250,0.45);color:var(--accent-purple-bright);">
+        <span>Panel Admin →</span>
+      </a>
+      <span class="preview-badge" id="previewBadge">Vista previa sin sesión</span>
+    </div>
+  </div>
+
+  <!-- Responsive Shell -->
+  <main class="profile-shell">
+
+    <!-- Left Sidebar (PC) / Top Profile Card (Mobile) -->
+    <aside class="profile-aside">
+      <div class="user-hero">
+        <div class="hero-avatar-wrap">
+          <div class="hero-avatar">
+            <div class="hero-avatar-inner" id="heroAvatarInner">U</div>
+          </div>
+          <button type="button" class="hero-edit-dot" data-tab="avatar" aria-label="Cambiar avatar" title="Cambiar avatar">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </button>
+        </div>
+
+        <div class="user-hero-info">
+          <h1 class="user-hero-name" id="heroName">Cargando...</h1>
+          <p class="user-hero-email" id="heroEmail">...</p>
+          <span class="status-pill approved" id="heroRolePill">✓ Cliente verificado</span>
+        </div>
+      </div>
+
+      <!-- PC Quick Stats -->
+      <div class="aside-stats">
+        <div class="stat-chip">
+          <strong id="statPurchases">0</strong>
+          <span>Compras</span>
+        </div>
+        <div class="stat-chip">
+          <strong id="statSaved">0</strong>
+          <span>Guardados</span>
+        </div>
+      </div>
+
+      <!-- Section Navigation -->
+      <nav class="profile-nav" aria-label="Secciones de perfil">
+        <button type="button" class="nav-tab-btn active" data-tab="avatar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+          <span>Avatar</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="datos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Datos</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="seguridad">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Seguridad</span>
+        </button>
+      </nav>
+
+      <!-- PC Logout -->
+      <div class="aside-logout-wrap">
+        <button type="button" class="btn-danger-soft" data-logout-btn>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Main Panel -->
+    <section class="profile-main">
+      <div class="alert-box error" id="errorBox"></div>
+      <div class="alert-box success" id="successBox"></div>
+
+      <!-- ============ TAB 1: AVATAR (#avatar) ============ -->
+      <div class="section-view active" id="secAvatar">
+        <div class="section-head">
+          <h2 class="section-title">Foto / Avatar de perfil</h2>
+          <p class="section-desc">Elige cualquiera de los 12 avatares para personalizar cómo se ve tu cuenta en Lumen Hub.</p>
+        </div>
+
+        <div class="avatar-preview-bar">
+          <div class="avatar-preview-left">
+            <div class="avatar-preview-thumb"><img id="previewAvatarImg" alt="Avatar seleccionado" /></div>
+            <div class="avatar-preview-meta">
+              <small>Avatar seleccionado</small>
+              <strong id="previewAvatarName">Alex</strong>
+            </div>
+          </div>
+          <span class="status-pill admin-role" id="avatarChangedPill" style="display:none;">Sin guardar</span>
+        </div>
+
+        <div class="avatar-grid" id="avatarGrid"></div>
+
+        <button type="button" class="btn-primary" id="saveAvatarBtn">Guardar Avatar</button>
+      </div>
+
+      <!-- ============ TAB 2: DATOS PERSONALES (#datos) ============ -->
+      <div class="section-view" id="secDatos">
+        <div class="section-head">
+          <h2 class="section-title">Datos personales</h2>
+          <p class="section-desc">Actualiza tu nombre visible en la plataforma. Tu correo permanece fijo para proteger tus compras.</p>
+        </div>
+
+        <form id="datosForm" autocomplete="off" novalidate>
+          <div class="form-field">
+            <label for="profileNameInput">Nombre completo</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input class="form-input" id="profileNameInput" type="text" required placeholder="Ej. Carlos Pérez" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="profileEmailInput">Correo electrónico vinculado</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </span>
+              <input class="form-input" id="profileEmailInput" type="email" readonly />
+            </div>
+            <p class="field-hint">Este correo vincula tus pedidos y accesos a Google Drive. Si necesitas cambiarlo, escríbenos a soporte técnico.</p>
+          </div>
+
+          <div class="form-field" id="profWaWrap">
+            <label for="profWaNumber">WhatsApp de contacto <span style="color:var(--text-muted);font-weight:600;">(opcional)</span></label>
+            <div class="wa-phone-group">
+              <div class="wa-country-wrap">
+                <button type="button" class="wa-country-btn" id="profWaCountryBtn" title="Buscar país" aria-label="Elegir país">
+                  <span id="profWaFlag">🇵🇪</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <input class="wa-dial-input" id="profWaDial" type="tel" value="+51" maxlength="5" aria-label="Código de país" />
+                <div class="wa-country-dropdown" id="profWaDropdown">
+                  <input type="search" class="wa-country-search" id="profWaSearch" placeholder="Buscar país (ej. Perú, México)..." autocomplete="off" />
+                  <div class="wa-country-list" id="profWaList"></div>
+                </div>
+              </div>
+              <div class="wa-num-wrap">
+                <input class="form-input" id="profWaNumber" type="tel" inputmode="numeric" placeholder="9 dígitos" autocomplete="off" value="" />
+                <span class="wa-digit-count" id="profWaCount">9 díg.</span>
+              </div>
+            </div>
+            <div class="wa-optional-notice">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span><strong>Opcional · Solo WhatsApp activo:</strong> Permite al administrador contactarte directamente para verificar pagos, entregarte accesos o resolver cualquier incidente con tus compras.</span>
+            </div>
+          </div>
+
+          <div class="meta-info-grid">
+            <div class="meta-info-card">
+              <small>Miembro desde</small>
+              <strong id="metaJoined">—</strong>
+            </div>
+            <div class="meta-info-card">
+              <small>Tipo de cuenta</small>
+              <strong id="metaRole">Cliente</strong>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="saveDatosBtn">Guardar Datos</button>
+        </form>
+      </div>
+
+      <!-- ============ TAB 3: SEGURIDAD (#seguridad) ============ -->
+      <div class="section-view" id="secSeguridad">
+        <div class="section-head">
+          <h2 class="section-title">Seguridad y contraseña</h2>
+          <p class="section-desc">Para proteger tu cuenta, verificaremos tu contraseña actual antes de aplicar el cambio.</p>
+        </div>
+
+        <div class="security-notice">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Verificación activa: nadie puede cambiar tu contraseña sin ingresar primero tu clave actual.</span>
+        </div>
+
+        <form id="securityForm" autocomplete="off" novalidate>
+          <div class="form-field">
+            <label for="secCurrentPass">Contraseña actual</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              </span>
+              <input class="form-input has-toggle" id="secCurrentPass" type="password" required placeholder="Ingresa tu contraseña actual" autocomplete="new-password" value="" />
+              <button type="button" class="eye-btn" data-toggle-pass="secCurrentPass" aria-label="Mostrar contraseña actual"></button>
+            </div>
+          </div>
+
+          <div class="sec-divider"></div>
+
+          <div class="form-field">
+            <label for="secNewPass">Nueva contraseña</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input class="form-input has-toggle" id="secNewPass" type="password" required minlength="8" placeholder="Mínimo 8 caracteres seguros" autocomplete="new-password" value="" />
+              <button type="button" class="eye-btn" data-toggle-pass="secNewPass" aria-label="Mostrar nueva contraseña"></button>
+            </div>
+            <div class="strength-wrap">
+              <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+              <span class="strength-label" id="strengthLabel"></span>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="secConfirmPass">Confirmar nueva contraseña</label>
+            <div class="input-wrap">
+              <span class="input-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input class="form-input has-toggle" id="secConfirmPass" type="password" required minlength="8" placeholder="Repite tu nueva contraseña" autocomplete="new-password" value="" />
+              <button type="button" class="eye-btn" data-toggle-pass="secConfirmPass" aria-label="Mostrar confirmación"></button>
+            </div>
+          </div>
+
+          <div class="pass-rules" aria-live="polite">
+            <div class="pass-rule" id="ruleLen"><span class="pass-rule-dot"></span><span>Mínimo 8 caracteres</span></div>
+            <div class="pass-rule" id="ruleCase"><span class="pass-rule-dot"></span><span>Mayúscula y minúscula</span></div>
+            <div class="pass-rule" id="ruleNum"><span class="pass-rule-dot"></span><span>Al menos un número</span></div>
+            <div class="pass-rule" id="ruleMatch"><span class="pass-rule-dot"></span><span>Las contraseñas coinciden</span></div>
+          </div>
+
+          <label class="sec-option-row">
+            <input type="checkbox" id="logoutOtherDevices" checked />
+            <span>Cerrar sesión en otros dispositivos al guardar (recomendado)</span>
+          </label>
+
+          <button type="submit" class="btn-primary" id="savePassBtn">Verificar y Actualizar Contraseña</button>
+        </form>
+
+        <div class="support-inline">
+          ¿Necesitas ayuda técnica con tu cuenta?
+          <a id="waSupportLink" href="#" target="_blank" rel="noopener noreferrer">Contactar con soporte técnico</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Logout -->
+    <div class="mobile-logout-wrap">
+      <button type="button" class="btn-danger-soft" data-logout-btn>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Cerrar Sesión</span>
+      </button>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script>
+    /* =========================================================
+       1. CONFIG & SUPABASE (SYNCED WITH index.html & login.html)
+    ========================================================= */
+    let WHATSAPP_NUMBER = "51999999999";
+    const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
+    const ADMIN_EMAILS = ["jhenryhuaman@gmail.com"];
+    const REMEMBER_FLAG_KEY = "lh_remember_me";
+
+    const IS_LOCAL_PREVIEW = window.location.protocol === "content:" || window.location.protocol === "file:";
+
+    function safeGet(store, key) { try { return store.getItem(key); } catch { return null; } }
+    function safeSet(store, key, val) { try { store.setItem(key, val); } catch {} }
+    function safeRemove(store, key) { try { store.removeItem(key); } catch {} }
+
+    const dynamicAuthStorage = {
+      getItem: (key) => safeGet(localStorage, key) || safeGet(sessionStorage, key),
+      setItem: (key, value) => {
+        const useLocal = safeGet(localStorage, REMEMBER_FLAG_KEY) === "1" || Boolean(safeGet(localStorage, key));
+        if (useLocal) {
+          safeSet(localStorage, key, value);
+          safeRemove(sessionStorage, key);
+        } else {
+          safeSet(sessionStorage, key, value);
+          safeRemove(localStorage, key);
+        }
+      },
+      removeItem: (key) => {
+        safeRemove(localStorage, key);
+        safeRemove(sessionStorage, key);
+      }
+    };
+
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            storage: dynamicAuthStorage,
+            persistSession: true,
+            autoRefreshToken: true
+          }
+        });
+      }
+    } catch (e) {
+      console.warn("Supabase init warning:", e);
+    }
+
+    /* =========================================================
+       2. 12 UNISEX AVATARS (IDENTICAL TO login.html)
+    ========================================================= */
+    let AVATARS = [
+      { id: "av-01", name: "Alex",   url: "https://api.dicebear.com/9.x/micah/svg?seed=AlexLumen&backgroundColor=7c3aed,4c1d95&backgroundType=gradientLinear" },
+      { id: "av-02", name: "Maya",   url: "https://api.dicebear.com/9.x/micah/svg?seed=MayaStar&backgroundColor=ec4899,7c3aed&backgroundType=gradientLinear" },
+      { id: "av-03", name: "Leo",    url: "https://api.dicebear.com/9.x/micah/svg?seed=LeoTech&backgroundColor=06b6d4,2563eb&backgroundType=gradientLinear" },
+      { id: "av-04", name: "Sofi",   url: "https://api.dicebear.com/9.x/micah/svg?seed=SofiGlow&backgroundColor=f59e0b,ea580c&backgroundType=gradientLinear" },
+      { id: "av-05", name: "Dani",   url: "https://api.dicebear.com/9.x/micah/svg?seed=DaniNova&backgroundColor=10b981,0e7490&backgroundType=gradientLinear" },
+      { id: "av-06", name: "Luna",   url: "https://api.dicebear.com/9.x/micah/svg?seed=LunaSky&backgroundColor=8b5cf6,3b82f6&backgroundType=gradientLinear" },
+      { id: "av-07", name: "Mateo",  url: "https://api.dicebear.com/9.x/micah/svg?seed=MateoPro&backgroundColor=4f46e5,1e1b4b&backgroundType=gradientLinear" },
+      { id: "av-08", name: "Valen",  url: "https://api.dicebear.com/9.x/micah/svg?seed=ValenArt&backgroundColor=f43f5e,9333ea&backgroundType=gradientLinear" },
+      { id: "av-09", name: "Sam",    url: "https://api.dicebear.com/9.x/micah/svg?seed=SamCyber&backgroundColor=0891b2,1d4ed8&backgroundType=gradientLinear" },
+      { id: "av-10", name: "Kira",   url: "https://api.dicebear.com/9.x/micah/svg?seed=KiraWave&backgroundColor=a855f7,ec4899&backgroundType=gradientLinear" },
+      { id: "av-11", name: "Nico",   url: "https://api.dicebear.com/9.x/micah/svg?seed=NicoHub&backgroundColor=059669,0284c7&backgroundType=gradientLinear" },
+      { id: "av-12", name: "Aria",   url: "https://api.dicebear.com/9.x/micah/svg?seed=AriaZen&backgroundColor=d97706,db2777&backgroundType=gradientLinear" }
+    ];
+
+    const WA_COUNTRIES = [
+      { code: "PE", name: "Perú", flag: "🇵🇪", dial: "+51", min: 9, max: 9 },
+      { code: "MX", name: "México", flag: "🇲🇽", dial: "+52", min: 10, max: 10 },
+      { code: "CO", name: "Colombia", flag: "🇨🇴", dial: "+57", min: 10, max: 10 },
+      { code: "CL", name: "Chile", flag: "🇨🇱", dial: "+56", min: 9, max: 9 },
+      { code: "AR", name: "Argentina", flag: "🇦🇷", dial: "+54", min: 10, max: 11 },
+      { code: "EC", name: "Ecuador", flag: "🇪🇨", dial: "+593", min: 9, max: 9 },
+      { code: "BO", name: "Bolivia", flag: "🇧🇴", dial: "+591", min: 8, max: 8 },
+      { code: "PY", name: "Paraguay", flag: "🇵🇾", dial: "+595", min: 9, max: 9 },
+      { code: "UY", name: "Uruguay", flag: "🇺🇾", dial: "+598", min: 8, max: 9 },
+      { code: "VE", name: "Venezuela", flag: "🇻🇪", dial: "+58", min: 10, max: 10 },
+      { code: "BR", name: "Brasil", flag: "🇧🇷", dial: "+55", min: 10, max: 11 },
+      { code: "ES", name: "España", flag: "🇪🇸", dial: "+34", min: 9, max: 9 },
+      { code: "US", name: "Estados Unidos", flag: "🇺🇸", dial: "+1", min: 10, max: 10 },
+      { code: "CA", name: "Canadá", flag: "🇨🇦", dial: "+1", min: 10, max: 10 },
+      { code: "CR", name: "Costa Rica", flag: "🇨🇷", dial: "+506", min: 8, max: 8 },
+      { code: "PA", name: "Panamá", flag: "🇵🇦", dial: "+507", min: 8, max: 8 },
+      { code: "DO", name: "República Dominicana", flag: "🇩🇴", dial: "+1", min: 10, max: 10 },
+      { code: "GT", name: "Guatemala", flag: "🇬🇹", dial: "+502", min: 8, max: 8 },
+      { code: "HN", name: "Honduras", flag: "🇭🇳", dial: "+504", min: 8, max: 8 },
+      { code: "SV", name: "El Salvador", flag: "🇸🇻", dial: "+503", min: 8, max: 8 },
+      { code: "NI", name: "Nicaragua", flag: "🇳🇮", dial: "+505", min: 8, max: 8 },
+      { code: "PR", name: "Puerto Rico", flag: "🇵🇷", dial: "+1", min: 10, max: 10 },
+      { code: "GB", name: "Reino Unido", flag: "🇬🇧", dial: "+44", min: 10, max: 10 },
+      { code: "FR", name: "Francia", flag: "🇫🇷", dial: "+33", min: 9, max: 9 },
+      { code: "DE", name: "Alemania", flag: "🇩🇪", dial: "+49", min: 10, max: 11 },
+      { code: "IT", name: "Italia", flag: "🇮🇹", dial: "+39", min: 9, max: 10 },
+      { code: "PT", name: "Portugal", flag: "🇵🇹", dial: "+351", min: 9, max: 9 },
+      { code: "CH", name: "Suiza", flag: "🇨🇭", dial: "+41", min: 9, max: 9 },
+      { code: "NL", name: "Países Bajos", flag: "🇳🇱", dial: "+31", min: 9, max: 9 },
+      { code: "BE", name: "Bélgica", flag: "🇧🇪", dial: "+32", min: 9, max: 9 },
+      { code: "AU", name: "Australia", flag: "🇦🇺", dial: "+61", min: 9, max: 9 },
+      { code: "JP", name: "Japón", flag: "🇯🇵", dial: "+81", min: 10, max: 10 }
+    ];
+
+    function createWaPhoneWidget(cfg) {
+      const flagEl = document.getElementById(cfg.flagId);
+      const btnEl = document.getElementById(cfg.btnId);
+      const dialEl = document.getElementById(cfg.dialId);
+      const numEl = document.getElementById(cfg.numId);
+      const countEl = document.getElementById(cfg.countId);
+      const ddEl = document.getElementById(cfg.ddId);
+      const searchEl = document.getElementById(cfg.searchId);
+      const listEl = document.getElementById(cfg.listId);
+
+      let selected = WA_COUNTRIES[0]; // Default Perú +51
+
+      function normStr(s) {
+        return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+
+      function updateDigitUI() {
+        const digits = numEl.value.replace(/\D/g, "").slice(0, selected.max);
+        if (numEl.value !== digits) numEl.value = digits;
+        numEl.maxLength = selected.max;
+        numEl.placeholder = selected.min === selected.max
+          ? `Ej. ${"9".repeat(selected.max)} (${selected.max} dígitos)`
+          : `${selected.min} a ${selected.max} dígitos`;
+        const len = digits.length;
+        countEl.textContent = len > 0 ? `${len}/${selected.max}` : `${selected.max} díg.`;
+        countEl.classList.remove("ok", "warn");
+        if (len >= selected.min && len <= selected.max) countEl.classList.add("ok");
+        else if (len > 0) countEl.classList.add("warn");
+      }
+
+      function applyCountry(country, syncDialInput = true) {
+        selected = country || WA_COUNTRIES[0];
+        flagEl.textContent = selected.flag;
+        if (syncDialInput) dialEl.value = selected.dial;
+        updateDigitUI();
+      }
+
+      function renderDropdown(q = "") {
+        const nq = normStr(q.trim());
+        const filtered = WA_COUNTRIES.filter(c =>
+          !nq || normStr(c.name).includes(nq) || c.dial.includes(nq) || normStr(c.code).includes(nq)
+        );
+        if (!filtered.length) {
+          listEl.innerHTML = `<div style="padding:10px;text-align:center;font-size:0.75rem;color:var(--text-muted);">País no encontrado</div>`;
+          return;
+        }
+        listEl.innerHTML = filtered.map(c => `
+          <button type="button" class="wa-country-opt ${c.code === selected.code ? "active" : ""}" data-wa-pick="${c.code}">
+            <span>${c.flag} ${c.name}</span>
+            <span style="color:var(--text-muted);font-size:0.74rem;font-weight:800;">${c.dial}</span>
+          </button>
+        `).join("");
+      }
+
+      btnEl.addEventListener("click", e => {
+        e.stopPropagation();
+        const willOpen = !ddEl.classList.contains("open");
+        ddEl.classList.toggle("open", willOpen);
+        if (willOpen) {
+          searchEl.value = "";
+          renderDropdown("");
+          setTimeout(() => searchEl.focus(), 40);
+        }
+      });
+
+      searchEl.addEventListener("input", () => renderDropdown(searchEl.value));
+
+      listEl.addEventListener("click", e => {
+        const opt = e.target.closest("[data-wa-pick]");
+        if (!opt) return;
+        const found = WA_COUNTRIES.find(c => c.code === opt.getAttribute("data-wa-pick"));
+        if (found) {
+          applyCountry(found, true);
+          ddEl.classList.remove("open");
+          numEl.focus();
+        }
+      });
+
+      dialEl.addEventListener("input", () => {
+        const cleanDigits = dialEl.value.replace(/\D/g, "").slice(0, 4);
+        const formatted = cleanDigits ? "+" + cleanDigits : "+";
+        dialEl.value = formatted;
+        const matched = WA_COUNTRIES.find(c => c.dial === formatted);
+        if (matched) {
+          applyCountry(matched, false);
+        } else {
+          selected = { code: "INTL", name: "Internacional", flag: "🌐", dial: formatted, min: 7, max: 15 };
+          flagEl.textContent = "🌐";
+          updateDigitUI();
+        }
+      });
+
+      numEl.addEventListener("input", updateDigitUI);
+
+      document.addEventListener("click", e => {
+        if (ddEl.classList.contains("open") && !e.target.closest("#" + cfg.wrapId)) {
+          ddEl.classList.remove("open");
+        }
+      });
+
+      function setValue(fullPhone) {
+        const raw = String(fullPhone || "").trim();
+        if (!raw) {
+          applyCountry(WA_COUNTRIES[0], true);
+          numEl.value = "";
+          updateDigitUI();
+          return;
+        }
+        const digitsOnly = raw.replace(/\D/g, "");
+        // Match longest dial code first
+        const sorted = [...WA_COUNTRIES].sort((a, b) => b.dial.length - a.dial.length);
+        const matched = sorted.find(c => digitsOnly.startsWith(c.dial.replace("+", "")));
+        if (matched) {
+          applyCountry(matched, true);
+          numEl.value = digitsOnly.slice(matched.dial.replace("+", "").length).slice(0, matched.max);
+        } else {
+          applyCountry(WA_COUNTRIES[0], true);
+          numEl.value = digitsOnly.slice(0, WA_COUNTRIES[0].max);
+        }
+        updateDigitUI();
+      }
+
+      function getValidatedValue() {
+        const localDigits = numEl.value.replace(/\D/g, "");
+        if (!localDigits) return { ok: true, value: "" }; // Optional field
+        const dialDigits = dialEl.value.replace(/\D/g, "");
+        if (!dialDigits) {
+          return { ok: false, error: "Selecciona el código de país para tu WhatsApp (ej. +51)." };
+        }
+        if (localDigits.length < selected.min || localDigits.length > selected.max) {
+          const reqTxt = selected.min === selected.max
+            ? `${selected.max} dígitos`
+            : `entre ${selected.min} y ${selected.max} dígitos`;
+          return { ok: false, error: `Para ${selected.name} (${selected.dial}), ingresa exactamente ${reqTxt} en tu número de WhatsApp (sin código de país).` };
+        }
+        return { ok: true, value: `+${dialDigits}${localDigits}` };
+      }
+
+      applyCountry(WA_COUNTRIES[0], true);
+      return { setValue, getValidatedValue, clear: () => setValue("") };
+    }
+
+    const state = {
+      user: null,
+      isAdmin: false,
+      activeTab: "avatar",
+      savedAvatarId: AVATARS[0].id,
+      selectedAvatar: AVATARS[0],
+      whatsapp: ""
+    };
+    let profWaWidget = null;
+
+    /* =========================================================
+       3. UI HELPERS
+    ========================================================= */
+    const EYE_OPEN_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    const EYE_OFF_SVG = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function clearAlerts() {
+      const eBox = document.getElementById("errorBox");
+      const sBox = document.getElementById("successBox");
+      eBox.classList.remove("show");
+      sBox.classList.remove("show");
+      eBox.textContent = "";
+      sBox.textContent = "";
+    }
+
+    function showError(msg) {
+      clearAlerts();
+      const eBox = document.getElementById("errorBox");
+      eBox.textContent = msg;
+      eBox.classList.add("show");
+    }
+
+    function showSuccess(msg) {
+      clearAlerts();
+      const sBox = document.getElementById("successBox");
+      sBox.textContent = msg;
+      sBox.classList.add("show");
+    }
+
+    function initEyeButtons() {
+      document.querySelectorAll("[data-toggle-pass]").forEach(btn => {
+        btn.innerHTML = EYE_OPEN_SVG;
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.getAttribute("data-toggle-pass"));
+          if (!input) return;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          btn.innerHTML = showing ? EYE_OPEN_SVG : EYE_OFF_SVG;
+        });
+      });
+    }
+
+    function setRuleState(id, met) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle("met", met);
+      const dot = el.querySelector(".pass-rule-dot");
+      if (dot) dot.textContent = met ? "✓" : "";
+    }
+
+    function evaluatePasswordRules() {
+      const p1 = document.getElementById("secNewPass").value;
+      const p2 = document.getElementById("secConfirmPass").value;
+      const hasLen = p1.length >= 8;
+      const hasCase = /[A-Z]/.test(p1) && /[a-z]/.test(p1);
+      const hasNum = /[0-9]/.test(p1);
+      const hasMatch = p1.length > 0 && p1 === p2;
+
+      setRuleState("ruleLen", hasLen);
+      setRuleState("ruleCase", hasCase);
+      setRuleState("ruleNum", hasNum);
+      setRuleState("ruleMatch", hasMatch);
+
+      return { hasLen, hasCase, hasNum, hasMatch };
+    }
+
+    function updatePasswordStrength(val) {
+      const fill = document.getElementById("strengthFill");
+      const label = document.getElementById("strengthLabel");
+      evaluatePasswordRules();
+      if (!val) {
+        fill.style.width = "0%";
+        label.textContent = "";
+        return;
+      }
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (val.length >= 12 || /[^A-Za-z0-9]/.test(val)) score++;
+
+      const levels = [
+        { w: "25%", color: "#F43F5E", txt: "Débil" },
+        { w: "50%", color: "#F59E0B", txt: "Regular" },
+        { w: "78%", color: "#22D3EE", txt: "Buena" },
+        { w: "100%", color: "#10B981", txt: "Fuerte" }
+      ];
+      const lvl = levels[Math.min(Math.max(score - 1, 0), 3)];
+      fill.style.width = lvl.w;
+      fill.style.backgroundColor = lvl.color;
+      label.textContent = lvl.txt;
+      label.style.color = lvl.color;
+    }
+
+    function resetSecurityFields() {
+      ["secCurrentPass", "secNewPass", "secConfirmPass"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      updatePasswordStrength("");
+    }
+
+    /* =========================================================
+       4. TABS & HASH NAVIGATION (#avatar, #datos, #seguridad)
+    ========================================================= */
+    function switchTab(tabName, updateHash = true) {
+      const valid = ["avatar", "datos", "seguridad"];
+      const target = valid.includes(tabName) ? tabName : "avatar";
+      state.activeTab = target;
+      clearAlerts();
+
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === target);
+      });
+
+      const map = { avatar: "secAvatar", datos: "secDatos", seguridad: "secSeguridad" };
+      document.querySelectorAll(".section-view").forEach(sec => sec.classList.remove("active"));
+      const secEl = document.getElementById(map[target]);
+      if (secEl) secEl.classList.add("active");
+
+      if (updateHash && !IS_LOCAL_PREVIEW) {
+        history.replaceState(null, "", "#" + target);
+      }
+    }
+
+    function readTabFromHash() {
+      const raw = (window.location.hash || "").replace("#", "").toLowerCase();
+      if (["avatar", "datos", "seguridad"].includes(raw)) return raw;
+      return "avatar";
+    }
+
+    /* =========================================================
+       5. RENDER USER & AVATARS
+    ========================================================= */
+    function renderAvatarGrid() {
+      const grid = document.getElementById("avatarGrid");
+      grid.innerHTML = AVATARS.map(av => `
+        <button type="button" class="avatar-opt ${av.id === state.selectedAvatar.id ? "selected" : ""}" data-avatar-id="${av.id}" title="${av.name}">
+          <div class="avatar-opt-circle">
+            <img src="${av.url}" alt="${av.name}" loading="lazy" />
+          </div>
+          <span class="avatar-opt-name">${av.name}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("previewAvatarImg").src = state.selectedAvatar.url;
+      document.getElementById("previewAvatarName").textContent = state.selectedAvatar.name;
+
+      const changed = state.selectedAvatar.id !== state.savedAvatarId;
+      document.getElementById("avatarChangedPill").style.display = changed ? "inline-flex" : "none";
+    }
+
+    function renderHeroCard() {
+      const avatarBox = document.getElementById("heroAvatarInner");
+      const nameEl = document.getElementById("heroName");
+      const emailEl = document.getElementById("heroEmail");
+      const pillEl = document.getElementById("heroRolePill");
+      const metaRole = document.getElementById("metaRole");
+      const metaJoined = document.getElementById("metaJoined");
+
+      const wishList = JSON.parse(safeGet(localStorage, "lh_v2_wish") || "[]");
+      document.getElementById("statSaved").textContent = wishList.length;
+
+      const adminTopLink = document.getElementById("adminPanelTopLink");
+      if (adminTopLink) {
+        adminTopLink.style.display = (state.user && state.isAdmin) ? "inline-flex" : "none";
+      }
+
+      if (!state.user) {
+        // Preview state when opened locally without session
+        nameEl.textContent = "Usuario Invitado";
+        emailEl.textContent = "Inicia sesión para guardar cambios";
+        avatarBox.innerHTML = `<img src="${state.selectedAvatar.url}" alt="${state.selectedAvatar.name}" />`;
+        pillEl.className = "status-pill approved";
+        pillEl.textContent = "Vista previa";
+        metaRole.textContent = "Invitado";
+        metaJoined.textContent = "—";
+        document.getElementById("profileNameInput").value = "";
+        document.getElementById("profileEmailInput").value = "";
+        return;
+      }
+
+      const email = state.user.email || "";
+      const meta = state.user.user_metadata || {};
+      const fullName = meta.full_name || email.split("@")[0];
+      const avatarUrl = meta.avatar_url || state.selectedAvatar.url;
+
+      nameEl.textContent = fullName;
+      emailEl.textContent = email;
+      if (avatarUrl) {
+        avatarBox.innerHTML = `<img src="${avatarUrl}" alt="${fullName}" />`;
+      } else {
+        avatarBox.textContent = (fullName[0] || "U").toUpperCase();
+      }
+
+      if (state.isAdmin) {
+        pillEl.className = "status-pill admin-role";
+        pillEl.textContent = "★ Administrador";
+        metaRole.textContent = "Administrador";
+      } else {
+        pillEl.className = "status-pill approved";
+        pillEl.textContent = "✓ Cliente verificado";
+        metaRole.textContent = "Cliente";
+      }
+
+      if (state.user.created_at) {
+        try {
+          const dt = new Date(state.user.created_at);
+          metaJoined.textContent = dt.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+        } catch {
+          metaJoined.textContent = "—";
+        }
+      }
+
+      document.getElementById("profileNameInput").value = fullName;
+      document.getElementById("profileEmailInput").value = email;
+      if (profWaWidget) profWaWidget.setValue(state.whatsapp || meta.whatsapp || "");
+    }
+
+    async function loadUserPurchasesCount() {
+      if (!sb || !state.user) return;
+      try {
+        const emailLower = (state.user.email || "").toLowerCase();
+        const { data } = await sb
+          .from("orders")
+          .select("product_id, status")
+          .or(`user_id.eq.${state.user.id},user_email.ilike.${emailLower}`);
+        if (data) {
+          const unique = new Set(data.filter(o => o.status !== "rejected").map(o => o.product_id)).size;
+          document.getElementById("statPurchases").textContent = unique;
+        }
+      } catch (e) {
+        console.warn("Orders count warning:", e);
+      }
+    }
+
+    /* =========================================================
+       6. ACTIONS (SAVE AVATAR, SAVE NAME, UPDATE PASSWORD, LOGOUT)
+    ========================================================= */
+    document.getElementById("saveAvatarBtn").addEventListener("click", async () => {
+      clearAlerts();
+      if (!sb || !state.user) {
+        state.savedAvatarId = state.selectedAvatar.id;
+        renderAvatarGrid();
+        renderHeroCard();
+        showToast("Avatar aplicado en vista previa ✓");
+        return;
+      }
+
+      const btn = document.getElementById("saveAvatarBtn");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      try {
+        const { data, error } = await sb.auth.updateUser({
+          data: {
+            avatar_url: state.selectedAvatar.url,
+            avatar_id: state.selectedAvatar.id
+          }
+        });
+
+        if (error) {
+          showError(error.message || "No se pudo actualizar tu avatar.");
+        } else {
+          if (data && data.user) state.user = data.user;
+          try {
+            await sb.from("profiles").update({
+              avatar_url: state.selectedAvatar.url,
+              avatar_id: state.selectedAvatar.id,
+              updated_at: new Date().toISOString()
+            }).eq("id", state.user.id);
+          } catch {}
+          state.savedAvatarId = state.selectedAvatar.id;
+          renderHeroCard();
+          renderAvatarGrid();
+          showSuccess("¡Tu avatar de perfil se actualizó correctamente!");
+          showToast("Avatar guardado ✓");
+        }
+      } catch (err) {
+        showError(err.message || "Error al conectar con el servidor.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar Avatar";
+      }
+    });
+
+    document.getElementById("datosForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      clearAlerts();
+
+      const newName = document.getElementById("profileNameInput").value.trim();
+      if (newName.length < 2) {
+        showError("Ingresa un nombre válido (mínimo 2 caracteres).");
+        return;
+      }
+
+      if (!sb || !state.user) {
+        showError("Inicia sesión para guardar cambios en tu cuenta.");
+        return;
+      }
+
+      const btn = document.getElementById("saveDatosBtn");
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      const waRes = profWaWidget ? profWaWidget.getValidatedValue() : { ok: true, value: "" };
+      if (!waRes.ok) {
+        showError(waRes.error);
+        btn.disabled = false;
+        btn.textContent = "Guardar Datos";
+        return;
+      }
+      const newWhatsapp = waRes.value;
+
+      try {
+        const { data, error } = await sb.auth.updateUser({
+          data: { full_name: newName, whatsapp: newWhatsapp }
+        });
+
+        if (error) {
+          showError(error.message || "No se pudieron guardar tus datos.");
+        } else {
+          if (data && data.user) state.user = data.user;
+          state.whatsapp = newWhatsapp;
+          try {
+            await sb.from("profiles").update({
+              full_name: newName,
+              whatsapp: newWhatsapp,
+              updated_at: new Date().toISOString()
+            }).eq("id", state.user.id);
+          } catch {}
+          renderHeroCard();
+          showSuccess("¡Datos personales actualizados correctamente!");
+          showToast("Datos guardados ✓");
+        }
+      } catch (err) {
+        showError(err.message || "Error al conectar con el servidor.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Guardar Datos";
+      }
+    });
+
+    document.getElementById("secNewPass").addEventListener("input", e => {
+      updatePasswordStrength(e.target.value);
+    });
+
+    document.getElementById("secConfirmPass").addEventListener("input", () => {
+      evaluatePasswordRules();
+    });
+
+    document.getElementById("securityForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      clearAlerts();
+
+      const currentPass = document.getElementById("secCurrentPass").value;
+      const p1 = document.getElementById("secNewPass").value;
+      const p2 = document.getElementById("secConfirmPass").value;
+      const revokeOthers = document.getElementById("logoutOtherDevices").checked;
+
+      if (!currentPass) {
+        showError("Por seguridad, ingresa tu contraseña actual.");
+        document.getElementById("secCurrentPass").focus();
+        return;
+      }
+
+      const rules = evaluatePasswordRules();
+      if (!rules.hasLen) {
+        showError("La nueva contraseña debe tener al menos 8 caracteres.");
+        return;
+      }
+      if (!rules.hasCase || !rules.hasNum) {
+        showError("Incluye mayúsculas, minúsculas y al menos un número en tu nueva contraseña.");
+        return;
+      }
+      if (!rules.hasMatch) {
+        showError("Las contraseñas nuevas no coinciden. Verifica ambos campos.");
+        return;
+      }
+      if (p1 === currentPass) {
+        showError("La nueva contraseña debe ser diferente a tu contraseña actual.");
+        return;
+      }
+
+      if (!sb || !state.user || !state.user.email) {
+        showError("Inicia sesión para poder cambiar tu contraseña.");
+        return;
+      }
+
+      const btn = document.getElementById("savePassBtn");
+      btn.disabled = true;
+      btn.textContent = "Verificando contraseña actual...";
+
+      try {
+        // Step 1: Re-authenticate user with current password
+        const { error: verifyErr } = await sb.auth.signInWithPassword({
+          email: state.user.email,
+          password: currentPass
+        });
+
+        if (verifyErr) {
+          showError("La contraseña actual es incorrecta. Verifica e intenta nuevamente.");
+          btn.disabled = false;
+          btn.textContent = "Verificar y Actualizar Contraseña";
+          return;
+        }
+
+        // Step 2: Update password
+        btn.textContent = "Actualizando contraseña...";
+        const { error: updateErr } = await sb.auth.updateUser({ password: p1 });
+
+        if (updateErr) {
+          let msg = updateErr.message || "No se pudo actualizar la contraseña.";
+          if (/different from the old password/i.test(msg)) msg = "La nueva contraseña debe ser diferente a la actual.";
+          showError(msg);
+          return;
+        }
+
+        // Step 3: Optionally revoke sessions on other devices
+        if (revokeOthers) {
+          try { await sb.auth.signOut({ scope: "others" }); } catch {}
+        }
+
+        resetSecurityFields();
+        showSuccess(
+          revokeOthers
+            ? "¡Contraseña actualizada y sesiones en otros dispositivos cerradas!"
+            : "¡Contraseña actualizada con éxito! Tus accesos están protegidos."
+        );
+        showToast("Contraseña actualizada ✓");
+      } catch (err) {
+        showError(err.message || "Error al conectar con el servidor.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verificar y Actualizar Contraseña";
+      }
+    });
+
+    async function handleLogout() {
+      if (sb) {
+        try { await sb.auth.signOut(); } catch {}
+      }
+      state.user = null;
+      state.isAdmin = false;
+      if (IS_LOCAL_PREVIEW) {
+        renderHeroCard();
+        showToast("Sesión cerrada ✓");
+        return;
+      }
+      window.location.href = "index.html";
+    }
+
+    /* =========================================================
+       7. DELEGATED EVENTS & INIT
+    ========================================================= */
+    document.addEventListener("click", e => {
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) {
+        switchTab(tabBtn.getAttribute("data-tab"));
+        return;
+      }
+
+      const avBtn = e.target.closest("[data-avatar-id]");
+      if (avBtn) {
+        const found = AVATARS.find(a => a.id === avBtn.getAttribute("data-avatar-id"));
+        if (found) {
+          state.selectedAvatar = found;
+          renderAvatarGrid();
+        }
+        return;
+      }
+
+      if (e.target.closest("[data-logout-btn]")) {
+        handleLogout();
+        return;
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      switchTab(readTabFromHash(), false);
+    });
+
+    function initSupportLink() {
+      const msg = encodeURIComponent(
+        "Hola Soporte Técnico de Lumen Hub, necesito ayuda con la configuración de mi cuenta."
+      );
+      document.getElementById("waSupportLink").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+    }
+
+    async function syncPublicSiteSettings() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
+        if (error || !data) return;
+
+        const waRaw = data.whatsapp_support || data.whatsapp_sales || "";
+        const waClean = String(waRaw).replace(/\D/g, "");
+        if (waClean) {
+          WHATSAPP_NUMBER = waClean;
+          initSupportLink();
+        }
+
+        if (Array.isArray(data.avatars_json) && data.avatars_json.length) {
+          const valid = data.avatars_json.filter(a => a && a.url);
+          if (valid.length) {
+            AVATARS = valid;
+            const meta = (state.user && state.user.user_metadata) || {};
+            const matched = AVATARS.find(a => a.id === meta.avatar_id || a.url === meta.avatar_url);
+            if (matched) {
+              state.selectedAvatar = matched;
+              state.savedAvatarId = matched.id;
+            } else {
+              state.selectedAvatar = AVATARS[0];
+            }
+            renderAvatarGrid();
+          }
+        }
+      } catch (e) {
+        console.warn("Settings sync optional:", e);
+      }
+    }
+
+    async function initSession() {
+      if (!sb) {
+        document.getElementById("previewBadge").classList.add("show");
+        renderHeroCard();
+        renderAvatarGrid();
+        return;
+      }
+
+      await syncPublicSiteSettings();
+
+      try {
+        const { data } = await sb.auth.getSession();
+        const user = data && data.session ? data.session.user : null;
+
+        if (!user) {
+          if (!IS_LOCAL_PREVIEW) {
+            window.location.href = "login.html";
+            return;
+          }
+          document.getElementById("previewBadge").classList.add("show");
+          renderHeroCard();
+          renderAvatarGrid();
+          return;
+        }
+
+        state.user = user;
+        state.isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase().trim());
+
+        try {
+          const { data: prof } = await sb.from("profiles").select("role, status, whatsapp").eq("id", user.id).maybeSingle();
+          if (prof) {
+            state.whatsapp = prof.whatsapp || "";
+            if (!state.isAdmin && prof.status === "suspended") {
+              await sb.auth.signOut();
+              if (!IS_LOCAL_PREVIEW) {
+                window.location.href = "login.html";
+                return;
+              }
+              state.user = null;
+              showError("Tu cuenta se encuentra suspendida. Contacta con soporte técnico.");
+              renderHeroCard();
+              renderAvatarGrid();
+              return;
+            }
+            if (!state.isAdmin && prof.role === "admin" && prof.status === "active") {
+              state.isAdmin = true;
+            }
+          }
+        } catch {}
+
+        const meta = user.user_metadata || {};
+        const matched = AVATARS.find(a => a.id === meta.avatar_id || a.url === meta.avatar_url);
+        if (matched) {
+          state.selectedAvatar = matched;
+          state.savedAvatarId = matched.id;
+        }
+
+        renderHeroCard();
+        renderAvatarGrid();
+        loadUserPurchasesCount();
+      } catch (e) {
+        console.warn("Session init warning:", e);
+        document.getElementById("previewBadge").classList.add("show");
+        renderHeroCard();
+        renderAvatarGrid();
+      }
+    }
+
+    // Boot
+    profWaWidget = createWaPhoneWidget({
+      wrapId: "profWaWrap",
+      flagId: "profWaFlag",
+      btnId: "profWaCountryBtn",
+      dialId: "profWaDial",
+      numId: "profWaNumber",
+      countId: "profWaCount",
+      ddId: "profWaDropdown",
+      searchId: "profWaSearch",
+      listId: "profWaList"
+    });
+    initEyeButtons();
+    initSupportLink();
+    resetSecurityFields();
+    switchTab(readTabFromHash(), false);
+    initSession();
+    window.addEventListener("pageshow", () => resetSecurityFields());
+  </script>
+</body>
+</html>
