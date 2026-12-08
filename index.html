@@ -4507,7 +4507,7 @@
     let WHATSAPP_SUPPORT = "51999999999";
     const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
-    const ADMIN_EMAILS = ["jhenryhuaman@gmail.com"];
+    const ADMIN_EMAILS = ["jhenryhhuaman@gmail.com"];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
     const HOTMART_STUDENT_PORTAL_URL = "https://consumer.hotmart.com/purchase";
 
@@ -4564,7 +4564,7 @@ DROP POLICY IF EXISTS "Users read own orders or admin reads all" ON public.order
 CREATE POLICY "Users read own orders or admin reads all" ON public.orders
 FOR SELECT TO authenticated
 USING (
-  lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com'
+  lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com'
   OR auth.uid() = user_id
   OR lower(user_email) = lower(auth.jwt() ->> 'email')
 );
@@ -4573,7 +4573,7 @@ DROP POLICY IF EXISTS "Users insert own orders or admin inserts" ON public.order
 CREATE POLICY "Users insert own orders or admin inserts" ON public.orders
 FOR INSERT TO authenticated
 WITH CHECK (
-  lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com'
+  lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com'
   OR auth.uid() = user_id
   OR lower(user_email) = lower(auth.jwt() ->> 'email')
 );
@@ -4581,19 +4581,19 @@ WITH CHECK (
 DROP POLICY IF EXISTS "Admin updates orders" ON public.orders;
 CREATE POLICY "Admin updates orders" ON public.orders
 FOR UPDATE TO authenticated
-USING (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com')
-WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');
+USING (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com')
+WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');
 
 DROP POLICY IF EXISTS "Admin deletes orders" ON public.orders;
 CREATE POLICY "Admin deletes orders" ON public.orders
 FOR DELETE TO authenticated
-USING (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');
+USING (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');
 
 DROP POLICY IF EXISTS "Clients read approved links or admin reads all" ON public.product_links;
 CREATE POLICY "Clients read approved links or admin reads all" ON public.product_links
 FOR SELECT TO authenticated
 USING (
-  lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com'
+  lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com'
   OR EXISTS (
     SELECT 1 FROM public.orders o
     WHERE o.product_id = product_links.product_id
@@ -4605,8 +4605,8 @@ USING (
 DROP POLICY IF EXISTS "Admin manages product links" ON public.product_links;
 CREATE POLICY "Admin manages product links" ON public.product_links
 FOR ALL TO authenticated
-USING (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com')
-WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
+USING (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com')
+WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
     const MARKETS = [
       { code: "PE", name: "Perú", keywords: "peru soles nuevo sol", flag: "🇵🇪", curr: "PEN", symbol: "S/", rate: 3.75, lang: "es" },
@@ -13802,13 +13802,15 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         if (state.isAdmin && !state.adminDbError) state.adminDbError = e.message || String(e);
       }
 
-      // Load notifications (RLS returns global + user's private notifications) & read status
+      // Load notifications strictly for the current user (global OR matching user_id/email) & read status
       try {
         const [{ data: nData }, { data: rData }] = await Promise.all([
-          sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(50),
+          sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(80),
           sb.from("notification_reads").select("notification_id").eq("user_id", state.user.id)
         ]);
-        if (Array.isArray(nData)) state.notifications = nData;
+        if (Array.isArray(nData)) {
+          state.notifications = nData.filter(isNotificationForCurrentUser);
+        }
         if (Array.isArray(rData)) {
           state.readNotifIds = new Set(rData.map(r => String(r.notification_id)));
         }
@@ -14596,9 +14598,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, (payload) => {
             const row = (payload && (payload.new || payload.old)) || {};
-            const targetEm = String(row.target_email || "").toLowerCase().trim();
-            const isMine = (!targetEm && !row.target_user_id) || row.target_user_id === myId || (myEmail && targetEm === myEmail);
-            if (isMine) {
+            if (isNotificationForCurrentUser(row)) {
               syncCloudData();
               if (payload.eventType === "INSERT" && row.title) {
                 showToast("🔔 " + row.title);
@@ -14646,13 +14646,28 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       return alerts;
     }
 
+    function isNotificationForCurrentUser(n) {
+      if (!n) return false;
+      const targetEm = String(n.target_email || "").toLowerCase().trim();
+      const targetUid = n.target_user_id ? String(n.target_user_id).trim() : "";
+      if (!targetEm && !targetUid) return true;
+      if (!state.user) return false;
+      const myId = String(state.user.id || "").trim();
+      const myEmail = String(state.user.email || "").toLowerCase().trim();
+      if (targetUid && myId && targetUid === myId) return true;
+      if (targetEm && myEmail && targetEm === myEmail) return true;
+      return false;
+    }
+
     function getCombinedNotifications() {
       const localWish = buildSmartWishlistNotifications();
-      const cloud = (state.notifications || []).map(n => ({
-        ...n,
-        isLocal: false,
-        unread: !state.readNotifIds.has(String(n.id))
-      }));
+      const cloud = (state.notifications || [])
+        .filter(isNotificationForCurrentUser)
+        .map(n => ({
+          ...n,
+          isLocal: false,
+          unread: !state.readNotifIds.has(String(n.id))
+        }));
       return [...localWish, ...cloud];
     }
 

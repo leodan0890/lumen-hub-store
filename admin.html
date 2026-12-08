@@ -1464,7 +1464,7 @@
           <div class="admin-chip-av" id="adminAv">A</div>
           <div class="admin-chip-info">
             <strong id="adminName">Administrador</strong>
-            <small id="adminEmail">jhenryhuaman@gmail.com</small>
+            <small id="adminEmail">jhenryhhuaman@gmail.com</small>
           </div>
         </div>
         <button type="button" class="btn-sm btn-danger" id="logoutBtn" style="height:36px;width:100%;">Cerrar Sesión</button>
@@ -2425,7 +2425,7 @@
     ========================================================= */
     const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
-    const SUPER_ADMIN_EMAIL = "jhenryhuaman@gmail.com";
+    const SUPER_ADMIN_EMAIL = "jhenryhhuaman@gmail.com";
     const ADMIN_EMAILS = [SUPER_ADMIN_EMAIL];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
     const USD_TO_PEN = 3.75;
@@ -2639,7 +2639,7 @@ SECURITY DEFINER
 SET search_path = public
 STABLE
 AS $$
-  SELECT lower(coalesce(auth.jwt() ->> 'email', '')) = 'jhenryhuaman@gmail.com';
+  SELECT lower(coalesce(auth.jwt() ->> 'email', '')) = 'jhenryhhuaman@gmail.com';
 $$;
 
 CREATE OR REPLACE FUNCTION public.is_lumen_admin()
@@ -2693,7 +2693,7 @@ BEGIN
   END IF;
 
   -- Proteger la cuenta propietaria contra edición de terceros o autobloqueo
-  IF lower(OLD.email) = 'jhenryhuaman@gmail.com' THEN
+  IF lower(OLD.email) = 'jhenryhhuaman@gmail.com' THEN
     IF NOT public.is_lumen_super_admin() THEN
       RAISE EXCEPTION 'Solo el propietario (Super Admin) puede modificar esta cuenta.';
     END IF;
@@ -2755,7 +2755,7 @@ DECLARE
   v_av_id TEXT := coalesce(NEW.raw_user_meta_data ->> 'avatar_id', 'av-01');
   v_av_url TEXT := coalesce(NEW.raw_user_meta_data ->> 'avatar_url', '');
   v_wa TEXT := coalesce(NEW.raw_user_meta_data ->> 'whatsapp', '');
-  v_role TEXT := CASE WHEN v_email = 'jhenryhuaman@gmail.com' THEN 'admin' ELSE 'client' END;
+  v_role TEXT := CASE WHEN v_email = 'jhenryhhuaman@gmail.com' THEN 'admin' ELSE 'client' END;
 BEGIN
   INSERT INTO public.profiles (id, email, full_name, avatar_id, avatar_url, whatsapp, role, status, created_at, updated_at)
   VALUES (NEW.id, v_email, v_name, v_av_id, v_av_url, v_wa, v_role, 'active', coalesce(NEW.created_at, NOW()), NOW())
@@ -2806,7 +2806,7 @@ SELECT
   coalesce(u.raw_user_meta_data ->> 'full_name', split_part(coalesce(u.email, ''), '@', 1)),
   coalesce(u.raw_user_meta_data ->> 'avatar_id', 'av-01'),
   coalesce(u.raw_user_meta_data ->> 'avatar_url', ''),
-  CASE WHEN lower(coalesce(u.email, '')) = 'jhenryhuaman@gmail.com' THEN 'admin' ELSE 'client' END,
+  CASE WHEN lower(coalesce(u.email, '')) = 'jhenryhhuaman@gmail.com' THEN 'admin' ELSE 'client' END,
   'active',
   coalesce(u.created_at, NOW()),
   NOW()
@@ -2851,14 +2851,14 @@ CREATE POLICY "Profiles update own or admin" ON public.profiles
 FOR UPDATE TO authenticated
 USING (
   public.is_lumen_super_admin()
-  OR (public.is_lumen_admin() AND lower(email) <> 'jhenryhuaman@gmail.com')
+  OR (public.is_lumen_admin() AND lower(email) <> 'jhenryhhuaman@gmail.com')
   OR auth.uid() = id
 )
 WITH CHECK (
   public.is_lumen_super_admin()
   OR (
     public.is_lumen_admin()
-    AND lower(email) <> 'jhenryhuaman@gmail.com'
+    AND lower(email) <> 'jhenryhhuaman@gmail.com'
     AND role = public.get_profile_role(id)
     AND (public.get_profile_role(id) <> 'admin' OR status = public.get_profile_status(id))
   )
@@ -2871,7 +2871,7 @@ WITH CHECK (
 
 CREATE POLICY "Profiles delete admin only" ON public.profiles
 FOR DELETE TO authenticated
-USING (public.is_lumen_super_admin() AND lower(email) <> 'jhenryhuaman@gmail.com');
+USING (public.is_lumen_super_admin() AND lower(email) <> 'jhenryhhuaman@gmail.com');
 
 -- --- PRODUCTS ---
 DROP POLICY IF EXISTS "Products public read active or admin" ON public.products;
@@ -4136,7 +4136,7 @@ ON CONFLICT (id) DO NOTHING;
         { id: 105, user_email: "maria.lopez@gmail.com", product_id: "glicerina-jabones", product_title: "Curso de Glicerina y Jabones Saponificados", product_type: "course", payment_method: "Hotmart (Verificado)", amount_usd: 23.2, status: "approved", created_at: new Date(now - day * 4).toISOString() }
       ];
       state.profiles = [
-        { id: "adm-1", email: "jhenryhuaman@gmail.com", full_name: "Jhenry Huaman", avatar_id: "av-03", avatar_url: DEFAULT_AVATARS[2].url, role: "admin", status: "active", created_at: new Date(now - day * 30).toISOString() },
+        { id: "adm-1", email: "jhenryhhuaman@gmail.com", full_name: "Jhenry Huaman", avatar_id: "av-03", avatar_url: DEFAULT_AVATARS[2].url, role: "admin", status: "active", created_at: new Date(now - day * 30).toISOString() },
         { id: "usr-1", email: "maria.lopez@gmail.com", full_name: "María López", avatar_id: "av-02", avatar_url: DEFAULT_AVATARS[1].url, role: "client", status: "active", created_at: new Date(now - day * 8).toISOString() },
         { id: "usr-2", email: "carlos.mendoza@gmail.com", full_name: "Carlos Mendoza", avatar_id: "av-07", avatar_url: DEFAULT_AVATARS[6].url, role: "client", status: "active", created_at: new Date(now - day * 5).toISOString() },
         { id: "usr-3", email: "lucia.torres@gmail.com", full_name: "Lucía Torres", avatar_id: "av-04", avatar_url: DEFAULT_AVATARS[3].url, role: "client", status: "active", created_at: new Date(now - day * 3).toISOString() }
@@ -4149,8 +4149,8 @@ ON CONFLICT (id) DO NOTHING;
         { id: 1, target_email: "", type: "promo", title: "🔥 ¡Oferta Relámpago Activa!", message: "Aprovecha descuentos especiales por tiempo limitado en nuestros cursos destacados.", product_id: "cesteria-algodon", cta_label: "Ver oferta →", cta_action: "product", created_at: new Date(now - 7200000).toISOString() }
       ];
       state.auditLogs = [
-        { id: 1, admin_email: "jhenryhuaman@gmail.com", action: "Aprobar pedido", target_type: "order", target_id: "#102", details: "Acceso Drive liberado a carlos.mendoza@gmail.com", created_at: new Date(now - day).toISOString() },
-        { id: 2, admin_email: "jhenryhuaman@gmail.com", action: "Crear cupón", target_type: "coupon", target_id: "LUMEN20", details: "20% de descuento global", created_at: new Date(now - day * 2).toISOString() }
+        { id: 1, admin_email: "jhenryhhuaman@gmail.com", action: "Aprobar pedido", target_type: "order", target_id: "#102", details: "Acceso Drive liberado a carlos.mendoza@gmail.com", created_at: new Date(now - day).toISOString() },
+        { id: 2, admin_email: "jhenryhhuaman@gmail.com", action: "Crear cupón", target_type: "coupon", target_id: "LUMEN20", details: "20% de descuento global", created_at: new Date(now - day * 2).toISOString() }
       ];
       state.dbDiag = {
         products: { ok: true, count: state.products.length, note: "Vista previa" },
