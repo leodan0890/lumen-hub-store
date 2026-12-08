@@ -3959,8 +3959,35 @@ ON CONFLICT (id) DO NOTHING;
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function resetOverlayScroll(el) {
+      if (!el) return;
+      const doReset = () => {
+        el.scrollTop = 0;
+        el.querySelectorAll(".modal-box, .icon-picker-grid, .banner-search-results").forEach(box => {
+          box.scrollTop = 0;
+        });
+      };
+      doReset();
+      requestAnimationFrame(() => {
+        doReset();
+        requestAnimationFrame(doReset);
+      });
+      setTimeout(doReset, 30);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      resetOverlayScroll(el);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      resetOverlayScroll(el);
+      el.classList.remove("open");
+    }
 
     async function logAudit(action, targetType, targetId, details) {
       const entry = {
@@ -4239,11 +4266,15 @@ ON CONFLICT (id) DO NOTHING;
     }
 
     function openSidebar() {
-      document.getElementById("sidebar").classList.add("open");
+      const sbEl = document.getElementById("sidebar");
+      sbEl.classList.add("open");
       document.getElementById("sidebarBackdrop").classList.add("open");
+      resetOverlayScroll(sbEl);
     }
     function closeSidebar() {
-      document.getElementById("sidebar").classList.remove("open");
+      const sbEl = document.getElementById("sidebar");
+      resetOverlayScroll(sbEl);
+      sbEl.classList.remove("open");
       document.getElementById("sidebarBackdrop").classList.remove("open");
     }
 
@@ -4824,7 +4855,10 @@ ON CONFLICT (id) DO NOTHING;
       searchEl.value = "";
       renderCategoryIconGrid("");
       openModal("categoryIconModal");
-      setTimeout(() => searchEl.focus(), 60);
+      setTimeout(() => {
+        try { searchEl.focus({ preventScroll: true }); } catch { searchEl.focus(); }
+        resetOverlayScroll(document.getElementById("categoryIconModal"));
+      }, 60);
     }
 
     function openQuickCatIconPicker() {
@@ -4833,7 +4867,10 @@ ON CONFLICT (id) DO NOTHING;
       searchEl.value = "";
       renderCategoryIconGrid("");
       openModal("categoryIconModal");
-      setTimeout(() => searchEl.focus(), 60);
+      setTimeout(() => {
+        try { searchEl.focus({ preventScroll: true }); } catch { searchEl.focus(); }
+        resetOverlayScroll(document.getElementById("categoryIconModal"));
+      }, 60);
     }
 
     document.getElementById("catIconSearch").addEventListener("input", e => {
@@ -6281,6 +6318,7 @@ ON CONFLICT (id) DO NOTHING;
       if (closeM) { closeModal(closeM.getAttribute("data-close-modal")); return; }
 
       if (e.target.classList.contains("modal-backdrop")) {
+        resetOverlayScroll(e.target);
         e.target.classList.remove("open");
         return;
       }

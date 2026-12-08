@@ -1241,23 +1241,38 @@
       flex: 1;
       min-width: 0;
       height: 35px;
-      padding: 0 8px;
+      padding: 0 10px;
       border-radius: 10px;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--accent-purple-bright);
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.16) 0%, rgba(109, 40, 217, 0.10) 100%);
+      border: 1px solid rgba(124, 58, 237, 0.42);
+      color: var(--accent-purple);
       font-size: 0.76rem;
       font-weight: 800;
+      letter-spacing: 0.01em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.10);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+    }
+
+    [data-theme="dark"] .btn-details {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28) 0%, rgba(109, 40, 217, 0.20) 100%);
+      border-color: rgba(167, 139, 250, 0.52);
+      color: #EDE9FE;
+      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.22);
     }
 
     .btn-details:hover {
-      background: var(--accent-purple);
-      border-color: var(--accent-purple);
+      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+      border-color: #8B5CF6;
       color: #FFFFFF;
+      box-shadow: 0 5px 16px rgba(124, 58, 237, 0.36);
+    }
+
+    .btn-details:active {
+      transform: scale(0.97);
     }
 
     .btn-cart-mini {
@@ -1281,6 +1296,84 @@
       border: 1px dashed var(--border-strong);
       border-radius: 18px;
       color: var(--text-secondary);
+    }
+
+    /* Catalog Pagination (5 rows per page: 10 mobile / 15 tablet / 20 PC) */
+    .catalog-pagination {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      margin: -6px 0 24px;
+    }
+
+    .catalog-pagination.show {
+      display: flex;
+    }
+
+    .cat-pag-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .cat-pag-btn {
+      min-width: 36px;
+      height: 36px;
+      padding: 0 9px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.80rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.16s ease;
+    }
+
+    .cat-pag-btn:hover:not(:disabled) {
+      border-color: var(--accent-purple);
+      color: var(--accent-purple-bright);
+    }
+
+    .cat-pag-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .cat-pag-btn.active {
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      border-color: transparent;
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.34);
+    }
+
+    .cat-pag-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .cat-pag-ellipsis {
+      min-width: 20px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .cat-pag-info {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
     }
 
     /* =========================================================
@@ -4074,6 +4167,7 @@
         <h2 class="section-title" id="catalogSectionTitle" data-i18n="catalogTitle">Catálogo Completo</h2>
       </div>
       <div class="catalog-grid" id="catalogGrid"></div>
+      <nav class="catalog-pagination" id="catalogPagination" aria-label="Paginación del catálogo"></nav>
     </section>
   </main>
 
@@ -10034,6 +10128,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       theme: "lh_v2_theme", market: "lh_v2_market", lang: "lh_v2_lang",
       wish: "lh_v2_wish", cart: "lh_v2_cart", timers: "lh_v2_timers",
       flashDeals: "lh_v2_flash_deals",
+      randomOrder: "lh_v2_catalog_rand_order",
       reviewVotes: "lh_v2_review_votes",
       authIntent: "lh_v2_auth_intent",
       trCache: "lh_v3_tr_cache",
@@ -10047,6 +10142,9 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       category: "all",
       search: "",
       sort: "default",
+      catalogPage: 1,
+      _lastCatalogFilterKey: "",
+      _lastPageSize: 0,
       wish: JSON.parse(localStorage.getItem(STORAGE_KEYS.wish) || "[]"),
       cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]"),
       heroIdx: 0,
@@ -10779,8 +10877,58 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
             un porcentaje de descuento al azar y temporizador aleatorio.
           - Se guarda en localStorage para persistir entre visitas.
     ========================================================= */
-    const MAX_ACTIVE_FLASH_DEALS = 6;
+    const MIN_ACTIVE_FLASH_DEALS = 6;
+    const MAX_ACTIVE_FLASH_DEALS = 12;
+    const CATALOG_ROWS_PER_PAGE = 6; // 6 filas por página: 12 productos en móvil (2 cols), 18 en tablet (3 cols), 24 en PC (4 cols = el doble)
     let flashDealsMap = {};
+    let randomCatalogOrderMap = {};
+
+    function getDynamicFlashDealsLimit(eligibleCount) {
+      if (!eligibleCount || eligibleCount <= 0) return 0;
+      if (eligibleCount <= MIN_ACTIVE_FLASH_DEALS) return eligibleCount;
+      // Escala automáticamente (~12% del catálogo con descuentos), redondeado a par entre 6 y 12
+      const raw = Math.round(eligibleCount * 0.12);
+      const even = raw % 2 === 0 ? raw : raw + 1;
+      return Math.min(MAX_ACTIVE_FLASH_DEALS, Math.max(MIN_ACTIVE_FLASH_DEALS, even), eligibleCount);
+    }
+
+    function ensureRandomCatalogOrder(forceRegenerate = false) {
+      const ids = PRODUCTS.map(p => String(p.id)).filter(Boolean);
+      const sortedSig = [...ids].sort().join("|");
+      if (!forceRegenerate) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEYS.randomOrder) || "null");
+          if (saved && saved.sig === sortedSig && saved.map && typeof saved.map === "object") {
+            randomCatalogOrderMap = saved.map;
+            PRODUCTS.forEach(p => { p.randomOrder = Number(randomCatalogOrderMap[p.id]) || 999999; });
+            return;
+          }
+        } catch {}
+      }
+
+      // Asignación aleatoria única sin repetición (rango 1..N según la cantidad actual de productos)
+      const positions = Array.from({ length: ids.length }, (_, i) => i + 1);
+      for (let i = positions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = positions[i];
+        positions[i] = positions[j];
+        positions[j] = tmp;
+      }
+      const nextMap = {};
+      ids.forEach((pid, idx) => { nextMap[pid] = positions[idx]; });
+      randomCatalogOrderMap = nextMap;
+      PRODUCTS.forEach(p => { p.randomOrder = Number(randomCatalogOrderMap[p.id]) || 999999; });
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.randomOrder, JSON.stringify({ sig: sortedSig, map: nextMap }));
+      } catch {}
+    }
+
+    function getCatalogPageSize() {
+      const w = window.innerWidth || 375;
+      if (w >= 1060) return CATALOG_ROWS_PER_PAGE * 4; // PC (4 cols): 24 por página (el doble que móvil)
+      if (w >= 760) return CATALOG_ROWS_PER_PAGE * 3;  // Tablet (3 cols): 18 por página
+      return CATALOG_ROWS_PER_PAGE * 2;                // Móvil (2 cols): 12 por página (6 filas)
+    }
 
     function ensureProductBaseMeta(p) {
       if (p.basePriceUsd === undefined || p.basePriceUsd === null) {
@@ -10850,6 +10998,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
 
     function initPersistentTimers() {
       PRODUCTS.forEach(ensureProductBaseMeta);
+      ensureRandomCatalogOrder();
       try {
         flashDealsMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.flashDeals) || "{}");
         if (!flashDealsMap || typeof flashDealsMap !== "object" || Array.isArray(flashDealsMap)) {
@@ -10902,10 +11051,18 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         }
       });
 
-      // 2. Mantener hasta MAX_ACTIVE_FLASH_DEALS ofertas activas seleccionando reemplazos al azar
-      const targetActiveCount = Math.min(MAX_ACTIVE_FLASH_DEALS, eligibleProducts.length);
+      // 2. Mantener el límite dinámico (6 a 12 ofertas según tamaño del catálogo) seleccionando reemplazos al azar
+      const targetActiveCount = getDynamicFlashDealsLimit(eligibleProducts.length);
+      const activeKeysBeforeFill = Object.keys(flashDealsMap);
+      if (activeKeysBeforeFill.length > targetActiveCount) {
+        activeKeysBeforeFill
+          .sort((a, b) => (flashDealsMap[a].endAt || 0) - (flashDealsMap[b].endAt || 0))
+          .slice(0, activeKeysBeforeFill.length - targetActiveCount)
+          .forEach(k => { delete flashDealsMap[k]; changed = true; });
+      }
       let guard = 0;
-      while (Object.keys(flashDealsMap).length < targetActiveCount && guard < 40) {
+      const maxGuard = Math.max(40, eligibleProducts.length * 2);
+      while (Object.keys(flashDealsMap).length < targetActiveCount && guard < maxGuard) {
         guard++;
         const activeIds = new Set(Object.keys(flashDealsMap));
         // Preferir productos elegibles que NO están activos y NO acaban de expirar
@@ -11731,6 +11888,9 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
 
     function getFilteredProducts() {
       let list = [...PRODUCTS];
+      const qNorm = normalizeText(state.search.trim());
+      const isMainAllCatalog = state.category === "all" && !qNorm;
+
       if (state.category === "deals") list = list.filter(p => p.isDeal);
       else if (state.category === "pdf") list = list.filter(p => p.type === "pdf");
       else if (state.category === "courses") list = list.filter(p => p.type === "course");
@@ -11739,15 +11899,30 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         list = list.filter(p => getProductCategories(p).includes(targetCat));
       }
 
-      const qNorm = normalizeText(state.search.trim());
       if (qNorm) {
         list = list.filter(p => matchesSearchQuery(p, qNorm));
+      } else if (isMainAllCatalog) {
+        // Evitar repetir en "Catálogo Completo" los productos que ya están en "Ofertas en Tendencia"
+        const nonDeals = list.filter(p => !p.isDeal);
+        if (nonDeals.length > 0) {
+          list = nonDeals;
+        }
       }
 
-      if (state.sort === "priceAsc") list.sort((a, b) => a.priceUsd - b.priceUsd);
-      else if (state.sort === "priceDesc") list.sort((a, b) => b.priceUsd - a.priceUsd);
-      else if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating);
-      else list.sort((a, b) => (b.isDeal ? 1 : 0) - (a.isDeal ? 1 : 0));
+      if (state.sort === "priceAsc") {
+        list.sort((a, b) => a.priceUsd - b.priceUsd);
+      } else if (state.sort === "priceDesc") {
+        list.sort((a, b) => b.priceUsd - a.priceUsd);
+      } else if (state.sort === "rating") {
+        list.sort((a, b) => b.rating - a.rating);
+      } else if (isMainAllCatalog) {
+        // En portada ("Todo"), aplicar orden aleatorio único sin repetición
+        ensureRandomCatalogOrder();
+        list.sort((a, b) => (randomCatalogOrderMap[a.id] || 999999) - (randomCatalogOrderMap[b.id] || 999999));
+      } else {
+        // En categorías filtradas o búsquedas, respetar el orden normal del catálogo (sin desorden aleatorio)
+        list.sort((a, b) => (b.isDeal ? 1 : 0) - (a.isDeal ? 1 : 0) || (Number(a.sortOrder) || 100) - (Number(b.sortOrder) || 100));
+      }
 
       return list;
     }
@@ -11826,14 +12001,76 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       `;
     }
 
-    function renderCatalog() {
-      const items = getFilteredProducts();
-      const grid = document.getElementById("catalogGrid");
-      if (!items.length) {
-        grid.innerHTML = `<div class="empty-state"><p style="margin:0 0 10px;font-weight:700;">${t("emptyCatalog")}</p><button class="btn-purple" id="resetCatalogBtn">${t("resetFilters")}</button></div>`;
+    function buildPaginationSlots(current, total) {
+      if (total <= 5) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+      }
+      if (current <= 3) {
+        return [1, 2, 3, 4, "...", total];
+      }
+      if (current >= total - 2) {
+        return [1, "...", total - 3, total - 2, total - 1, total];
+      }
+      return [1, "...", current - 1, current, current + 1, "...", total];
+    }
+
+    function renderCatalogPagination(totalItems, totalPages, startIdx, endIdx) {
+      const nav = document.getElementById("catalogPagination");
+      if (!nav) return;
+      if (totalPages <= 1) {
+        nav.classList.remove("show");
+        nav.innerHTML = "";
         return;
       }
-      grid.innerHTML = items.map(p => buildProductCardHTML(p)).join("");
+      const cur = state.catalogPage;
+      const slots = buildPaginationSlots(cur, totalPages);
+      const buttonsHtml = slots.map(slot => {
+        if (slot === "...") {
+          return `<span class="cat-pag-ellipsis" aria-hidden="true">…</span>`;
+        }
+        return `<button type="button" class="cat-pag-btn ${slot === cur ? "active" : ""}" data-cat-page="${slot}" aria-label="${slot}" ${slot === cur ? 'aria-current="page"' : ""}>${slot}</button>`;
+      }).join("");
+
+      nav.innerHTML = `
+        <div class="cat-pag-bar">
+          <button type="button" class="cat-pag-btn" data-cat-page="${cur - 1}" ${cur <= 1 ? "disabled" : ""} aria-label="Anterior">←</button>
+          ${buttonsHtml}
+          <button type="button" class="cat-pag-btn" data-cat-page="${cur + 1}" ${cur >= totalPages ? "disabled" : ""} aria-label="Siguiente">→</button>
+        </div>
+        <div class="cat-pag-info">${startIdx + 1}–${endIdx} / ${totalItems}</div>
+      `;
+      nav.classList.add("show");
+    }
+
+    function renderCatalog() {
+      const filterKey = `${state.category}|${normalizeText(state.search.trim())}|${state.sort}`;
+      if (state._lastCatalogFilterKey !== filterKey) {
+        state._lastCatalogFilterKey = filterKey;
+        state.catalogPage = 1;
+      }
+
+      const items = getFilteredProducts();
+      const grid = document.getElementById("catalogGrid");
+      const nav = document.getElementById("catalogPagination");
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state"><p style="margin:0 0 10px;font-weight:700;">${t("emptyCatalog")}</p><button class="btn-purple" id="resetCatalogBtn">${t("resetFilters")}</button></div>`;
+        if (nav) { nav.classList.remove("show"); nav.innerHTML = ""; }
+        return;
+      }
+
+      const perPage = getCatalogPageSize();
+      state._lastPageSize = perPage;
+      const totalPages = Math.max(1, Math.ceil(items.length / perPage));
+      if (state.catalogPage > totalPages) state.catalogPage = totalPages;
+      if (state.catalogPage < 1) state.catalogPage = 1;
+
+      const startIdx = (state.catalogPage - 1) * perPage;
+      const endIdx = Math.min(items.length, startIdx + perPage);
+      const pageItems = items.slice(startIdx, endIdx);
+
+      grid.innerHTML = pageItems.map(p => buildProductCardHTML(p)).join("");
+      renderCatalogPagination(items.length, totalPages, startIdx, endIdx);
     }
 
     function renderSearchDropdown() {
@@ -13191,6 +13428,18 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         return;
       }
 
+      const pagBtn = e.target.closest("[data-cat-page]");
+      if (pagBtn && !pagBtn.disabled) {
+        const targetPage = parseInt(pagBtn.getAttribute("data-cat-page"), 10);
+        if (targetPage && targetPage !== state.catalogPage) {
+          state.catalogPage = targetPage;
+          renderCatalog();
+          const catSec = document.getElementById("catalogSection");
+          if (catSec) catSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        return;
+      }
+
       if (e.target.closest("#resetCatalogBtn")) {
         state.category = "all"; state.search = ""; state.sort = "default";
         document.getElementById("searchInput").value = "";
@@ -14305,11 +14554,11 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         const status = getUserOrderStatus(p.id);
         if (status === "approved") return;
         const entry = flashDealsMap[p.id];
-        const remMs = entry && entry.endsAt ? Math.max(0, entry.endsAt - now) : 0;
+        const remMs = entry && entry.endAt ? Math.max(0, entry.endAt - now) : 0;
         const remMin = Math.ceil(remMs / 60000);
         const isExpiring = remMs > 0 && remMin <= 60;
         const title = getProdTitle(p);
-        const key = isExpiring ? `wish_exp_${p.id}_${entry.endsAt}` : `wish_deal_${p.id}_${entry ? entry.endsAt : p.discountPct}`;
+        const key = isExpiring ? `wish_exp_${p.id}_${entry.endAt}` : `wish_deal_${p.id}_${entry ? entry.endAt : p.discountPct}`;
         alerts.push({
           id: key,
           isLocal: true,
@@ -15055,6 +15304,17 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         }
       }, 3200);
     }
+
+    let catResizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(catResizeTimer);
+      catResizeTimer = setTimeout(() => {
+        const nextSize = getCatalogPageSize();
+        if (nextSize !== state._lastPageSize) {
+          renderCatalog();
+        }
+      }, 150);
+    });
 
     init();
   </script>
