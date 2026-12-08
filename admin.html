@@ -2211,7 +2211,7 @@
         <div class="form-grid-2">
           <div class="field">
             <label for="recNewEmail">Nuevo correo (caso pérdida de Gmail)</label>
-            <input class="form-input" id="recNewEmail" type="email" placeholder="nuevo@correo.com" />
+            <input class="form-input" id="recNewEmail" name="lh_recovery_alt_email" type="email" autocomplete="off" placeholder="Solo si perdió su correo actual" />
           </div>
           <div class="field">
             <label for="recTempPass">Contraseña temporal (Fase 3)</label>
@@ -6167,26 +6167,69 @@ ON CONFLICT (id) DO NOTHING;
 
     document.getElementById("forceRecoverEdgeBtn").addEventListener("click", async () => {
       const uid = document.getElementById("usrEditId").value;
-      const newEmail = document.getElementById("recNewEmail").value.trim().toLowerCase();
+      const oldEmail = (document.getElementById("usrOrigEmail").value || "").trim().toLowerCase();
+      const rawNewEmail = document.getElementById("recNewEmail").value.trim().toLowerCase();
+      const effectiveNewEmail = (rawNewEmail && rawNewEmail !== oldEmail) ? rawNewEmail : "";
       const tempPass = document.getElementById("recTempPass").value.trim();
-      if (!newEmail && !tempPass) { showToast("Escribe un nuevo correo o contraseña temporal"); return; }
-      if (tempPass && tempPass.length < 8) { showToast("La contraseña temporal debe tener al menos 8 caracteres"); return; }
-      if (state.demoMode || !sb) { showToast("Función lista para conectarse a Edge Function en Fase 3"); return; }
 
+      const targetUser = state.profiles.find(x => String(x.id) === String(uid));
+      if (targetUser && isOwnerProfile(targetUser) && !isSuperAdmin()) {
+        showToast("Solo el propietario puede modificar las credenciales de esta cuenta.");
+        return;
+      }
+
+      if (!effectiveNewEmail && !tempPass) {
+        showToast(rawNewEmail === oldEmail && !tempPass
+          ? "Escribe una contraseña temporal o un correo distinto al actual"
+          : "Escribe un nuevo correo o contraseña temporal");
+        return;
+      }
+      if (tempPass && tempPass.length < 8) {
+        showToast("La contraseña temporal debe tener al menos 8 caracteres");
+        return;
+      }
+      if (state.demoMode || !sb) {
+        showToast("Función lista para conectarse a Edge Function en Fase 3");
+        return;
+      }
+
+      const btn = document.getElementById("forceRecoverEdgeBtn");
+      btn.disabled = true;
       try {
         const { data, error } = await sb.functions.invoke("admin-account-recovery", {
-          body: { user_id: uid, new_email: newEmail || null, new_password: tempPass || null }
+          body: {
+            user_id: uid,
+            new_email: effectiveNewEmail || null,
+            new_password: tempPass || null
+          }
         });
-        if (error) {
-          showToast("Despliega la Edge Function en Fase 3 para habilitar el cambio forzado.");
+        if (error || (data && data.error)) {
+          let errDetail = (data && data.error) ? data.error : "";
+          if (!errDetail && error && error.context && typeof error.context.json === "function") {
+            try {
+              const errBody = await error.context.json();
+              if (errBody && errBody.error) errDetail = errBody.error;
+            } catch {}
+          }
+          if (errDetail) {
+            showToast("Error servidor: " + errDetail);
+          } else {
+            showToast("Despliega la Edge Function 'admin-account-recovery' en Supabase para habilitarlo.");
+          }
           return;
         }
         showToast("Credenciales actualizadas desde servidor ✓");
-        await logAudit("Recuperación forzada", "auth", uid, newEmail ? `Correo -> ${newEmail}` : "Clave temporal asignada");
+        const auditDetail = [
+          effectiveNewEmail ? `Correo -> ${effectiveNewEmail}` : "",
+          tempPass ? "Clave temporal asignada" : ""
+        ].filter(Boolean).join(" · ");
+        await logAudit("Recuperación forzada", "auth", oldEmail || uid, auditDetail);
         await syncAllCloud();
         closeModal("userModal");
       } catch {
-        showToast("Pendiente de Fase 3: Edge Function admin-account-recovery.");
+        showToast("Pendiente de desplegar Edge Function 'admin-account-recovery' en Supabase.");
+      } finally {
+        btn.disabled = false;
       }
     });
 
