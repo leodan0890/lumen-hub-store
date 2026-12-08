@@ -1027,6 +1027,17 @@
       justify-content: center;
       font-weight: 800;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.34);
+      transition: transform 0.14s ease, filter 0.16s ease;
+    }
+
+    .circle-go-btn:hover {
+      filter: brightness(1.08);
+      transform: translateX(1px);
+    }
+
+    .circle-go-btn:active {
+      transform: scale(0.94);
     }
 
     /* =========================================================
@@ -1240,39 +1251,66 @@
     .btn-details {
       flex: 1;
       min-width: 0;
-      height: 35px;
+      height: 36px;
       padding: 0 10px;
       border-radius: 10px;
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.16) 0%, rgba(109, 40, 217, 0.10) 100%);
-      border: 1px solid rgba(124, 58, 237, 0.42);
-      color: var(--accent-purple);
+      background: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
       font-size: 0.76rem;
       font-weight: 800;
-      letter-spacing: 0.01em;
+      letter-spacing: 0.015em;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.10);
-      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: filter 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
     }
 
     [data-theme="dark"] .btn-details {
-      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28) 0%, rgba(109, 40, 217, 0.20) 100%);
-      border-color: rgba(167, 139, 250, 0.52);
-      color: #EDE9FE;
-      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.22);
+      background: linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%);
+      border-color: rgba(196, 181, 253, 0.36);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.20);
     }
 
     .btn-details:hover {
-      background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
-      border-color: #8B5CF6;
-      color: #FFFFFF;
-      box-shadow: 0 5px 16px rgba(124, 58, 237, 0.36);
+      filter: brightness(1.09);
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
 
     .btn-details:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
+    }
+
+    .btn-details.owned {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      border-color: rgba(167, 243, 208, 0.35);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-details-arrow {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .btn-details:hover .btn-details-arrow {
+      transform: translateX(2px);
+    }
+
+    @media (max-width: 420px) {
+      .prod-actions.has-cart .btn-details {
+        padding: 0 6px;
+        font-size: 0.72rem;
+      }
+      .prod-actions.has-cart .btn-details-arrow {
+        display: none;
+      }
     }
 
     .btn-cart-mini {
@@ -11836,11 +11874,14 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       if (trendSec) trendSec.style.display = (state.category === "all" && deals.length > 0) ? "" : "none";
       document.getElementById("trendingRow").innerHTML = deals.map(p => {
         const title = getProdTitle(p);
+        const orderStatus = getUserOrderStatus(p.id);
+        const trendRibbonClass = orderStatus === "approved" ? "owned" : "deal";
+        const trendRibbonText = orderStatus === "approved" ? t("ribbonOwned") : `-${p.discountPct}% OFF`;
         return `
           <article class="trend-card">
             <div class="trend-media">
               <img src="${p.img}" alt="${title}" loading="lazy" />
-              <span class="trend-pill">-${p.discountPct}% OFF</span>
+              <span class="ribbon ${trendRibbonClass}">${trendRibbonText}</span>
             </div>
             <div class="trend-body">
               ${buildCountdownHTML(p.id, "card")}
@@ -11989,8 +12030,11 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
                 }
               </div>
             </div>
-            <div class="prod-actions">
-              <button class="btn-details" data-open-detail="${p.id}" ${orderStatus === "approved" ? 'style="background:rgba(16,185,129,0.12);border-color:rgba(16,185,129,0.40);color:var(--accent-emerald);"' : ""}>${detailLabel}</button>
+            <div class="prod-actions ${p.type === "pdf" && orderStatus !== "approved" ? "has-cart" : ""}">
+              <button class="btn-details ${orderStatus === "approved" ? "owned" : ""}" data-open-detail="${p.id}">
+                <span>${detailLabel}</span>
+                <svg class="btn-details-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
               ${p.type === "pdf" && orderStatus !== "approved" ? `<button class="btn-cart-mini" data-add-cart="${p.id}" aria-label="${t("addToCart")}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
               </button>` : ""}
