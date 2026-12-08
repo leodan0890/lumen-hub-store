@@ -237,7 +237,39 @@
     }
 
     .market-btn:hover { border-color: var(--accent-purple); }
-    .market-btn .flag { font-size: 0.98rem; line-height: 1; }
+    .market-btn .flag { display: inline-flex; align-items: center; line-height: 1; }
+
+    .flag-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 15px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 1px rgba(148, 163, 184, 0.28);
+    }
+
+    .flag-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .flag-code-fallback {
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      background: var(--bg-surface-2);
+    }
 
     .badge-dot {
       position: absolute;
@@ -4089,7 +4121,7 @@
 
       <div class="header-right">
         <button class="market-btn" id="openMarketBtn" aria-label="Country and Currency">
-          <span class="flag" id="headerFlag">🇵🇪</span>
+          <span class="flag" id="headerFlag"><span class="flag-wrap"><img class="flag-img" src="https://flagcdn.com/w40/pe.png" srcset="https://flagcdn.com/w80/pe.png 2x" alt="PE" /></span></span>
           <span id="headerCurr">PEN</span>
         </button>
 
@@ -4577,42 +4609,42 @@ USING (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com')
 WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
 
     const MARKETS = [
-      { code: "PE", name: "Perú", flag: "🇵🇪", curr: "PEN", symbol: "S/", rate: 3.75, lang: "es" },
-      { code: "MX", name: "México", flag: "🇲🇽", curr: "MXN", symbol: "MX$", rate: 20.1, lang: "es" },
-      { code: "CO", name: "Colombia", flag: "🇨🇴", curr: "COP", symbol: "COL$", rate: 4350, lang: "es" },
-      { code: "CL", name: "Chile", flag: "🇨🇱", curr: "CLP", symbol: "CLP$", rate: 965, lang: "es" },
-      { code: "AR", name: "Argentina", flag: "🇦🇷", curr: "ARS", symbol: "ARS$", rate: 1020, lang: "es" },
-      { code: "BR", name: "Brasil", flag: "🇧🇷", curr: "BRL", symbol: "R$", rate: 5.85, lang: "pt" },
-      { code: "EC", name: "Ecuador", flag: "🇪🇨", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
-      { code: "BO", name: "Bolivia", flag: "🇧🇴", curr: "BOB", symbol: "Bs", rate: 6.91, lang: "es" },
-      { code: "PY", name: "Paraguay", flag: "🇵🇾", curr: "PYG", symbol: "₲", rate: 7780, lang: "es" },
-      { code: "UY", name: "Uruguay", flag: "🇺🇾", curr: "UYU", symbol: "$U", rate: 42.5, lang: "es" },
-      { code: "CR", name: "Costa Rica", flag: "🇨🇷", curr: "CRC", symbol: "₡", rate: 512, lang: "es" },
-      { code: "PA", name: "Panamá", flag: "🇵🇦", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
-      { code: "DO", name: "Rep. Dominicana", flag: "🇩🇴", curr: "DOP", symbol: "RD$", rate: 60.2, lang: "es" },
-      { code: "GT", name: "Guatemala", flag: "🇬🇹", curr: "GTQ", symbol: "Q", rate: 7.72, lang: "es" },
-      { code: "HN", name: "Honduras", flag: "🇭🇳", curr: "HNL", symbol: "L", rate: 25.1, lang: "es" },
-      { code: "SV", name: "El Salvador", flag: "🇸🇻", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
-      { code: "US", name: "United States", flag: "🇺🇸", curr: "USD", symbol: "$", rate: 1.0, lang: "en" },
-      { code: "CA", name: "Canada", flag: "🇨🇦", curr: "CAD", symbol: "C$", rate: 1.40, lang: "en" },
-      { code: "ES", name: "España", flag: "🇪🇸", curr: "EUR", symbol: "€", rate: 0.94, lang: "es" },
-      { code: "GB", name: "United Kingdom", flag: "🇬🇧", curr: "GBP", symbol: "£", rate: 0.79, lang: "en" },
-      { code: "FR", name: "France", flag: "🇫🇷", curr: "EUR", symbol: "€", rate: 0.94, lang: "fr" },
-      { code: "DE", name: "Deutschland", flag: "🇩🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "de" },
-      { code: "IT", name: "Italia", flag: "🇮🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "it" },
-      { code: "PT", name: "Portugal", flag: "🇵🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "pt" },
-      { code: "NL", name: "Nederland", flag: "🇳🇱", curr: "EUR", symbol: "€", rate: 0.94, lang: "nl" },
-      { code: "BE", name: "Belgique", flag: "🇧🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "fr" },
-      { code: "CH", name: "Schweiz / Suisse", flag: "🇨🇭", curr: "CHF", symbol: "CHF ", rate: 0.88, lang: "de" },
-      { code: "AT", name: "Österreich", flag: "🇦🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "de" },
-      { code: "IE", name: "Ireland", flag: "🇮🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "en" },
-      { code: "SE", name: "Sverige", flag: "🇸🇪", curr: "SEK", symbol: "kr ", rate: 10.85, lang: "sv" },
-      { code: "NO", name: "Norge", flag: "🇳🇴", curr: "NOK", symbol: "kr ", rate: 11.0, lang: "no" },
-      { code: "PL", name: "Polska", flag: "🇵🇱", curr: "PLN", symbol: "zł ", rate: 4.08, lang: "pl" },
-      { code: "JP", name: "日本 (Japan)", flag: "🇯🇵", curr: "JPY", symbol: "¥", rate: 153, lang: "ja" },
-      { code: "CN", name: "中国 (China)", flag: "🇨🇳", curr: "CNY", symbol: "¥", rate: 7.24, lang: "zh" },
-      { code: "KR", name: "대한민국 (Korea)", flag: "🇰🇷", curr: "KRW", symbol: "₩", rate: 1395, lang: "ko" },
-      { code: "IN", name: "India", flag: "🇮🇳", curr: "INR", symbol: "₹", rate: 84.5, lang: "hi" }
+      { code: "PE", name: "Perú", keywords: "peru soles nuevo sol", flag: "🇵🇪", curr: "PEN", symbol: "S/", rate: 3.75, lang: "es" },
+      { code: "MX", name: "México", keywords: "mexico pesos mexicanos", flag: "🇲🇽", curr: "MXN", symbol: "MX$", rate: 20.1, lang: "es" },
+      { code: "CO", name: "Colombia", keywords: "colombia pesos colombianos", flag: "🇨🇴", curr: "COP", symbol: "COL$", rate: 4350, lang: "es" },
+      { code: "CL", name: "Chile", keywords: "chile pesos chilenos", flag: "🇨🇱", curr: "CLP", symbol: "CLP$", rate: 965, lang: "es" },
+      { code: "AR", name: "Argentina", keywords: "argentina pesos argentinos", flag: "🇦🇷", curr: "ARS", symbol: "ARS$", rate: 1020, lang: "es" },
+      { code: "BR", name: "Brasil", keywords: "brasil brazil reales real", flag: "🇧🇷", curr: "BRL", symbol: "R$", rate: 5.85, lang: "pt" },
+      { code: "EC", name: "Ecuador", keywords: "ecuador dolares dolar", flag: "🇪🇨", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
+      { code: "BO", name: "Bolivia", keywords: "bolivia bolivianos", flag: "🇧🇴", curr: "BOB", symbol: "Bs", rate: 6.91, lang: "es" },
+      { code: "PY", name: "Paraguay", keywords: "paraguay guaranies guarani", flag: "🇵🇾", curr: "PYG", symbol: "₲", rate: 7780, lang: "es" },
+      { code: "UY", name: "Uruguay", keywords: "uruguay pesos uruguayos", flag: "🇺🇾", curr: "UYU", symbol: "$U", rate: 42.5, lang: "es" },
+      { code: "CR", name: "Costa Rica", keywords: "costa rica colones colon", flag: "🇨🇷", curr: "CRC", symbol: "₡", rate: 512, lang: "es" },
+      { code: "PA", name: "Panamá", keywords: "panama dolares balboa", flag: "🇵🇦", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
+      { code: "DO", name: "Rep. Dominicana", keywords: "republica dominicana pesos dominicanos", flag: "🇩🇴", curr: "DOP", symbol: "RD$", rate: 60.2, lang: "es" },
+      { code: "GT", name: "Guatemala", keywords: "guatemala quetzales quetzal", flag: "🇬🇹", curr: "GTQ", symbol: "Q", rate: 7.72, lang: "es" },
+      { code: "HN", name: "Honduras", keywords: "honduras lempiras lempira", flag: "🇭🇳", curr: "HNL", symbol: "L", rate: 25.1, lang: "es" },
+      { code: "SV", name: "El Salvador", keywords: "el salvador dolares", flag: "🇸🇻", curr: "USD", symbol: "$", rate: 1.0, lang: "es" },
+      { code: "US", name: "United States", keywords: "estados unidos eeuu usa america dolares dolar", flag: "🇺🇸", curr: "USD", symbol: "$", rate: 1.0, lang: "en" },
+      { code: "CA", name: "Canada", keywords: "canada dolares canadienses", flag: "🇨🇦", curr: "CAD", symbol: "C$", rate: 1.40, lang: "en" },
+      { code: "ES", name: "España", keywords: "espana spain euros euro", flag: "🇪🇸", curr: "EUR", symbol: "€", rate: 0.94, lang: "es" },
+      { code: "GB", name: "United Kingdom", keywords: "reino unido inglaterra uk gran bretana libras esterlinas", flag: "🇬🇧", curr: "GBP", symbol: "£", rate: 0.79, lang: "en" },
+      { code: "FR", name: "France", keywords: "francia euros euro", flag: "🇫🇷", curr: "EUR", symbol: "€", rate: 0.94, lang: "fr" },
+      { code: "DE", name: "Deutschland", keywords: "alemania germany euros euro", flag: "🇩🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "de" },
+      { code: "IT", name: "Italia", keywords: "italia italy euros euro", flag: "🇮🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "it" },
+      { code: "PT", name: "Portugal", keywords: "portugal euros euro", flag: "🇵🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "pt" },
+      { code: "NL", name: "Nederland", keywords: "paises bajos holanda netherlands euros euro", flag: "🇳🇱", curr: "EUR", symbol: "€", rate: 0.94, lang: "nl" },
+      { code: "BE", name: "Belgique", keywords: "belgica belgium euros euro", flag: "🇧🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "fr" },
+      { code: "CH", name: "Schweiz / Suisse", keywords: "suiza switzerland francos suizos", flag: "🇨🇭", curr: "CHF", symbol: "CHF ", rate: 0.88, lang: "de" },
+      { code: "AT", name: "Österreich", keywords: "austria euros euro", flag: "🇦🇹", curr: "EUR", symbol: "€", rate: 0.94, lang: "de" },
+      { code: "IE", name: "Ireland", keywords: "irlanda euros euro", flag: "🇮🇪", curr: "EUR", symbol: "€", rate: 0.94, lang: "en" },
+      { code: "SE", name: "Sverige", keywords: "suecia sweden coronas suecas", flag: "🇸🇪", curr: "SEK", symbol: "kr ", rate: 10.85, lang: "sv" },
+      { code: "NO", name: "Norge", keywords: "noruega norway coronas noruegas", flag: "🇳🇴", curr: "NOK", symbol: "kr ", rate: 11.0, lang: "no" },
+      { code: "PL", name: "Polska", keywords: "polonia poland zloty", flag: "🇵🇱", curr: "PLN", symbol: "zł ", rate: 4.08, lang: "pl" },
+      { code: "JP", name: "日本 (Japan)", keywords: "japon yenes yen", flag: "🇯🇵", curr: "JPY", symbol: "¥", rate: 153, lang: "ja" },
+      { code: "CN", name: "中国 (China)", keywords: "china yuanes yuan renminbi", flag: "🇨🇳", curr: "CNY", symbol: "¥", rate: 7.24, lang: "zh" },
+      { code: "KR", name: "대한민국 (Korea)", keywords: "corea del sur south korea wones won", flag: "🇰🇷", curr: "KRW", symbol: "₩", rate: 1395, lang: "ko" },
+      { code: "IN", name: "India", keywords: "india rupias rupia", flag: "🇮🇳", curr: "INR", symbol: "₹", rate: 84.5, lang: "hi" }
     ];
 
     const LANG_NAMES = {
@@ -11436,9 +11468,18 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       syncCategoryView();
     }
 
+    function buildMarketFlagHtml(m) {
+      const iso = String((m && m.code) || "PE").toLowerCase().trim();
+      const isoUp = iso.toUpperCase();
+      const primaryUrl = `https://flagcdn.com/w40/${iso}.png`;
+      const retinaUrl = `https://flagcdn.com/w80/${iso}.png`;
+      const fallbackSvg = `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${iso}.svg`;
+      return `<span class="flag-wrap"><img class="flag-img" src="${primaryUrl}" srcset="${retinaUrl} 2x" alt="${isoUp}" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.srcset='';this.src='${fallbackSvg}';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" /><span class="flag-code-fallback" style="display:none;">${isoUp}</span></span>`;
+    }
+
     function renderHeaderMarket() {
       const m = getMarket();
-      document.getElementById("headerFlag").textContent = m.flag;
+      document.getElementById("headerFlag").innerHTML = buildMarketFlagHtml(m);
       document.getElementById("headerCurr").textContent = m.curr;
       const pdfPrices = PRODUCTS.filter(p => p.type === "pdf" && Number(p.priceUsd) > 0).map(p => Number(p.priceUsd));
       const minPdfUsd = pdfPrices.length ? Math.min(...pdfPrices) : 2.4;
@@ -12157,11 +12198,20 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
 
     function renderMarketList(filterText = "") {
       const q = normalizeText(filterText.trim());
-      const filtered = MARKETS.filter(m => normalizeText(m.name).includes(q) || normalizeText(m.curr).includes(q));
-      document.getElementById("marketList").innerHTML = filtered.map(m => `
+      const filtered = MARKETS.filter(m => {
+        if (!q) return true;
+        const hay = normalizeText(`${m.name} ${m.curr} ${m.code} ${m.keywords || ""}`);
+        return hay.includes(q);
+      });
+      const listEl = document.getElementById("marketList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="search-drop-empty">${escapeHtml(t("searchNoResults"))}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(m => `
         <button class="market-pop-item ${m.code === state.marketCode ? "active" : ""}" data-select-market="${m.code}">
-          <span class="market-pop-left"><span>${m.flag}</span><span>${m.name}</span></span>
-          <span class="market-pop-curr">${m.curr}</span>
+          <span class="market-pop-left">${buildMarketFlagHtml(m)}<span>${escapeHtml(m.name)}</span></span>
+          <span class="market-pop-curr">${escapeHtml(m.curr)}</span>
         </button>
       `).join("");
     }
@@ -13212,7 +13262,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       document.getElementById("marketPopover").classList.remove("open");
       renderAllUI(true);
       if (state.lang !== "es") preloadCatalogTranslations(state.lang);
-      showToast(`${m.flag} ${m.name} · ${m.curr}`);
+      showToast(`${m.name} (${m.code}) · ${m.curr}`);
     }
 
     function applyRatesMap(ratesObj) {
@@ -13556,10 +13606,14 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
       const willOpen = !pop.classList.contains("open");
       closePopovers();
       if (willOpen) {
-        document.getElementById("marketSearchInput").value = "";
+        const mInput = document.getElementById("marketSearchInput");
+        mInput.value = "";
         renderMarketList("");
         state.popoverScrollY = window.scrollY;
         pop.classList.add("open");
+        if (window.innerWidth >= 768) {
+          setTimeout(() => mInput.focus(), 40);
+        }
       }
     });
 

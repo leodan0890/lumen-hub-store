@@ -2173,14 +2173,15 @@
             <label for="usrEmailDisplay">Correo actual</label>
             <input class="form-input" id="usrEmailDisplay" type="email" readonly style="opacity:0.75;" />
           </div>
-          <div class="field">
+          <div class="field" id="usrRoleField">
             <label for="usrRole">Rol en plataforma</label>
             <select class="form-select" id="usrRole">
               <option value="client">Cliente</option>
-              <option value="admin">Administrador</option>
+              <option value="admin">Administrador (Delegado)</option>
             </select>
+            <p class="field-hint" id="usrRoleHint">Solo visible para tu cuenta principal. Los admins delegados no pueden cambiar roles.</p>
           </div>
-          <div class="field">
+          <div class="field" id="usrStatusField">
             <label for="usrStatus">Estado de cuenta</label>
             <select class="form-select" id="usrStatus">
               <option value="active">Activa</option>
@@ -2424,7 +2425,8 @@
     ========================================================= */
     const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
-    const ADMIN_EMAILS = ["jhenryhuaman@gmail.com"];
+    const SUPER_ADMIN_EMAIL = "jhenryhuaman@gmail.com";
+    const ADMIN_EMAILS = [SUPER_ADMIN_EMAIL];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
     const USD_TO_PEN = 3.75;
     const IS_LOCAL_PREVIEW = window.location.protocol === "content:" || window.location.protocol === "file:";
@@ -2630,6 +2632,16 @@ CREATE TABLE IF NOT EXISTS public.notification_reads (
 -- 2. FUNCIONES AUXILIARES DE SEGURIDAD (SIN RECURSIÓN RLS)
 -- ============================================================================
 
+CREATE OR REPLACE FUNCTION public.is_lumen_super_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT lower(coalesce(auth.jwt() ->> 'email', '')) = 'jhenryhuaman@gmail.com';
+$$;
+
 CREATE OR REPLACE FUNCTION public.is_lumen_admin()
 RETURNS BOOLEAN
 LANGUAGE sql
@@ -2638,7 +2650,7 @@ SET search_path = public
 STABLE
 AS $$
   SELECT
-    lower(coalesce(auth.jwt() ->> 'email', '')) = 'jhenryhuaman@gmail.com'
+    public.is_lumen_super_admin()
     OR EXISTS (
       SELECT 1
       FROM public.profiles p
@@ -2647,6 +2659,70 @@ AS $$
         AND p.status = 'active'
     );
 $$;
+
+CREATE OR REPLACE FUNCTION public.get_profile_role(p_id UUID)
+RETURNS TEXT
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT p.role FROM public.profiles p WHERE p.id = p_id;
+$$;
+
+CREATE OR REPLACE FUNCTION public.get_profile_status(p_id UUID)
+RETURNS TEXT
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT p.status FROM public.profiles p WHERE p.id = p_id;
+$$;
+
+CREATE OR REPLACE FUNCTION public.enforce_profile_role_security()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Permitir cambios hechos desde SQL Editor / service_role / triggers internos
+  IF auth.uid() IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  -- Proteger la cuenta propietaria contra edición de terceros o autobloqueo
+  IF lower(OLD.email) = 'jhenryhuaman@gmail.com' THEN
+    IF NOT public.is_lumen_super_admin() THEN
+      RAISE EXCEPTION 'Solo el propietario (Super Admin) puede modificar esta cuenta.';
+    END IF;
+    IF NEW.role <> 'admin' THEN
+      RAISE EXCEPTION 'No se puede quitar el rol de administrador a la cuenta propietaria.';
+    END IF;
+    IF NEW.status <> 'active' THEN
+      RAISE EXCEPTION 'No se puede suspender la cuenta propietaria.';
+    END IF;
+  END IF;
+
+  -- Solo el propietario puede delegar o revocar roles
+  IF NEW.role IS DISTINCT FROM OLD.role AND NOT public.is_lumen_super_admin() THEN
+    RAISE EXCEPTION 'Solo el propietario (Super Admin) puede delegar o modificar roles.';
+  END IF;
+
+  -- Un administrador delegado no puede suspender ni cambiar estado de otro administrador
+  IF OLD.role = 'admin' AND NEW.status IS DISTINCT FROM OLD.status AND NOT public.is_lumen_super_admin() THEN
+    RAISE EXCEPTION 'Solo el propietario (Super Admin) puede cambiar el estado de otro administrador.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_profile_role_security ON public.profiles;
+CREATE TRIGGER trg_enforce_profile_role_security
+BEFORE UPDATE ON public.profiles
+FOR EACH ROW EXECUTE FUNCTION public.enforce_profile_role_security();
 
 CREATE OR REPLACE FUNCTION public.is_lumen_user_active()
 RETURNS BOOLEAN
@@ -2750,37 +2826,52 @@ ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.coupons ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_logs ENABLE ROW LEVEL SECURITY;
 
--- --- PROFILES ---
-DROP POLICY IF EXISTS "Profiles read own or admin" ON public.profiles;
+-- --- PROFILES (limpia políticas viejas y protege delegación de roles solo para Super Admin) ---
+DO $$
+DECLARE pol RECORD;
+BEGIN
+  FOR pol IN SELECT policyname FROM pg_policies WHERE schemaname = 'public' AND tablename = 'profiles' LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.profiles', pol.policyname);
+  END LOOP;
+END $$;
+
 CREATE POLICY "Profiles read own or admin" ON public.profiles
 FOR SELECT TO authenticated
 USING (auth.uid() = id OR public.is_lumen_admin());
 
-DROP POLICY IF EXISTS "Profiles insert own or admin" ON public.profiles;
 CREATE POLICY "Profiles insert own or admin" ON public.profiles
 FOR INSERT TO authenticated
 WITH CHECK (
-  public.is_lumen_admin()
+  public.is_lumen_super_admin()
+  OR (public.is_lumen_admin() AND role = 'client')
   OR (auth.uid() = id AND role = 'client' AND status = 'active')
 );
 
-DROP POLICY IF EXISTS "Profiles update own or admin" ON public.profiles;
 CREATE POLICY "Profiles update own or admin" ON public.profiles
 FOR UPDATE TO authenticated
-USING (auth.uid() = id OR public.is_lumen_admin())
+USING (
+  public.is_lumen_super_admin()
+  OR (public.is_lumen_admin() AND lower(email) <> 'jhenryhuaman@gmail.com')
+  OR auth.uid() = id
+)
 WITH CHECK (
-  public.is_lumen_admin()
+  public.is_lumen_super_admin()
+  OR (
+    public.is_lumen_admin()
+    AND lower(email) <> 'jhenryhuaman@gmail.com'
+    AND role = public.get_profile_role(id)
+    AND (public.get_profile_role(id) <> 'admin' OR status = public.get_profile_status(id))
+  )
   OR (
     auth.uid() = id
-    AND role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid())
-    AND status = (SELECT p.status FROM public.profiles p WHERE p.id = auth.uid())
+    AND role = public.get_profile_role(id)
+    AND status = public.get_profile_status(id)
   )
 );
 
-DROP POLICY IF EXISTS "Profiles delete admin only" ON public.profiles;
 CREATE POLICY "Profiles delete admin only" ON public.profiles
 FOR DELETE TO authenticated
-USING (public.is_lumen_admin());
+USING (public.is_lumen_super_admin() AND lower(email) <> 'jhenryhuaman@gmail.com');
 
 -- --- PRODUCTS ---
 DROP POLICY IF EXISTS "Products public read active or admin" ON public.products;
@@ -3919,6 +4010,16 @@ ON CONFLICT (id) DO NOTHING;
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
+    function isSuperAdmin() {
+      if (state.demoMode) return true;
+      const em = state.user && state.user.email ? String(state.user.email).toLowerCase().trim() : "";
+      return em === SUPER_ADMIN_EMAIL;
+    }
+
+    function isOwnerProfile(u) {
+      return Boolean(u && String(u.email || "").toLowerCase().trim() === SUPER_ADMIN_EMAIL);
+    }
+
     function slugify(str) {
       return String(str || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -4553,10 +4654,21 @@ ON CONFLICT (id) DO NOTHING;
         return;
       }
 
+      const canDelegateRoles = isSuperAdmin();
       box.innerHTML = filtered.map(u => {
         const buyCount = state.orders.filter(o => (o.user_email || "").toLowerCase() === (u.email || "").toLowerCase() && o.status === "approved").length;
         const initial = (u.full_name || u.email || "U")[0].toUpperCase();
         const waDigits = u.whatsapp ? String(u.whatsapp).replace(/\D/g, "") : "";
+        const isOwner = isOwnerProfile(u);
+        const roleBadgeHtml = isOwner
+          ? `<span class="badge warn">👑 Super Admin</span>`
+          : `<span class="badge ${u.role === "admin" ? "admin" : "ok"}">${u.role === "admin" ? "★ Admin Delegado" : "Cliente"}</span>`;
+        const delegateRoleBtn = (canDelegateRoles && !isOwner)
+          ? (u.role === "admin"
+            ? `<button type="button" class="btn-sm btn-danger" data-usr-toggle-role="${esc(u.id)}">Quitar Admin</button>`
+            : `<button type="button" class="btn-sm btn-warn" data-usr-toggle-role="${esc(u.id)}">★ Hacer Admin</button>`)
+          : "";
+        const canOpenManage = canDelegateRoles || !isOwner;
         return `
           <div class="data-row-card horizontal-lg">
             <div class="row-top">
@@ -4569,7 +4681,7 @@ ON CONFLICT (id) DO NOTHING;
                   <div class="row-meta">
                     <span>${esc(u.email)}</span>
                     ${u.whatsapp ? `<span style="color:#6EE7B7;font-weight:700;">WA: ${esc(u.whatsapp)}</span>` : ""}
-                    <span class="badge ${u.role === "admin" ? "admin" : "ok"}">${u.role === "admin" ? "★ Admin" : "Cliente"}</span>
+                    ${roleBadgeHtml}
                     ${u.status === "suspended" ? `<span class="badge suspended">Suspendida</span>` : ""}
                     <span>${buyCount} compra(s)</span>
                     <span>Reg: ${fmtDate(u.created_at).split("·")[0]}</span>
@@ -4580,7 +4692,8 @@ ON CONFLICT (id) DO NOTHING;
             <div class="row-actions">
               ${waDigits ? `<a class="btn-sm btn-ok" href="https://wa.me/${waDigits}?text=${encodeURIComponent("¡Hola " + (u.full_name || "") + "! Te escribimos desde el soporte de Lumen Hub.")}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">WhatsApp</a>` : ""}
               <button type="button" class="btn-sm btn-info" data-notif-user="${esc(u.email)}">🔔 Avisar</button>
-              <button type="button" class="btn-sm btn-purple" data-usr-manage="${esc(u.id)}">Gestionar / Recuperar</button>
+              ${delegateRoleBtn}
+              ${canOpenManage ? `<button type="button" class="btn-sm btn-purple" data-usr-manage="${esc(u.id)}">Gestionar / Recuperar</button>` : ""}
             </div>
           </div>
         `;
@@ -5867,15 +5980,84 @@ ON CONFLICT (id) DO NOTHING;
     }
 
     // --- Users & Exclusive Recovery ---
+    async function toggleUserRole(uid) {
+      if (!isSuperAdmin()) {
+        showToast("Solo el propietario (Super Admin) puede delegar o revocar roles.");
+        return;
+      }
+      const u = state.profiles.find(x => String(x.id) === String(uid));
+      if (!u) return;
+      if (isOwnerProfile(u)) {
+        showToast("La cuenta propietaria siempre conserva permisos de Super Admin.");
+        return;
+      }
+      const isCurrentlyAdmin = u.role === "admin";
+      const nextRole = isCurrentlyAdmin ? "client" : "admin";
+      const confirmMsg = isCurrentlyAdmin
+        ? `¿Quitar permisos de Administrador a ${u.email} y regresarlo a Cliente?`
+        : `¿Delegar permisos de Administrador a ${u.email}?\n\nPodrá gestionar pedidos, productos, clientes y ajustes, pero NO podrá delegar ni modificar roles.`;
+      if (!confirm(confirmMsg)) return;
+
+      if (!state.demoMode && sb) {
+        const { error } = await sb
+          .from("profiles")
+          .update({ role: nextRole, updated_at: new Date().toISOString() })
+          .eq("id", u.id);
+        if (error) {
+          showToast("Error cambiando rol: " + error.message);
+          return;
+        }
+      }
+      u.role = nextRole;
+      renderAll();
+      showToast(nextRole === "admin" ? `★ ${u.email} ahora es Administrador Delegado ✓` : `Rol de Administrador revocado a ${u.email} ✓`);
+      await logAudit(
+        nextRole === "admin" ? "Delegar rol Admin" : "Revocar rol Admin",
+        "profile",
+        u.email,
+        nextRole === "admin" ? "Ascendido a administrador delegado" : "Devuelto a cliente"
+      );
+    }
+
     function openUserModal(uid) {
       const u = state.profiles.find(x => String(x.id) === String(uid));
       if (!u) return;
+      const canDelegate = isSuperAdmin();
+      const isOwner = isOwnerProfile(u);
+
+      if (isOwner && !canDelegate) {
+        showToast("Solo el propietario (Super Admin) puede gestionar esta cuenta.");
+        return;
+      }
+
       document.getElementById("usrEditId").value = u.id;
       document.getElementById("usrOrigEmail").value = u.email;
       document.getElementById("usrName").value = u.full_name || "";
       document.getElementById("usrEmailDisplay").value = u.email || "";
-      document.getElementById("usrRole").value = u.role || "client";
-      document.getElementById("usrStatus").value = u.status || "active";
+
+      const roleField = document.getElementById("usrRoleField");
+      const roleSel = document.getElementById("usrRole");
+      const roleHint = document.getElementById("usrRoleHint");
+      const statusSel = document.getElementById("usrStatus");
+
+      roleSel.value = u.role || "client";
+      statusSel.value = u.status || "active";
+
+      // Mostrar el campo de Rol SOLO al Super Admin; ocultarlo completamente a admins delegados
+      if (canDelegate) {
+        roleField.style.display = "";
+        roleSel.disabled = isOwner;
+        statusSel.disabled = isOwner;
+        roleHint.textContent = isOwner
+          ? "Cuenta propietaria protegida (siempre Super Admin y activa)."
+          : "Solo visible para tu cuenta principal. Los admins delegados no pueden cambiar roles.";
+      } else {
+        roleField.style.display = "none";
+        roleSel.disabled = true;
+        // Un admin delegado no puede suspender a otro administrador
+        statusSel.disabled = (u.role === "admin");
+      }
+
       document.getElementById("usrWhatsapp").value = u.whatsapp || "";
       const waDigits = u.whatsapp ? String(u.whatsapp).replace(/\D/g, "") : "";
       const waBtn = document.getElementById("usrDirectWaLink");
@@ -5908,23 +6090,47 @@ ON CONFLICT (id) DO NOTHING;
       e.preventDefault();
       const id = document.getElementById("usrEditId").value;
       const full_name = document.getElementById("usrName").value.trim();
-      const role = document.getElementById("usrRole").value;
-      const status = document.getElementById("usrStatus").value;
       const whatsapp = document.getElementById("usrWhatsapp").value.trim();
       const u = state.profiles.find(x => String(x.id) === String(id));
       if (!u) return;
 
+      const canDelegate = isSuperAdmin();
+      const isOwner = isOwnerProfile(u);
+
+      if (isOwner && !canDelegate) {
+        showToast("No tienes permiso para modificar la cuenta del propietario.");
+        return;
+      }
+
+      const nextStatus = (isOwner || (!canDelegate && u.role === "admin"))
+        ? (u.status || "active")
+        : document.getElementById("usrStatus").value;
+
+      const updatePayload = {
+        full_name,
+        status: nextStatus,
+        whatsapp,
+        updated_at: new Date().toISOString()
+      };
+
+      // Solo el Super Admin incluye el campo "role" y nunca sobre sí mismo
+      let nextRole = u.role || "client";
+      if (canDelegate && !isOwner) {
+        nextRole = document.getElementById("usrRole").value;
+        updatePayload.role = nextRole;
+      }
+
       if (!state.demoMode && sb) {
-        const { error } = await sb.from("profiles").update({ full_name, role, status, whatsapp, updated_at: new Date().toISOString() }).eq("id", id);
+        const { error } = await sb.from("profiles").update(updatePayload).eq("id", id);
         if (error) { showToast("Error actualizando usuario: " + error.message); return; }
       }
       u.full_name = full_name;
-      u.role = role;
-      u.status = status;
+      u.role = nextRole;
+      u.status = nextStatus;
       u.whatsapp = whatsapp;
       renderAll();
       showToast("Perfil de usuario actualizado ✓");
-      await logAudit("Editar usuario", "profile", u.email, `Rol: ${role} · Estado: ${status}`);
+      await logAudit("Editar usuario", "profile", u.email, `Rol: ${nextRole} · Estado: ${nextStatus}`);
     });
 
     document.getElementById("sendUserOtpBtn").addEventListener("click", async () => {
@@ -6448,6 +6654,9 @@ ON CONFLICT (id) DO NOTHING;
         return;
       }
 
+      const usrToggleRole = e.target.closest("[data-usr-toggle-role]");
+      if (usrToggleRole) { toggleUserRole(usrToggleRole.getAttribute("data-usr-toggle-role")); return; }
+
       const usrManage = e.target.closest("[data-usr-manage]");
       if (usrManage) { openUserModal(usrManage.getAttribute("data-usr-manage")); return; }
 
@@ -6619,6 +6828,10 @@ ON CONFLICT (id) DO NOTHING;
           document.getElementById("adminAv").textContent = (email[0] || "A").toUpperCase();
         }
 
+        const brandSpan = document.querySelector(".brand-text span");
+        if (brandSpan) {
+          brandSpan.textContent = isSuperAdmin() ? "Super Admin" : "Admin Delegado";
+        }
         const pill = document.getElementById("modePill");
         pill.textContent = "● Supabase En Vivo";
         pill.classList.add("show", "live");
