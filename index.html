@@ -2965,13 +2965,7 @@
       font-weight: 800;
       letter-spacing: 0.04em;
     }
-    .detail-headline {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--accent-purple-bright);
-      line-height: 1.38;
-    }
+
     .detail-gallery-wrap {
       margin-bottom: 12px;
     }
@@ -3015,21 +3009,7 @@
       box-shadow: 0 0 0 2px var(--accent-purple-soft);
     }
 
-    .detail-subcats-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 0 0 12px;
-    }
-    .detail-subcat-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-size: 0.71rem;
-      font-weight: 700;
-    }
+
 
     .detail-section-box {
       padding: 14px;
@@ -10611,9 +10591,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         if (!hasStaticProdTitle(p) && p.title) queueAutoTrItem(p.title, lang, "bg");
         if (!hasStaticProdDesc(p) && p.desc) queueAutoTrItem(p.desc, lang, "bg");
         if (p.badge) queueAutoTrItem(p.badge, lang, "bg");
-        if (Array.isArray(p.subcategories)) {
-          p.subcategories.forEach(s => queueAutoTrItem(s, lang, "bg"));
-        }
+
         if (Array.isArray(p.deliverySpecs)) {
           p.deliverySpecs.forEach(sp => {
             const str = String(sp || "");
@@ -11902,7 +11880,6 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
 
     function matchesSearchQuery(p, qNorm) {
       if (!qNorm) return true;
-      const subText = Array.isArray(p.subcategories) ? p.subcategories.join(" ") : (p.subcategories || "");
       const catIds = getProductCategories(p);
       const dynCats = (state.siteSettings && Array.isArray(state.siteSettings.categories_json))
         ? state.siteSettings.categories_json
@@ -11920,9 +11897,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         p.platform,
         catIds.join(" "),
         catLabels,
-        p.orderCode || "",
-        p.headline || "",
-        subText
+        p.orderCode || ""
       ];
       return fields.some(f => normalizeText(f).includes(qNorm));
     }
@@ -12726,11 +12701,6 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
         </div>
       ` : "";
 
-      const subcats = parseSubcategories(p.subcategories);
-      const subcatsHtml = subcats.length
-        ? `<div class="detail-subcats-row">${subcats.map(s => `<span class="detail-subcat-pill">${state.lang === "es" ? escapeHtml(s) : renderAutoTrSpan(s)}</span>`).join("")}</div>`
-        : "";
-
       const aboutText = desc;
       const aboutHtml = aboutText ? `
         <div class="detail-section-box">
@@ -12912,7 +12882,6 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhuaman@gmail.com');`;
             <span class="prod-rating"><span class="star">★</span> ${Number(p.rating).toFixed(1)} (${p.reviews})</span>
           </div>
           <h2 style="margin:0 0 8px;font-size:1.18rem;line-height:1.25;">${renderProdTitleHtml(p)}</h2>
-          ${subcatsHtml}
           ${topAccessBlock}
           ${refGalleryHtml}
           ${aboutHtml}

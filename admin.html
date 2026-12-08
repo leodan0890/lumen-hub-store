@@ -1619,7 +1619,7 @@
                   <button type="button" class="pill-tab" data-prod-filter="course">Hotmart</button>
                   <button type="button" class="pill-tab" data-prod-filter="hidden">Ocultos</button>
                 </div>
-                <input class="search-input" id="productSearch" type="search" placeholder="Buscar título, categoría, subcategoría, código o ID..." />
+                <input class="search-input" id="productSearch" type="search" placeholder="Buscar título, categoría, código o ID..." />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" id="seedFallbackProdsBtn" style="display:none;">↑ Cargar 15 ejemplos en BD</button>
@@ -1897,6 +1897,7 @@
       </div>
       <form id="productForm" autocomplete="off">
         <input type="hidden" id="prodEditingOrigId" />
+        <input type="hidden" id="prodSort" value="10" />
         <div class="form-grid-2">
           <div class="field">
             <label for="prodTitle">Título del producto *</label>
@@ -1942,16 +1943,6 @@
           <p class="field-hint" style="margin-top:6px;">El producto aparecerá en todas las pestañas de categoría que marques arriba.</p>
         </div>
 
-        <div class="field">
-          <label for="prodSubcategories">Subcategorías / palabras clave (separadas por coma)</label>
-          <input class="form-input" id="prodSubcategories" type="text" placeholder="Ej. Hidroponía, Cultivo en Casa" />
-        </div>
-
-        <div class="field">
-          <label for="prodHeadline">Encabezado destacado (sobre la imagen)</label>
-          <input class="form-input" id="prodHeadline" type="text" placeholder="Ej. Aprende desde cero y genera ingresos desde casa" />
-        </div>
-
         <div class="form-grid-2">
           <div class="field">
             <label for="prodOriginalPrice">Precio original del producto (USD) *</label>
@@ -1972,9 +1963,9 @@
               <option value="TOP">TOP</option>
             </select>
           </div>
-          <div class="field">
-            <label for="prodSort">Orden de aparición</label>
-            <input class="form-input" id="prodSort" type="number" min="1" value="10" />
+          <div class="field" id="prodDurationWrap">
+            <label for="prodDuration">Duración en horas (solo cursos)</label>
+            <input class="form-input" id="prodDuration" type="number" step="0.1" min="0" placeholder="Ej. 3.5" />
           </div>
           <div class="field">
             <label for="prodRating">Calificación (1 a 5)</label>
@@ -1987,11 +1978,6 @@
         </div>
 
         <div class="info-callout" id="prodPricePreview" style="display:none;margin-bottom:12px;"></div>
-
-        <div class="field" id="prodDurationWrap">
-          <label for="prodDuration">Duración en horas (solo cursos)</label>
-          <input class="form-input" id="prodDuration" type="number" step="0.1" min="0" placeholder="Ej. 3.5" />
-        </div>
 
         <div class="field">
           <label for="prodDesc">Descripción completa *</label>
@@ -5659,11 +5645,7 @@ ON CONFLICT (id) DO NOTHING;
       document.getElementById("prodId").readOnly = Boolean(prod);
       document.getElementById("prodOrderCode").value = prod ? (prod.order_code || "") : ("LH-" + String(state.products.length + 1).padStart(3, "0"));
       document.getElementById("prodTitle").value = prod ? prod.title : "";
-      document.getElementById("prodHeadline").value = prod ? (prod.headline || "") : "";
       document.getElementById("prodType").value = prod ? prod.type : "pdf";
-      document.getElementById("prodSubcategories").value = prod
-        ? (Array.isArray(prod.subcategories) ? prod.subcategories.join(", ") : (prod.subcategories || ""))
-        : "";
 
       // Precio original: si tenía old_price_usd usamos ese; si no, price_usd
       const origPrice = prod ? (prod.old_price_usd ? prod.old_price_usd : prod.price_usd) : "";
@@ -5749,12 +5731,12 @@ ON CONFLICT (id) DO NOTHING;
         id,
         order_code: document.getElementById("prodOrderCode").value.trim(),
         title,
-        headline: document.getElementById("prodHeadline").value.trim(),
+        headline: "",
         description: document.getElementById("prodDesc").value.trim(),
         type,
         platform: document.getElementById("prodPlatform").value.trim() || (type === "pdf" ? "GOOGLE DRIVE · PDF" : "HOTMART · VIDEO HD"),
         category: tempProdCategories.join(","),
-        subcategories: document.getElementById("prodSubcategories").value.trim(),
+        subcategories: "",
         is_deal: discountPct > 0,
         discount_pct: discountPct,
         old_price_usd: oldPriceUsd,
