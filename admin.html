@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Panel Administrador</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -417,7 +418,7 @@
       left: 0; right: 0; bottom: 0;
       z-index: 40;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       background: rgba(16, 13, 32, 0.96);
       backdrop-filter: blur(16px);
       border-top: 1px solid var(--border-color);
@@ -1424,6 +1425,11 @@
           <span>Catálogo Productos</span>
           <span class="nav-badge cyan" id="sideProdCount">0</span>
         </button>
+        <button type="button" class="side-nav-btn" data-sec="reviews">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Comentarios</span>
+          <span class="nav-badge cyan" id="sideReviewCount">0</span>
+        </button>
         <button type="button" class="side-nav-btn" data-sec="users">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Usuarios y Cuentas</span>
@@ -1631,6 +1637,45 @@
         </section>
 
         <!-- =========================================================
+             SECTION 3B: COMENTARIOS Y RESEÑAS (ESTILO PLAY STORE)
+        ========================================================= -->
+        <section class="admin-section" id="sec-reviews">
+          <div class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Comentarios y Reseñas</h3>
+                <p>Modera opiniones reales, oculta o elimina comentarios y crea nuevas reseñas con avatar automático por género.</p>
+              </div>
+              <button type="button" class="btn-primary" id="openNewReviewBtn">+ Nuevo Comentario</button>
+            </div>
+
+            <div class="field" style="margin-bottom:12px;">
+              <label for="revFilterProductSearch">Filtrar por producto (vacío = Todos)</label>
+              <input type="hidden" id="revFilterProductId" value="" />
+              <div class="banner-linked-pill empty" id="revFilterProductPill">
+                <span>🌐 Todos los productos</span>
+              </div>
+              <input class="form-input" id="revFilterProductSearch" data-picker-search type="search" placeholder="Escribe nombre o código (ej. CERT-01, PDF-01)..." autocomplete="off" />
+              <div class="banner-search-results" id="revFilterProductResults" data-picker-results></div>
+            </div>
+
+            <div class="toolbar">
+              <div class="toolbar-group">
+                <div class="pill-tabs" id="reviewFilterTabs">
+                  <button type="button" class="pill-tab active" data-rev-filter="all">Todos</button>
+                  <button type="button" class="pill-tab" data-rev-filter="real">Reales</button>
+                  <button type="button" class="pill-tab" data-rev-filter="seed">Ficticios</button>
+                  <button type="button" class="pill-tab" data-rev-filter="hidden">Ocultos</button>
+                </div>
+                <input class="search-input" id="reviewSearch" type="search" placeholder="Buscar autor, comentario o código..." />
+              </div>
+            </div>
+
+            <div class="item-list" id="reviewsAdminList"></div>
+          </div>
+        </section>
+
+        <!-- =========================================================
              SECTION 4: USUARIOS Y RECUPERACIÓN EXCLUSIVA
         ========================================================= -->
         <section class="admin-section" id="sec-users">
@@ -1788,10 +1833,10 @@
             <div class="panel-card">
               <div class="panel-head">
                 <div>
-                  <h3>Gestor de los 12 Avatares</h3>
-                  <p>Reemplaza cualquier URL cuando diseñes tus propios avatares 3D.</p>
+                  <h3>Gestor de avatares</h3>
+                  <p>Reemplaza cualquier URL cuando diseñes tus propios avatares 3D (con optimización Cloudinary automática).</p>
                 </div>
-                <button type="button" class="btn-sm btn-info" id="resetAvatarsBtn">Restaurar 12 por defecto</button>
+                <button type="button" class="btn-sm btn-info" id="resetAvatarsBtn">Restaurar por defecto</button>
               </div>
               <div class="avatar-admin-grid" id="avatarsEditorGrid"></div>
             </div>
@@ -1836,6 +1881,7 @@
                   <option value="">Todos los módulos</option>
                   <option value="order">Pedidos</option>
                   <option value="product">Productos</option>
+                  <option value="review">Comentarios</option>
                   <option value="profile">Usuarios</option>
                   <option value="coupon">Cupones</option>
                   <option value="notification">Notificaciones</option>
@@ -1876,6 +1922,10 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
       <span>Catálogo</span>
     </button>
+    <button type="button" class="mb-nav-btn" data-sec="reviews">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Reseñas</span>
+    </button>
     <button type="button" class="mb-nav-btn" data-sec="users">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
       <span>Usuarios</span>
@@ -1893,7 +1943,10 @@
     <div class="modal-box">
       <div class="modal-head">
         <h3 id="prodModalTitle">Nuevo Producto</h3>
-        <button type="button" class="sidebar-close" data-close-modal="productModal">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn-sm btn-warn" id="clearProdDraftBtn" style="display:none;" title="Descartar borrador autoguardado">Limpiar borrador</button>
+          <button type="button" class="sidebar-close" data-close-modal="productModal">✕</button>
+        </div>
       </div>
       <form id="productForm" autocomplete="off">
         <input type="hidden" id="prodEditingOrigId" />
@@ -2417,6 +2470,90 @@
     </div>
   </div>
 
+
+  <!-- =========================================================
+       MODAL 8: CREATE REVIEW (AUTO GENDER AVATAR & RANDOM DATE)
+  ========================================================= -->
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Nuevo Comentario / Reseña</h3>
+        <button type="button" class="sidebar-close" data-close-modal="reviewModal">✕</button>
+      </div>
+      <form id="reviewAdminForm" autocomplete="off">
+        <div class="field">
+          <label for="revProdSearch">Producto *</label>
+          <input type="hidden" id="revProdId" value="" />
+          <div class="banner-linked-pill empty" id="revProdPill">
+            <span>Ningún producto seleccionado</span>
+          </div>
+          <input class="form-input" id="revProdSearch" data-picker-search type="search" placeholder="Escribe nombre o código (ej. CERT-01, PDF-01)..." autocomplete="off" />
+          <div class="banner-search-results" id="revProdResults" data-picker-results></div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="revAuthorName">Nombre del autor *</label>
+            <input class="form-input" id="revAuthorName" type="text" required placeholder="Ej. Camila Rojas o Diego Ramírez" />
+          </div>
+          <div class="field">
+            <label for="revRating">Calificación (1 a 5) *</label>
+            <select class="form-select" id="revRating">
+              <option value="5">★★★★★ (5 estrellas)</option>
+              <option value="4">★★★★☆ (4 estrellas)</option>
+              <option value="3">★★★☆☆ (3 estrellas)</option>
+              <option value="2">★★☆☆☆ (2 estrellas)</option>
+              <option value="1">★☆☆☆☆ (1 estrella)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="revAuthorAvatar">Avatar (detectado automáticamente por género del nombre)</label>
+          <div class="img-preview-strip" style="margin-top:0;">
+            <img id="revAvatarPreview" alt="Avatar" style="width:42px;height:42px;border-radius:50%;object-fit:cover;" />
+            <input class="form-input" id="revAuthorAvatar" type="url" placeholder="URL del avatar..." style="flex:1;height:36px;" />
+            <button type="button" class="btn-sm btn-info" id="revRerollAvatarBtn" title="Elegir otro avatar al azar">🎲 Otro</button>
+          </div>
+          <p class="field-hint" id="revGenderHint">Escribe el nombre para asignar un avatar acorde al género automáticamente.</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="revDate">Fecha del comentario *</label>
+            <div style="display:flex;gap:6px;">
+              <input class="form-input" id="revDate" type="date" required style="flex:1;" />
+              <button type="button" class="btn-sm btn-purple" id="revRandDateBtn" style="height:40px;" title="Fecha aleatoria entre 4 y 5 meses atrás">🎲 Azar</button>
+            </div>
+            <p class="field-hint">El botón Azar genera fechas aleatorias con rango de 4 a 5 meses.</p>
+          </div>
+          <div class="field">
+            <label for="revHelpful">Votos útiles iniciales (Sí)</label>
+            <input class="form-input" id="revHelpful" type="number" min="0" max="500" value="12" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="revComment">Comentario *</label>
+          <textarea class="form-textarea" id="revComment" required rows="3" placeholder="Escribe la opinión del usuario..."></textarea>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom:0;">
+          <div>
+            <strong>Marcar como compra verificada</strong>
+            <small>Muestra la insignia ✓ Verificada en la tienda.</small>
+          </div>
+          <label class="switch"><input type="checkbox" id="revVerified" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" data-close-modal="reviewModal">Cancelar</button>
+          <button type="submit" class="btn-primary" id="saveReviewAdminBtn">Publicar Comentario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toastEl"></div>
 
   <script>
@@ -2428,6 +2565,76 @@
     const SUPER_ADMIN_EMAIL = "jhenryhhuaman@gmail.com";
     const ADMIN_EMAILS = [SUPER_ADMIN_EMAIL];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
+    const PROD_DRAFT_KEY = "lh_admin_prod_draft_v1";
+
+    // Optimización automática de Cloudinary (sin alterar los enlaces base en Supabase)
+    function optCloudinaryUrl(url, width = "auto") {
+      const s = String(url || "").trim();
+      if (!s || !s.includes("res.cloudinary.com") || !s.includes("/upload/")) return s;
+      if (/\/upload\/[^/]*(f_auto|q_auto)/.test(s)) return s;
+      const tr = width === "auto" ? "w_auto,f_auto,q_auto" : `w_${width},c_limit,f_auto,q_auto`;
+      return s.replace("/upload/", `/upload/${tr}/`);
+    }
+
+    // Ordenamiento alfanumérico natural por código (CERT-01, CERT-02... EBOOK-01... PDF-01...)
+    function compareOrderCodes(a, b) {
+      const ca = String((a && a.order_code) || "").trim();
+      const cb = String((b && b.order_code) || "").trim();
+      if (ca && cb) {
+        const cmp = ca.localeCompare(cb, "es", { numeric: true, sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+      } else if (ca) {
+        return -1;
+      } else if (cb) {
+        return 1;
+      }
+      return (Number(a && a.sort_order) || 999) - (Number(b && b.sort_order) || 999);
+    }
+
+    // Detección automática de género por primer nombre + selección aleatoria de avatar
+    const FEMALE_AVATAR_NAMES = ["maya", "sofi", "luna", "valen", "kira", "aria", "camila", "valeria", "elena", "lucia", "ana", "maria"];
+    const MALE_AVATAR_NAMES = ["alex", "leo", "dani", "mateo", "sam", "nico", "diego", "carlos", "esteban", "luis", "juan", "marco"];
+    const MALE_NAME_EXCEPTIONS = new Set(["joshua", "luca", "borja", "nicola", "garcia", "bautista", "elias", "matias", "tomas", "lucas", "nicolas", "sebastian", "esteban", "cristian", "fabian", "damian", "adrian", "julian", "martin", "kevin", "ruben", "efren", "gabriel", "daniel", "miguel", "rafael", "samuel", "manuel", "angel", "joel", "noel", "israel", "renzo", "hector", "oscar", "cesar", "javier", "victor", "rodrigo", "andres", "sergio", "bruno", "gino", "raul", "ricardo", "alvaro", "jorge", "jhenry"]);
+    const FEMALE_NAME_EXCEPTIONS = new Set(["carmen", "belen", "rocio", "milagros", "mercedes", "dolores", "pilar", "marisol", "soledad", "beatriz", "liz", "luz", "flor", "raquel", "isabel", "mabel", "esther", "ruth", "judith", "edith", "ingrid", "astrid", "nayeli", "stephanie", "melanie", "valerie", "natalie", "karen", "sharon", "jennifer", "heather", "amber", "claire", "alice", "grace", "chloe", "zoe", "andrea", "fiorella", "jimena", "tamara", "nadia", "liliana", "veronica", "patricia", "karla", "brenda", "melissa", "monica", "diana", "sandra", "karina", "claudia", "vanessa", "alejandra", "natalia", "daniela", "mariana", "paola", "sofia", "valeria", "camila", "fernanda", "lucia", "gabriela", "elena", "juliana", "mariela", "adriana", "lorena"]);
+
+    function detectGenderFromName(fullName) {
+      const first = String(fullName || "").trim().split(/\s+/)[0]
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+      if (!first) return "unknown";
+      if (FEMALE_NAME_EXCEPTIONS.has(first)) return "f";
+      if (MALE_NAME_EXCEPTIONS.has(first)) return "m";
+      if (first.endsWith("a")) return "f";
+      return "m";
+    }
+
+    function pickAvatarByGender(gender, excludeUrl = "") {
+      const list = (state.settings.avatars_json && state.settings.avatars_json.length) ? state.settings.avatars_json : DEFAULT_AVATARS;
+      if (!list.length) return "";
+      const norm = s => String(s || "").toLowerCase();
+      let pool = list;
+      if (gender === "f") {
+        const fem = list.filter((av, idx) => FEMALE_AVATAR_NAMES.some(n => norm(av.name).includes(n)) || idx % 2 === 1);
+        if (fem.length) pool = fem;
+      } else if (gender === "m") {
+        const mal = list.filter((av, idx) => MALE_AVATAR_NAMES.some(n => norm(av.name).includes(n)) || idx % 2 === 0);
+        if (mal.length) pool = mal;
+      }
+      if (excludeUrl && pool.length > 1) {
+        const alt = pool.filter(av => av.url !== excludeUrl);
+        if (alt.length) pool = alt;
+      }
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      return chosen ? chosen.url : "";
+    }
+
+    function randomDateLast4To5Months() {
+      const now = Date.now();
+      const minDays = 4;
+      const maxDays = 148; // ~4.9 meses
+      const daysAgo = minDays + Math.floor(Math.random() * (maxDays - minDays));
+      return new Date(now - daysAgo * 86400000).toISOString().slice(0, 10);
+    }
+
     const USD_TO_PEN = 3.75;
     const IS_LOCAL_PREVIEW = window.location.protocol === "content:" || window.location.protocol === "file:";
 
@@ -3975,9 +4182,11 @@ ON CONFLICT (id) DO NOTHING;
       activeSec: "dashboard",
       orderFilter: "all",
       productFilter: "all",
+      reviewFilter: "all",
       userFilter: "all",
       products: [],
       orders: [],
+      reviews: [],
       linksMap: {},
       profiles: [],
       coupons: [],
@@ -4190,7 +4399,7 @@ ON CONFLICT (id) DO NOTHING;
           state.products = FALLBACK_PRODUCTS.map(p => ({ ...p }));
         } else {
           diag.products = { ok: true, count: (data || []).length, note: "Conectada" };
-          state.products = data || [];
+          state.products = (data || []).sort(compareOrderCodes);
         }
       } catch (e) { diag.products = { ok: false, count: 0, note: e.message }; }
 
@@ -4217,13 +4426,15 @@ ON CONFLICT (id) DO NOTHING;
         }
       } catch (e) { diag.product_links = { ok: false, count: 0, note: e.message }; }
 
-      // 4. Product Reviews (Phase 2 check)
+      // 4. Product Reviews (Carga completa para moderación y estadísticas)
       try {
-        const { count, error } = await sb.from("product_reviews").select("id", { count: "exact", head: true });
+        const { data, count, error } = await sb.from("product_reviews").select("*", { count: "exact" }).order("created_at", { ascending: false }).limit(500);
         if (error) {
           diag.product_reviews = { ok: false, count: 0, note: error.message };
+          state.reviews = [];
         } else {
-          diag.product_reviews = { ok: true, count: count || 0, note: "Conectada" };
+          diag.product_reviews = { ok: true, count: count ?? (data || []).length, note: "Conectada" };
+          state.reviews = data || [];
         }
       } catch (e) { diag.product_reviews = { ok: false, count: 0, note: e.message }; }
 
@@ -4327,7 +4538,8 @@ ON CONFLICT (id) DO NOTHING;
     const SEC_META = {
       dashboard: { title: "Dashboard General", sub: "Resumen de ingresos, pedidos pendientes y actividad en tiempo real." },
       orders:    { title: "Pedidos y Entregas", sub: "Aprueba pagos, libera enlaces de Google Drive y otorga accesos manuales." },
-      products:  { title: "Catálogo de Productos", sub: "Crea, edita, duplica, oculta o elimina Packs PDF y Cursos Hotmart." },
+      products:  { title: "Catálogo de Productos", sub: "Ordenado numéricamente por código (CERT, EBOOK, PDF). Crea, edita o duplica productos." },
+      reviews:   { title: "Comentarios y Reseñas", sub: "Modera reseñas reales, oculta o elimina y crea comentarios con avatar automático." },
       users:     { title: "Usuarios y Cuentas", sub: "Gestiona clientes, roles, suspensiones y recuperación exclusiva de cuentas." },
       coupons:       { title: "Cupones de Descuento", sub: "Administra códigos promocionales, límites de uso y vencimientos." },
       notifications: { title: "Centro de Notificaciones", sub: "Envía ofertas, lanzamientos y avisos directos a la campanita de tus clientes." },
@@ -4370,6 +4582,7 @@ ON CONFLICT (id) DO NOTHING;
       renderDashboard();
       renderOrders();
       renderProducts();
+      renderReviewsAdmin();
       renderUsers();
       renderCoupons();
       renderNotifications();
@@ -4391,6 +4604,8 @@ ON CONFLICT (id) DO NOTHING;
         mbDot.classList.remove("show");
       }
       document.getElementById("sideProdCount").textContent = state.products.length;
+      const revBadge = document.getElementById("sideReviewCount");
+      if (revBadge) revBadge.textContent = state.reviews.length;
       const nEl = document.getElementById("sideNotifCount");
       if (nEl) nEl.textContent = state.notifications.length;
     }
@@ -4588,7 +4803,7 @@ ON CONFLICT (id) DO NOTHING;
           if (!hay.includes(q)) return false;
         }
         return true;
-      });
+      }).sort(compareOrderCodes);
 
       const box = document.getElementById("productsList");
       if (!filtered.length) {
@@ -4606,7 +4821,7 @@ ON CONFLICT (id) DO NOTHING;
           <div class="data-row-card horizontal-lg" style="${isActive ? "" : "opacity:0.65;"}">
             <div class="row-top">
               <div class="row-main">
-                <img class="thumb-sq" src="${esc(p.img_url || "")}" alt="${esc(p.title)}" onerror="this.style.visibility='hidden'" />
+                <img class="thumb-sq" src="${esc(optCloudinaryUrl(p.img_url || "", 140))}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.visibility='hidden'" />
                 <div class="row-info">
                   <p class="row-title">${esc(p.title)}</p>
                   <div class="row-meta">
@@ -4632,6 +4847,97 @@ ON CONFLICT (id) DO NOTHING;
           </div>
         `;
       }).join("");
+    }
+
+    /* ---------- REVIEWS & COMMENTS MODERATION ---------- */
+    function renderReviewsAdmin() {
+      const box = document.getElementById("reviewsAdminList");
+      if (!box) return;
+      const prodFilterId = document.getElementById("revFilterProductId")?.value || "";
+      const q = (document.getElementById("reviewSearch")?.value || "").trim().toLowerCase();
+
+      const filtered = state.reviews.filter(r => {
+        if (prodFilterId && r.product_id !== prodFilterId) return false;
+        if (state.reviewFilter === "real" && r.is_seed) return false;
+        if (state.reviewFilter === "seed" && !r.is_seed) return false;
+        if (state.reviewFilter === "hidden" && !r.is_hidden) return false;
+        if (q) {
+          const prod = state.products.find(p => p.id === r.product_id);
+          const hay = `${r.author_name || ""} ${r.comment || ""} ${r.product_id || ""} ${prod?.title || ""} ${prod?.order_code || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-state">No hay comentarios que coincidan con este filtro.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(r => {
+        const prod = state.products.find(p => p.id === r.product_id);
+        const starsVal = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
+        const stars = "★".repeat(starsVal) + "☆".repeat(5 - starsVal);
+        const avUrl = r.author_avatar || "";
+        const initial = (r.author_name || "U")[0].toUpperCase();
+        const prodLabel = prod ? (prod.order_code ? `${prod.order_code} · ${prod.title}` : prod.title) : r.product_id;
+        return `
+          <div class="data-row-card horizontal-lg" style="${r.is_hidden ? "opacity:0.56;" : ""}">
+            <div class="row-top">
+              <div class="row-main">
+                <div class="thumb-round">
+                  ${avUrl ? `<img src="${esc(optCloudinaryUrl(avUrl, 120))}" alt="" loading="lazy" />` : esc(initial)}
+                </div>
+                <div class="row-info">
+                  <p class="row-title">${esc(r.author_name || "Usuario")} <span style="color:#F59E0B;font-size:0.84rem;margin-left:5px;">${stars}</span></p>
+                  <p style="margin:3px 0 6px;font-size:0.78rem;color:var(--text-secondary);line-height:1.42;">${esc(r.comment || "")}</p>
+                  <div class="row-meta">
+                    <span style="color:var(--accent-cyan);font-weight:700;">${esc(prodLabel)}</span>
+                    <span class="badge ${r.is_seed ? "warn" : "ok"}">${r.is_seed ? "Ficticio" : "Real"}</span>
+                    ${r.is_verified !== false ? `<span class="badge info">✓ Verificada</span>` : ""}
+                    ${r.is_hidden ? `<span class="badge off">Oculto</span>` : ""}
+                    <span>Útil: ${Number(r.helpful_count) || 0} Sí / ${Number(r.unhelpful_count) || 0} No</span>
+                    <span>${fmtDate(r.created_at).split("·")[0]}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="btn-sm ${r.is_hidden ? "btn-ok" : "btn-warn"}" data-rev-toggle-hide="${r.id}">${r.is_hidden ? "Mostrar" : "Ocultar"}</button>
+              <button type="button" class="btn-sm btn-danger" data-rev-del="${r.id}">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function toggleReviewHidden(revId) {
+      const r = state.reviews.find(x => String(x.id) === String(revId));
+      if (!r) return;
+      const next = !r.is_hidden;
+      if (!state.demoMode && sb) {
+        const { error } = await sb.from("product_reviews").update({ is_hidden: next }).eq("id", r.id);
+        if (error) { showToast("Error actualizando comentario: " + error.message); return; }
+      }
+      r.is_hidden = next;
+      renderReviewsAdmin();
+      showToast(next ? "Comentario ocultado en la tienda" : "Comentario visible nuevamente ✓");
+      await logAudit(next ? "Ocultar comentario" : "Mostrar comentario", "review", r.id, `${r.author_name} (${r.product_id})`);
+    }
+
+    async function deleteReviewAdmin(revId) {
+      if (!confirm("¿Eliminar este comentario permanentemente?")) return;
+      const r = state.reviews.find(x => String(x.id) === String(revId));
+      if (!r) return;
+      if (!state.demoMode && sb) {
+        const { error } = await sb.from("product_reviews").delete().eq("id", r.id);
+        if (error) { showToast("Error eliminando comentario: " + error.message); return; }
+      }
+      state.reviews = state.reviews.filter(x => String(x.id) !== String(revId));
+      renderBadges();
+      renderReviewsAdmin();
+      showToast("Comentario eliminado");
+      await logAudit("Eliminar comentario", "review", r.id, `${r.author_name} (${r.product_id})`);
     }
 
     /* ---------- USERS ---------- */
@@ -4674,7 +4980,7 @@ ON CONFLICT (id) DO NOTHING;
             <div class="row-top">
               <div class="row-main">
                 <div class="thumb-round">
-                  ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="" />` : initial}
+                  ${u.avatar_url ? `<img src="${esc(optCloudinaryUrl(u.avatar_url, 120))}" alt="" loading="lazy" />` : initial}
                 </div>
                 <div class="row-info">
                   <p class="row-title">${esc(u.full_name || u.email.split("@")[0])}</p>
@@ -4980,7 +5286,7 @@ ON CONFLICT (id) DO NOTHING;
       const list = (state.settings.avatars_json && state.settings.avatars_json.length) ? state.settings.avatars_json : DEFAULT_AVATARS;
       document.getElementById("avatarsEditorGrid").innerHTML = list.map((av, idx) => `
         <div class="avatar-admin-row" data-av-idx="${idx}">
-          <img src="${esc(av.url)}" alt="${esc(av.name)}" />
+          <img src="${esc(optCloudinaryUrl(av.url, 120))}" alt="${esc(av.name)}" loading="lazy" />
           <input class="form-input" data-av-name type="text" value="${esc(av.name)}" style="max-width:84px;height:34px;padding:0 8px;font-size:0.76rem;" />
           <input class="form-input" data-av-url type="url" value="${esc(av.url)}" style="flex:1;height:34px;padding:0 8px;font-size:0.74rem;" />
         </div>
@@ -5391,6 +5697,125 @@ ON CONFLICT (id) DO NOTHING;
       emptyText: "Ningún producto vinculado"
     });
 
+    const revFilterPicker = setupProductPicker({
+      inputId: "revFilterProductSearch",
+      hiddenId: "revFilterProductId",
+      pillId: "revFilterProductPill",
+      resultsId: "revFilterProductResults",
+      emptyText: "🌐 Todos los productos",
+      onSelect: () => renderReviewsAdmin()
+    });
+
+    const revCreatePicker = setupProductPicker({
+      inputId: "revProdSearch",
+      hiddenId: "revProdId",
+      pillId: "revProdPill",
+      resultsId: "revProdResults",
+      emptyText: "Ningún producto seleccionado"
+    });
+
+    let revAvatarManuallyEdited = false;
+
+    function openNewReviewModal() {
+      revAvatarManuallyEdited = false;
+      const preProd = document.getElementById("revFilterProductId")?.value || "";
+      revCreatePicker.setSelection(preProd);
+      document.getElementById("revAuthorName").value = "";
+      document.getElementById("revRating").value = "5";
+      document.getElementById("revDate").value = randomDateLast4To5Months();
+      document.getElementById("revHelpful").value = String(4 + Math.floor(Math.random() * 24));
+      document.getElementById("revComment").value = "";
+      document.getElementById("revVerified").checked = true;
+      const av = pickAvatarByGender("unknown");
+      document.getElementById("revAuthorAvatar").value = av;
+      document.getElementById("revAvatarPreview").src = optCloudinaryUrl(av, 120);
+      document.getElementById("revGenderHint").textContent = "Escribe el nombre para asignar un avatar acorde al género automáticamente.";
+      openModal("reviewModal");
+    }
+
+    document.getElementById("openNewReviewBtn").addEventListener("click", openNewReviewModal);
+    document.getElementById("reviewSearch").addEventListener("input", renderReviewsAdmin);
+
+    document.getElementById("revAuthorName").addEventListener("input", e => {
+      const g = detectGenderFromName(e.target.value);
+      const hint = document.getElementById("revGenderHint");
+      if (g === "unknown") {
+        hint.textContent = "Escribe el nombre para asignar un avatar acorde al género automáticamente.";
+        return;
+      }
+      hint.textContent = `Género detectado: ${g === "f" ? "Femenino" : "Masculino"} · Avatar asignado automáticamente.`;
+      if (!revAvatarManuallyEdited) {
+        const av = pickAvatarByGender(g);
+        document.getElementById("revAuthorAvatar").value = av;
+        document.getElementById("revAvatarPreview").src = optCloudinaryUrl(av, 120);
+      }
+    });
+
+    document.getElementById("revAuthorAvatar").addEventListener("input", e => {
+      revAvatarManuallyEdited = Boolean(e.target.value.trim());
+      document.getElementById("revAvatarPreview").src = optCloudinaryUrl(e.target.value.trim(), 120);
+    });
+
+    document.getElementById("revRerollAvatarBtn").addEventListener("click", () => {
+      revAvatarManuallyEdited = false;
+      const g = detectGenderFromName(document.getElementById("revAuthorName").value);
+      const cur = document.getElementById("revAuthorAvatar").value.trim();
+      const av = pickAvatarByGender(g, cur);
+      document.getElementById("revAuthorAvatar").value = av;
+      document.getElementById("revAvatarPreview").src = optCloudinaryUrl(av, 120);
+    });
+
+    document.getElementById("revRandDateBtn").addEventListener("click", () => {
+      document.getElementById("revDate").value = randomDateLast4To5Months();
+    });
+
+    document.getElementById("reviewAdminForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const prodId = document.getElementById("revProdId").value;
+      const authorName = document.getElementById("revAuthorName").value.trim();
+      const comment = document.getElementById("revComment").value.trim();
+      if (!prodId || !authorName || !comment) {
+        showToast("Selecciona el producto y completa nombre y comentario");
+        return;
+      }
+      const dateStr = document.getElementById("revDate").value || randomDateLast4To5Months();
+      const randHour = String(9 + Math.floor(Math.random() * 12)).padStart(2, "0");
+      const randMin = String(Math.floor(Math.random() * 60)).padStart(2, "0");
+      const avatarUrl = document.getElementById("revAuthorAvatar").value.trim() || pickAvatarByGender(detectGenderFromName(authorName));
+      const payload = {
+        product_id: prodId,
+        user_id: null,
+        author_name: authorName,
+        author_avatar: avatarUrl,
+        rating: parseInt(document.getElementById("revRating").value, 10) || 5,
+        comment,
+        is_seed: true,
+        is_verified: document.getElementById("revVerified").checked,
+        is_hidden: false,
+        helpful_count: Math.max(0, parseInt(document.getElementById("revHelpful").value, 10) || 0),
+        created_at: new Date(`${dateStr}T${randHour}:${randMin}:00Z`).toISOString()
+      };
+
+      const btn = document.getElementById("saveReviewAdminBtn");
+      btn.disabled = true;
+      try {
+        if (!state.demoMode && sb) {
+          const { data, error } = await sb.from("product_reviews").insert([payload]).select().single();
+          if (error) { showToast("Error guardando comentario: " + error.message); return; }
+          state.reviews.unshift(data);
+        } else {
+          state.reviews.unshift({ id: Date.now(), unhelpful_count: 0, ...payload });
+        }
+        closeModal("reviewModal");
+        renderBadges();
+        renderReviewsAdmin();
+        showToast("Comentario publicado ✓");
+        await logAudit("Crear comentario", "review", prodId, `${authorName} (${payload.rating}★)`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     function openManualOrderModal() {
       document.getElementById("ordEmail").value = "";
       document.getElementById("ordNotes").value = "";
@@ -5588,7 +6013,7 @@ ON CONFLICT (id) DO NOTHING;
       }
       box.innerHTML = tempGalleryImgs.map((url, idx) => `
         <div class="discount-link-row" data-gal-idx="${idx}">
-          <img class="gallery-mini-thumb" src="${esc(url)}" onerror="this.style.opacity='0.3'" alt="" />
+          <img class="gallery-mini-thumb" src="${esc(optCloudinaryUrl(url, 120))}" loading="lazy" onerror="this.style.opacity='0.3'" alt="" />
           <input class="form-input" data-gal-url type="url" value="${esc(url)}" placeholder="https://url-de-imagen..." style="flex:1;height:36px;" oninput="this.previousElementSibling.src=this.value;this.previousElementSibling.style.opacity='1';" />
           <button type="button" class="btn-sm btn-danger" data-gal-remove="${idx}">✕</button>
         </div>
@@ -5695,18 +6120,21 @@ ON CONFLICT (id) DO NOTHING;
       if (tempGalleryImgs.length >= 5) { showToast("Máximo 5 imágenes en galería"); return; }
       tempGalleryImgs.push("");
       renderGalleryImgsEditor();
+      saveProdDraft();
     });
 
     document.getElementById("addDeliverySpecBtn").addEventListener("click", () => {
       tempDeliverySpecs = Array.from(document.querySelectorAll("#deliverySpecsList [data-spec-val]")).map(el => el.value);
       tempDeliverySpecs.push("");
       renderDeliverySpecsEditor();
+      saveProdDraft();
     });
 
     document.getElementById("addIncludeItemBtn").addEventListener("click", () => {
       tempIncludesItems = Array.from(document.querySelectorAll("#includesItemsList [data-inc-val]")).map(el => el.value);
       tempIncludesItems.push("");
       renderIncludesItemsEditor();
+      saveProdDraft();
     });
 
     document.getElementById("addDiscountLinkBtn").addEventListener("click", () => {
@@ -5716,6 +6144,7 @@ ON CONFLICT (id) DO NOTHING;
       }));
       tempDiscountLinks.push({ percent: 50, url: "" });
       renderDiscountLinksEditor();
+      saveProdDraft();
     });
 
     function syncProdTypeFields() {
@@ -5743,57 +6172,120 @@ ON CONFLICT (id) DO NOTHING;
       updateProductPricePreview();
     }
 
-    function openProductModal(prod = null) {
+    let isPopulatingProdModal = false;
+
+    function loadProdDraft() {
+      try {
+        const raw = safeGet(localStorage, PROD_DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveProdDraft() {
+      if (isPopulatingProdModal) return;
+      const modal = document.getElementById("productModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      const draft = {
+        origId: document.getElementById("prodEditingOrigId").value || "",
+        id: document.getElementById("prodId").value,
+        orderCode: document.getElementById("prodOrderCode").value,
+        title: document.getElementById("prodTitle").value,
+        type: document.getElementById("prodType").value,
+        originalPrice: document.getElementById("prodOriginalPrice").value,
+        platform: document.getElementById("prodPlatform").value,
+        badge: document.getElementById("prodBadge").value,
+        rating: document.getElementById("prodRating").value,
+        reviews: document.getElementById("prodReviews").value,
+        duration: document.getElementById("prodDuration").value,
+        sort: document.getElementById("prodSort").value,
+        desc: document.getElementById("prodDesc").value,
+        img: document.getElementById("prodImg").value,
+        externalUrl: document.getElementById("prodExternalUrl").value,
+        driveUrl: document.getElementById("prodDriveUrl").value,
+        active: document.getElementById("prodActive").checked,
+        categories: [...tempProdCategories],
+        gallery: Array.from(document.querySelectorAll("#galleryImgsList [data-gal-url]")).map(el => el.value),
+        specs: Array.from(document.querySelectorAll("#deliverySpecsList [data-spec-val]")).map(el => el.value),
+        includes: Array.from(document.querySelectorAll("#includesItemsList [data-inc-val]")).map(el => el.value),
+        discountLinks: Array.from(document.querySelectorAll("#discountLinksList [data-dl-idx]")).map(row => ({
+          percent: row.querySelector("[data-dl-pct]").value,
+          url: row.querySelector("[data-dl-url]").value
+        }))
+      };
+      safeSet(localStorage, PROD_DRAFT_KEY, JSON.stringify(draft));
+      const clrBtn = document.getElementById("clearProdDraftBtn");
+      if (clrBtn) clrBtn.style.display = "inline-flex";
+    }
+
+    function clearProdDraft() {
+      safeRemove(localStorage, PROD_DRAFT_KEY);
+      const clrBtn = document.getElementById("clearProdDraftBtn");
+      if (clrBtn) clrBtn.style.display = "none";
+    }
+
+    function openProductModal(prod = null, ignoreDraft = false) {
+      isPopulatingProdModal = true;
+      const draft = ignoreDraft ? null : loadProdDraft();
+      const useDraft = Boolean(draft && ((prod && draft.origId === prod.id) || (!prod && !draft.origId)));
+
+      const clrBtn = document.getElementById("clearProdDraftBtn");
+      if (clrBtn) clrBtn.style.display = useDraft ? "inline-flex" : "none";
+
       const cats = (state.settings.categories_json && state.settings.categories_json.length)
         ? state.settings.categories_json
         : DEFAULT_CATEGORIES;
       const parsedCats = prod ? parseProductCategories(prod.category) : [];
-      tempProdCategories = parsedCats.length ? parsedCats : [cats[0] ? String(cats[0].id).toLowerCase() : "home"];
+      tempProdCategories = (useDraft && Array.isArray(draft.categories) && draft.categories.length)
+        ? [...draft.categories]
+        : (parsedCats.length ? parsedCats : [cats[0] ? String(cats[0].id).toLowerCase() : "home"]);
       resetQuickCatBox(false);
       renderProdCategoriesChips();
 
       document.getElementById("prodModalTitle").textContent = prod ? "Editar Producto" : "Nuevo Producto";
       document.getElementById("prodEditingOrigId").value = prod ? prod.id : "";
-      document.getElementById("prodId").value = prod ? prod.id : "";
+      document.getElementById("prodId").value = useDraft ? (draft.id || "") : (prod ? prod.id : "");
       document.getElementById("prodId").readOnly = Boolean(prod);
-      document.getElementById("prodOrderCode").value = prod ? (prod.order_code || "") : ("LH-" + String(state.products.length + 1).padStart(3, "0"));
-      document.getElementById("prodTitle").value = prod ? prod.title : "";
-      document.getElementById("prodType").value = prod ? prod.type : "pdf";
+      document.getElementById("prodOrderCode").value = useDraft ? (draft.orderCode || "") : (prod ? (prod.order_code || "") : ("CERT-" + String(state.products.length + 1).padStart(2, "0")));
+      document.getElementById("prodTitle").value = useDraft ? (draft.title || "") : (prod ? prod.title : "");
+      document.getElementById("prodType").value = useDraft ? (draft.type || "pdf") : (prod ? prod.type : "pdf");
 
-      // Precio original: si tenía old_price_usd usamos ese; si no, price_usd
       const origPrice = prod ? (prod.old_price_usd ? prod.old_price_usd : prod.price_usd) : "";
-      document.getElementById("prodOriginalPrice").value = origPrice;
+      document.getElementById("prodOriginalPrice").value = useDraft ? (draft.originalPrice ?? "") : origPrice;
+      document.getElementById("prodPlatform").value = useDraft ? (draft.platform || "") : (prod ? (prod.platform || "") : "GOOGLE DRIVE · PDF");
 
-      document.getElementById("prodPlatform").value = prod ? (prod.platform || "") : "GOOGLE DRIVE · PDF";
+      const rawBadge = useDraft ? String(draft.badge || "").toUpperCase() : (prod ? String(prod.badge || "").toUpperCase() : "");
+      document.getElementById("prodBadge").value = ["", "OFERTA", "NUEVO", "MÁS VENDIDO", "TOP"].includes(rawBadge) ? rawBadge : "";
 
-      const badgeVal = prod ? String(prod.badge || "").toUpperCase() : "";
-      const badgeSel = document.getElementById("prodBadge");
-      badgeSel.value = ["", "OFERTA", "NUEVO", "MÁS VENDIDO", "TOP"].includes(badgeVal) ? badgeVal : "";
-
-      document.getElementById("prodRating").value = prod ? (prod.rating || 4.9) : 4.9;
-      document.getElementById("prodReviews").value = prod ? (prod.reviews || 0) : 50;
-      document.getElementById("prodDuration").value = prod && prod.duration_hours ? prod.duration_hours : "";
-      document.getElementById("prodSort").value = prod ? (prod.sort_order || 10) : (state.products.length + 1);
-      document.getElementById("prodDesc").value = prod ? (prod.description || "") : "";
-      document.getElementById("prodImg").value = prod ? (prod.img_url || "") : "";
-      document.getElementById("prodImgPreview").src = prod ? (prod.img_url || "") : "";
-      document.getElementById("prodExternalUrl").value = prod ? (prod.external_url || "") : "https://hotmart.com";
-      document.getElementById("prodDriveUrl").value = prod ? (state.linksMap[prod.id] || "") : "";
-      document.getElementById("prodActive").checked = prod ? prod.is_active !== false : true;
+      document.getElementById("prodRating").value = useDraft ? (draft.rating ?? 4.9) : (prod ? (prod.rating || 4.9) : 4.9);
+      document.getElementById("prodReviews").value = useDraft ? (draft.reviews ?? 0) : (prod ? (prod.reviews || 0) : 0);
+      document.getElementById("prodDuration").value = useDraft ? (draft.duration ?? "") : (prod && prod.duration_hours ? prod.duration_hours : "");
+      document.getElementById("prodSort").value = useDraft ? (draft.sort ?? 10) : (prod ? (prod.sort_order || 10) : (state.products.length + 1));
+      document.getElementById("prodDesc").value = useDraft ? (draft.desc || "") : (prod ? (prod.description || "") : "");
+      document.getElementById("prodImg").value = useDraft ? (draft.img || "") : (prod ? (prod.img_url || "") : "");
+      document.getElementById("prodImgPreview").src = optCloudinaryUrl(document.getElementById("prodImg").value, 160);
+      document.getElementById("prodExternalUrl").value = useDraft ? (draft.externalUrl || "") : (prod ? (prod.external_url || "") : "https://hotmart.com");
+      document.getElementById("prodDriveUrl").value = useDraft ? (draft.driveUrl || "") : (prod ? (state.linksMap[prod.id] || "") : "");
+      document.getElementById("prodActive").checked = useDraft ? Boolean(draft.active) : (prod ? prod.is_active !== false : true);
       document.getElementById("prodNotifyAll").checked = false;
       document.getElementById("prodNotifyExtra").style.display = "none";
       document.getElementById("prodNotifyMsg").value = "";
       document.getElementById("prodNotifyType").value = prod ? "promo" : "launch";
       document.getElementById("prodNotifyCta").value = prod ? "Aprovechar oferta →" : "Ver novedad →";
 
-      tempGalleryImgs = (prod && Array.isArray(prod.gallery_json)) ? [...prod.gallery_json] : [];
-      tempDeliverySpecs = (prod && Array.isArray(prod.delivery_specs_json) && prod.delivery_specs_json.length)
-        ? [...prod.delivery_specs_json]
-        : (prod ? [] : ["Acceso de por vida", "Certificado + 7 días garantía"]);
-      tempIncludesItems = (prod && Array.isArray(prod.includes_json)) ? [...prod.includes_json] : [];
-      tempDiscountLinks = (prod && Array.isArray(prod.discount_links_json))
-        ? prod.discount_links_json.map(x => ({ ...x }))
-        : [];
+      tempGalleryImgs = useDraft
+        ? (Array.isArray(draft.gallery) ? [...draft.gallery] : [])
+        : ((prod && Array.isArray(prod.gallery_json)) ? [...prod.gallery_json] : []);
+      tempDeliverySpecs = useDraft
+        ? (Array.isArray(draft.specs) ? [...draft.specs] : [])
+        : ((prod && Array.isArray(prod.delivery_specs_json) && prod.delivery_specs_json.length)
+          ? [...prod.delivery_specs_json]
+          : (prod ? [] : ["Acceso de por vida", "Certificado + 7 días garantía"]));
+      tempIncludesItems = useDraft
+        ? (Array.isArray(draft.includes) ? [...draft.includes] : [])
+        : ((prod && Array.isArray(prod.includes_json)) ? [...prod.includes_json] : []);
+      tempDiscountLinks = useDraft
+        ? (Array.isArray(draft.discountLinks) ? draft.discountLinks.map(x => ({ ...x })) : [])
+        : ((prod && Array.isArray(prod.discount_links_json)) ? prod.discount_links_json.map(x => ({ ...x })) : []);
 
       renderGalleryImgsEditor();
       renderDeliverySpecsEditor();
@@ -5801,8 +6293,19 @@ ON CONFLICT (id) DO NOTHING;
       renderDiscountLinksEditor();
 
       syncProdTypeFields();
+      isPopulatingProdModal = false;
       openModal("productModal");
     }
+
+    document.getElementById("productForm").addEventListener("input", saveProdDraft);
+    document.getElementById("productForm").addEventListener("change", saveProdDraft);
+    document.getElementById("clearProdDraftBtn").addEventListener("click", () => {
+      clearProdDraft();
+      const origId = document.getElementById("prodEditingOrigId").value;
+      const prod = origId ? state.products.find(p => p.id === origId) : null;
+      openProductModal(prod, true);
+      showToast("Borrador limpiado");
+    });
 
     document.getElementById("prodType").addEventListener("change", syncProdTypeFields);
     document.getElementById("prodNotifyAll").addEventListener("change", e => {
@@ -5815,7 +6318,7 @@ ON CONFLICT (id) DO NOTHING;
       }
     });
     document.getElementById("prodImg").addEventListener("input", e => {
-      document.getElementById("prodImgPreview").src = e.target.value.trim();
+      document.getElementById("prodImgPreview").src = optCloudinaryUrl(e.target.value.trim(), 160);
     });
 
     document.getElementById("productForm").addEventListener("submit", async e => {
@@ -5894,7 +6397,8 @@ ON CONFLICT (id) DO NOTHING;
         const idx = state.products.findIndex(p => p.id === id);
         if (idx >= 0) state.products[idx] = record;
         else state.products.push(record);
-        state.products.sort((a, b) => (a.sort_order || 999) - (b.sort_order || 999));
+        state.products.sort(compareOrderCodes);
+        clearProdDraft();
 
         if (driveUrl) state.linksMap[id] = driveUrl;
         else delete state.linksMap[id];
@@ -6606,6 +7110,20 @@ ON CONFLICT (id) DO NOTHING;
         return;
       }
 
+      const revFilter = e.target.closest("[data-rev-filter]");
+      if (revFilter) {
+        state.reviewFilter = revFilter.getAttribute("data-rev-filter");
+        document.querySelectorAll("[data-rev-filter]").forEach(b => b.classList.toggle("active", b === revFilter));
+        renderReviewsAdmin();
+        return;
+      }
+
+      const revHide = e.target.closest("[data-rev-toggle-hide]");
+      if (revHide) { toggleReviewHidden(revHide.getAttribute("data-rev-toggle-hide")); return; }
+
+      const revDel = e.target.closest("[data-rev-del]");
+      if (revDel) { deleteReviewAdmin(revDel.getAttribute("data-rev-del")); return; }
+
       const usrFilter = e.target.closest("[data-user-filter]");
       if (usrFilter) {
         state.userFilter = usrFilter.getAttribute("data-user-filter");
@@ -6664,6 +7182,7 @@ ON CONFLICT (id) DO NOTHING;
         tempGalleryImgs = Array.from(document.querySelectorAll("#galleryImgsList [data-gal-url]")).map(el => el.value);
         tempGalleryImgs.splice(idx, 1);
         renderGalleryImgsEditor();
+        saveProdDraft();
         return;
       }
 
@@ -6673,6 +7192,7 @@ ON CONFLICT (id) DO NOTHING;
         tempDeliverySpecs = Array.from(document.querySelectorAll("#deliverySpecsList [data-spec-val]")).map(el => el.value);
         tempDeliverySpecs.splice(idx, 1);
         renderDeliverySpecsEditor();
+        saveProdDraft();
         return;
       }
 
@@ -6682,6 +7202,7 @@ ON CONFLICT (id) DO NOTHING;
         tempIncludesItems = Array.from(document.querySelectorAll("#includesItemsList [data-inc-val]")).map(el => el.value);
         tempIncludesItems.splice(idx, 1);
         renderIncludesItemsEditor();
+        saveProdDraft();
         return;
       }
 
@@ -6694,6 +7215,7 @@ ON CONFLICT (id) DO NOTHING;
         }));
         tempDiscountLinks.splice(idx, 1);
         renderDiscountLinksEditor();
+        saveProdDraft();
         return;
       }
 
@@ -6740,6 +7262,7 @@ ON CONFLICT (id) DO NOTHING;
           }
           renderProdCategoriesChips();
         }
+        saveProdDraft();
         return;
       }
 
@@ -6866,7 +7389,7 @@ ON CONFLICT (id) DO NOTHING;
         document.getElementById("adminName").textContent = meta.full_name || email.split("@")[0];
         document.getElementById("adminEmail").textContent = email;
         if (meta.avatar_url) {
-          document.getElementById("adminAv").innerHTML = `<img src="${esc(meta.avatar_url)}" alt="" />`;
+          document.getElementById("adminAv").innerHTML = `<img src="${esc(optCloudinaryUrl(meta.avatar_url, 100))}" alt="" />`;
         } else {
           document.getElementById("adminAv").textContent = (email[0] || "A").toUpperCase();
         }
@@ -6885,6 +7408,9 @@ ON CONFLICT (id) DO NOTHING;
           try {
             sb.channel("lumen_hub_admin_orders_live")
               .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
+                syncAllCloud();
+              })
+              .on("postgres_changes", { event: "*", schema: "public", table: "product_reviews" }, () => {
                 syncAllCloud();
               })
               .subscribe();

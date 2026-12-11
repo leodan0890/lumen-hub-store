@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Iniciar Sesión</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -658,128 +659,6 @@
       word-break: break-all;
     }
 
-    .otp-stage {
-      position: relative;
-      min-height: 62px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-
-    .otp-grid {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      transition: gap 0.34s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-    }
-
-    .otp-box {
-      width: 100%;
-      height: 54px;
-      text-align: center;
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(23, 18, 43, 0.78));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(167, 139, 250, 0.30);
-      border-radius: 15px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 18px rgba(0, 0, 0, 0.28);
-      outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.18s ease;
-    }
-
-    .otp-box.filled {
-      border-color: rgba(167, 139, 250, 0.65);
-      background: linear-gradient(160deg, rgba(139, 92, 246, 0.18), rgba(23, 18, 43, 0.86));
-      transform: translateY(-1px);
-    }
-
-    .otp-box:focus {
-      border-color: var(--accent-cyan);
-      background: linear-gradient(160deg, rgba(34, 211, 238, 0.14), rgba(28, 22, 53, 0.92));
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22), 0 10px 22px rgba(0, 0, 0, 0.34);
-      transform: translateY(-2px);
-    }
-
-    /* Verifying pulse state */
-    .otp-stage.verifying .otp-box {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 14px rgba(34, 211, 238, 0.30);
-      animation: otpPulse 0.9s ease-in-out infinite;
-    }
-
-    @keyframes otpPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(0.96); opacity: 0.78; }
-    }
-
-    /* Error shake + red glow state */
-    .otp-stage.error .otp-grid {
-      animation: otpShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
-    .otp-stage.error .otp-box {
-      border-color: var(--accent-rose);
-      background: rgba(244, 63, 94, 0.16);
-      color: #FDA4AF;
-      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.22);
-    }
-
-    @keyframes otpShake {
-      0%, 100% { transform: translateX(0); }
-      18% { transform: translateX(-8px); }
-      36% { transform: translateX(8px); }
-      54% { transform: translateX(-6px); }
-      72% { transform: translateX(6px); }
-      88% { transform: translateX(-3px); }
-    }
-
-    /* Success merge-into-checkmark state */
-    .otp-stage.success .otp-grid {
-      gap: 0px;
-      transform: scale(0.28);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .otp-success-orb {
-      position: absolute;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-      border: 2px solid rgba(110, 231, 183, 0.78);
-      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.20), 0 12px 28px rgba(16, 185, 129, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      opacity: 0;
-      transform: scale(0.35);
-      pointer-events: none;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.14s, opacity 0.24s ease 0.14s;
-    }
-
-    .otp-stage.success .otp-success-orb {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .otp-status-hint {
-      min-height: 18px;
-      text-align: center;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      margin-bottom: 10px;
-    }
-
-    .otp-status-hint.err { color: #FDA4AF; }
-    .otp-status-hint.ok { color: #6EE7B7; }
 
     .otp-resend-row {
       text-align: center;
@@ -1423,7 +1302,15 @@
     let WHATSAPP_NUMBER = "51999999999";
     const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
-    const ADMIN_EMAILS = ["jhenryhuaman@gmail.com"];
+    const ADMIN_EMAILS = ["jhenryhhuaman@gmail.com"];
+
+    function optCloudinaryUrl(url, width = "auto") {
+      const s = String(url || "").trim();
+      if (!s || !s.includes("res.cloudinary.com") || !s.includes("/upload/")) return s;
+      if (/\/upload\/[^/]*(f_auto|q_auto)/.test(s)) return s;
+      const tr = width === "auto" ? "w_auto,f_auto,q_auto" : `w_${width},c_limit,f_auto,q_auto`;
+      return s.replace("/upload/", `/upload/${tr}/`);
+    }
     const REMEMBER_EMAIL_KEY = "lh_remember_email";
     const REMEMBER_FLAG_KEY = "lh_remember_me";
 
@@ -1836,11 +1723,11 @@
       const grid = document.getElementById("avatarGrid");
       grid.innerHTML = AVATARS.map(av => `
         <button type="button" class="avatar-opt ${av.id === selectedAvatar.id ? "selected" : ""}" data-avatar-id="${av.id}" title="${av.name}">
-          <img src="${av.url}" alt="${av.name}" loading="lazy" />
+          <img src="${optCloudinaryUrl(av.url, 120)}" alt="${av.name}" loading="lazy" />
         </button>
       `).join("");
       document.getElementById("selectedAvatarLabel").textContent = selectedAvatar.name;
-      document.getElementById("selectedAvatarImg").src = selectedAvatar.url;
+      document.getElementById("selectedAvatarImg").src = optCloudinaryUrl(selectedAvatar.url, 80);
     }
 
     function clearAlerts() {

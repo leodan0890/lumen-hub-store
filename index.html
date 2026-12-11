@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Cursos Online, Planos y Plantillas PDF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -613,49 +614,7 @@
       margin-bottom: 14px;
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      align-items: center;
-    }
-
-    @media (min-width: 820px) {
-      .hero-card { padding: 26px 24px 20px; }
-      .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 22px; }
-    }
-
-    .hero-kicker {
-      font-size: 0.66rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #FBBF24;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .hero-title {
-      margin: 0 0 8px;
-      font-size: clamp(1.32rem, 4.4vw, 2.05rem);
-      font-weight: 800;
-      line-height: 1.12;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-title span { color: #FBBF24; }
-
-    .hero-desc {
-      margin: 0 0 14px;
-      font-size: 0.82rem;
-      color: rgba(235, 232, 255, 0.84);
-      max-width: 520px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    /* Clean Hero Buttons */
 
     .btn-amber {
       display: inline-flex;
@@ -685,73 +644,7 @@
       font-size: 0.82rem;
     }
 
-    .hero-spotlight {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 11px;
-      backdrop-filter: blur(10px);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      cursor: pointer;
-    }
 
-    .hero-spot-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .hero-discount-pill {
-      background: linear-gradient(135deg, #F59E0B, #EA580C);
-      color: #160B28;
-      font-weight: 800;
-      font-size: 0.68rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-
-    .hero-spot-body {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .hero-spot-thumb {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      flex-shrink: 0;
-    }
-
-    .hero-spot-info { min-width: 0; flex: 1; }
-
-    .hero-spot-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin: 0 0 4px;
-      color: #FFFFFF;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .hero-spot-prices { display: flex; align-items: baseline; gap: 7px; }
-    .hero-spot-old { font-size: 0.75rem; text-decoration: line-through; color: rgba(255,255,255,0.52); }
-    .hero-spot-now { font-size: 1.0rem; font-weight: 800; color: #FDE68A; }
-
-    .hero-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      margin-top: 10px;
-    }
 
     .hero-dot {
       width: 6px;
@@ -1262,20 +1155,36 @@
       min-width: 35px;
       flex: 0 0 35px;
       border-radius: 10px;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-color);
+      background: rgba(124, 58, 237, 0.11);
+      border: 1.5px solid rgba(124, 58, 237, 0.42);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-muted);
-      font-size: 0.96rem;
+      color: #5B21B6;
+      font-size: 1.05rem;
       line-height: 1;
+      transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
     }
 
-    .wish-mini.active {
+    [data-theme="dark"] .wish-mini {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(196, 181, 253, 0.52);
+      color: #EDE9FE;
+    }
+
+    .wish-mini:hover {
+      border-color: var(--accent-rose);
       color: var(--accent-rose);
-      border-color: rgba(244, 63, 94, 0.40);
-      background: rgba(244, 63, 94, 0.10);
+      transform: scale(1.04);
+    }
+
+    .wish-mini:active { transform: scale(0.94); }
+
+    .wish-mini.active {
+      color: #FFFFFF;
+      border-color: var(--accent-rose);
+      background: linear-gradient(135deg, #F43F5E, #E11D48);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.36);
     }
 
     .prod-actions { display: flex; align-items: center; gap: 6px; }
@@ -2327,32 +2236,7 @@
       border: 1px solid rgba(124, 58, 237, 0.35);
     }
 
-    /* Auth Modal Forms */
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 4px;
-      background: var(--bg-surface-2);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
 
-    .auth-tab-btn {
-      padding: 8px 10px;
-      border-radius: 9px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--text-secondary);
-      transition: all 0.16s ease;
-    }
-
-    .auth-tab-btn.active {
-      background: linear-gradient(135deg, #7C3AED, #6D28D9);
-      color: #FFFFFF;
-      box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);
-    }
 
     .form-field {
       display: flex;
@@ -3010,36 +2894,7 @@
       border: 1px solid var(--border-color);
       cursor: zoom-in;
     }
-    .detail-gallery-thumbs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 8px 2px 2px;
-      scrollbar-width: none;
-    }
-    .detail-gallery-thumbs::-webkit-scrollbar { display: none; }
-    .detail-thumb-btn {
-      width: 66px;
-      height: 48px;
-      flex-shrink: 0;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 2px solid var(--border-color);
-      background: var(--bg-surface-2);
-      padding: 0;
-      opacity: 0.72;
-      transition: all 0.16s ease;
-    }
-    .detail-thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .detail-thumb-btn.active {
-      border-color: var(--accent-purple-bright);
-      opacity: 1;
-      box-shadow: 0 0 0 2px var(--accent-purple-soft);
-    }
+
 
 
 
@@ -3269,11 +3124,14 @@
       margin-bottom: 8px;
     }
     .star-pick-btn {
-      font-size: 1.45rem;
-      color: var(--text-muted);
+      font-size: 1.55rem;
+      color: #B4ACCB;
       line-height: 1;
       padding: 2px;
       transition: transform 0.12s ease, color 0.12s ease;
+    }
+    [data-theme="dark"] .star-pick-btn {
+      color: #4D4569;
     }
     .star-pick-btn.lit {
       color: #F59E0B;
@@ -4086,6 +3944,79 @@
       color: var(--text-primary);
     }
 
+
+    /* Skeleton Loaders (estabilidad visual sin parpadeo) */
+    @keyframes skPulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.88; }
+    }
+    .sk-block {
+      background: var(--bg-surface-2);
+      animation: skPulse 1.25s ease-in-out infinite;
+    }
+    .skeleton-hero {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 220px;
+      background: linear-gradient(135deg, #161030 0%, #23174B 50%, #161030 100%);
+      animation: skPulse 1.3s ease-in-out infinite;
+    }
+    @media (min-width: 768px) {
+      .skeleton-hero { aspect-ratio: 21 / 8; min-height: 270px; max-height: 360px; }
+    }
+    .skeleton-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .skeleton-media {
+      width: 100%;
+      aspect-ratio: 16 / 11;
+    }
+    .skeleton-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+    }
+    .skeleton-line.sm { width: 52%; height: 10px; }
+    .skeleton-line.lg { width: 88%; height: 14px; }
+    .skeleton-line.btn { width: 100%; height: 35px; border-radius: 10px; margin-top: 4px; }
+
+    /* Botón de aviso legal independiente (i) junto al título de reseñas */
+    .reviews-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .reviews-info-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-purple-bright);
+      background: var(--accent-purple-soft);
+      color: var(--accent-purple-bright);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    .reviews-info-btn:hover {
+      background: var(--accent-purple);
+      color: #FFFFFF;
+      transform: scale(1.06);
+    }
   </style>
 </head>
 <body>
@@ -4267,7 +4198,7 @@
         <button class="footer-link-btn" id="footerTermsBtn" data-i18n="navTerms">Términos y Condiciones</button>
         <button class="footer-link-btn" id="footerPolicyBtn" data-i18n="navPolicy">Política de No Reembolso (PDF)</button>
       </div>
-      <div class="footer-copy">© 2026 LUMEN HUB — <span data-i18n="footerTag">Catálogo Digital Independiente · v2.5</span></div>
+      <div class="footer-copy">© 2026 LUMEN HUB — <span data-i18n="footerTag">Catálogo Digital Independiente · v2.6</span></div>
     </div>
   </footer>
 
@@ -4510,6 +4441,46 @@
     const ADMIN_EMAILS = ["jhenryhhuaman@gmail.com"];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
     const HOTMART_STUDENT_PORTAL_URL = "https://consumer.hotmart.com/purchase";
+
+    // Optimización automática de imágenes Cloudinary (peso exacto según pantalla, sin alterar enlaces en BD)
+    function optCloudinaryUrl(url, width = "auto") {
+      const s = String(url || "").trim();
+      if (!s || !s.includes("res.cloudinary.com") || !s.includes("/upload/")) return s;
+      if (/\/upload\/[^/]*(f_auto|q_auto)/.test(s)) return s;
+      const tr = width === "auto" ? "w_auto,f_auto,q_auto" : `w_${width},c_limit,f_auto,q_auto`;
+      return s.replace("/upload/", `/upload/${tr}/`);
+    }
+
+    // Asignación determinística de avatar por género para reseñas sin avatar guardado
+    const FEMALE_AV_KEYS = ["maya", "sofi", "luna", "valen", "kira", "aria"];
+    const MALE_AV_KEYS = ["alex", "leo", "dani", "mateo", "sam", "nico"];
+    const MALE_FIRST_EXC = new Set(["joshua", "luca", "borja", "nicola", "elias", "matias", "tomas", "lucas", "nicolas", "sebastian", "esteban", "cristian", "fabian", "damian", "adrian", "julian", "martin", "kevin", "gabriel", "daniel", "miguel", "rafael", "samuel", "manuel", "angel", "renzo", "hector", "oscar", "cesar", "javier", "rodrigo", "andres", "sergio", "bruno", "gino", "raul", "ricardo", "alvaro", "jorge"]);
+    const FEMALE_FIRST_EXC = new Set(["carmen", "belen", "rocio", "milagros", "mercedes", "pilar", "marisol", "beatriz", "liz", "luz", "flor", "raquel", "isabel", "esther", "ruth", "ingrid", "astrid", "nayeli", "stephanie", "melanie", "andrea"]);
+
+    function resolveReviewAvatar(authorName, savedAvatar) {
+      if (savedAvatar && String(savedAvatar).trim()) return optCloudinaryUrl(savedAvatar, 120);
+      const list = (state.siteSettings && Array.isArray(state.siteSettings.avatars_json) && state.siteSettings.avatars_json.length)
+        ? state.siteSettings.avatars_json
+        : [];
+      if (!list.length) return "";
+      const first = String(authorName || "").trim().split(/\s+/)[0]
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+      let gender = "m";
+      if (FEMALE_FIRST_EXC.has(first)) gender = "f";
+      else if (MALE_FIRST_EXC.has(first)) gender = "m";
+      else if (first.endsWith("a")) gender = "f";
+      const pool = list.filter((av, i) => {
+        const n = String(av.name || "").toLowerCase();
+        return gender === "f"
+          ? (FEMALE_AV_KEYS.some(k => n.includes(k)) || i % 2 === 1)
+          : (MALE_AV_KEYS.some(k => n.includes(k)) || i % 2 === 0);
+      });
+      const arr = pool.length ? pool : list;
+      let h = 0;
+      for (let i = 0; i < first.length; i++) h = (h * 31 + first.charCodeAt(i)) >>> 0;
+      const chosen = arr[h % arr.length];
+      return chosen && chosen.url ? optCloudinaryUrl(chosen.url, 120) : "";
+    }
 
     function safeStoreGet(store, key) { try { return store.getItem(key); } catch { return null; } }
     function safeStoreSet(store, key, val) { try { store.setItem(key, val); } catch {} }
@@ -9428,713 +9399,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
   }
 };
 
-    const SEEDED_PRODUCT_REVIEWS = {
-  "cesteria-algodon": [
-    {
-      "id": "seed-ca-1",
-      "author_name": "Valeria Mendoza",
-      "rating": 5,
-      "created_at": "2026-11-24T15:20:00Z",
-      "helpful": 34,
-      "verified": true,
-      "comment": "Excelente curso, empecé sin saber nada de costura y en la primera semana ya tejí mis primeras tres cestas decorativas. La explicación paso a paso es clarísima y ya tuve mis primeros pedidos."
-    },
-    {
-      "id": "seed-ca-2",
-      "author_name": "Camila Rojas",
-      "rating": 5,
-      "created_at": "2026-11-18T11:10:00Z",
-      "helpful": 19,
-      "verified": true,
-      "comment": "Las clases en video HD se ven súper nítidas, sobre todo cuando enseña la tensión del cordón de algodón y los remates profesionales. Vale totalmente la inversión."
-    },
-    {
-      "id": "seed-ca-3",
-      "author_name": "Fernanda Quispe",
-      "rating": 4,
-      "created_at": "2026-11-09T18:45:00Z",
-      "helpful": 11,
-      "verified": true,
-      "comment": "Muy buen contenido y bien estructurado. Solo me hubiera gustado un módulo extra con diseños de bolsos playeros grandes, pero el resto está impecable."
-    },
-    {
-      "id": "seed-ca-4",
-      "author_name": "Lucía Paredes",
-      "rating": 5,
-      "created_at": "2026-10-27T09:30:00Z",
-      "helpful": 15,
-      "verified": true,
-      "comment": "Me encantó la lista de proveedores y cómo calcular los precios de venta. Muy recomendado si buscas emprender desde casa."
-    },
-    {
-      "id": "seed-ca-5",
-      "author_name": "Gabriela Silva",
-      "rating": 3,
-      "created_at": "2026-10-15T20:00:00Z",
-      "helpful": 6,
-      "verified": true,
-      "comment": "El método es muy bueno y aprendí bastante, aunque si tu máquina de coser es muy básica cuesta un poco al inicio agarrarle el ritmo al cordón grueso."
-    }
-  ],
-  "paneles-solares": [
-    {
-      "id": "seed-ps-1",
-      "author_name": "Diego Ramírez",
-      "rating": 5,
-      "created_at": "2026-11-26T16:40:00Z",
-      "helpful": 28,
-      "verified": true,
-      "comment": "Muy completo para entender dimensionamiento de baterías, inversores y reguladores MPPT. Me ayudó a cotizar mi primera instalación residencial con total seguridad."
-    },
-    {
-      "id": "seed-ps-2",
-      "author_name": "Renzo Freitas",
-      "rating": 4,
-      "created_at": "2026-11-14T10:15:00Z",
-      "helpful": 16,
-      "verified": true,
-      "comment": "Buen curso, muy práctico en las hojas de cálculo. En un par de clases el audio podría estar un poquito más alto, pero se entiende perfecto."
-    },
-    {
-      "id": "seed-ps-3",
-      "author_name": "Jorge Cárdenas",
-      "rating": 3,
-      "created_at": "2026-11-02T14:05:00Z",
-      "helpful": 9,
-      "verified": false,
-      "comment": "La parte de cálculo eléctrico está excelente y clara, aunque esperaba un poco más de video práctico grabado directamente sobre techos inclinados."
-    },
-    {
-      "id": "seed-ps-4",
-      "author_name": "Carlos Alarcón",
-      "rating": 5,
-      "created_at": "2026-10-21T19:50:00Z",
-      "helpful": 21,
-      "verified": true,
-      "comment": "Explica los cálculos sin rodeos y con ejemplos reales. Recuperé lo invertido con el primer presupuesto que entregué."
-    },
-    {
-      "id": "seed-ps-5",
-      "author_name": "Martín Vega",
-      "rating": 4,
-      "created_at": "2026-10-10T08:25:00Z",
-      "helpful": 8,
-      "verified": true,
-      "comment": "Muy buena base tanto para sistemas On-Grid como Off-Grid. El certificado oficial le da muy buen respaldo frente a clientes."
-    }
-  ],
-  "hidroponia-casa": [
-    {
-      "id": "seed-hc-1",
-      "author_name": "Sofía Benites",
-      "rating": 5,
-      "created_at": "2026-11-25T13:10:00Z",
-      "helpful": 31,
-      "verified": true,
-      "comment": "Armé mi primer sistema NFT en la terraza con tubos de PVC gastando poquísimo. Ya coseché lechugas y albahaca fresquísimas en menos de un mes."
-    },
-    {
-      "id": "seed-hc-2",
-      "author_name": "Héctor Lozano",
-      "rating": 4,
-      "created_at": "2026-11-12T17:30:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Muy bien explicada la preparación de la solución nutritiva y el control de pH. Ideal para quienes nunca hemos cultivado antes."
-    },
-    {
-      "id": "seed-hc-3",
-      "author_name": "Luis Morales",
-      "rating": 3,
-      "created_at": "2026-10-30T11:20:00Z",
-      "helpful": 10,
-      "verified": true,
-      "comment": "Buen material para iniciar en casa, aunque si buscas montar un invernadero comercial grande se queda un poco corto en automatización."
-    },
-    {
-      "id": "seed-hc-4",
-      "author_name": "Andrea Castillo",
-      "rating": 5,
-      "created_at": "2026-10-18T15:40:00Z",
-      "helpful": 18,
-      "verified": true,
-      "comment": "Las guías descargables de plagas y dosificación son oro puro. Todo muy didáctico y fácil de seguir."
-    },
-    {
-      "id": "seed-hc-5",
-      "author_name": "Paola Herrera",
-      "rating": 3,
-      "created_at": "2026-10-05T19:00:00Z",
-      "helpful": 5,
-      "verified": false,
-      "comment": "Cumple con lo que promete para empezar desde cero. Me habría gustado una guía adicional específica para fresas y tomates cherry."
-    }
-  ],
-  "apicultura-pro": [
-    {
-      "id": "seed-ap-1",
-      "author_name": "Esteban Paredes",
-      "rating": 5,
-      "created_at": "2026-11-22T09:50:00Z",
-      "helpful": 26,
-      "verified": true,
-      "comment": "Curso serio y técnico sobre manejo de colmenas, prevención de varroa y cosecha limpia. Se nota la experiencia real en campo del instructor."
-    },
-    {
-      "id": "seed-ap-2",
-      "author_name": "Rosa Delgado",
-      "rating": 4,
-      "created_at": "2026-11-11T14:20:00Z",
-      "helpful": 13,
-      "verified": true,
-      "comment": "Muy buena información y bien ordenada por módulos. Recomendable adaptar el calendario floral según el clima de tu región."
-    },
-    {
-      "id": "seed-ap-3",
-      "author_name": "Mateo Guzmán",
-      "rating": 5,
-      "created_at": "2026-10-28T16:15:00Z",
-      "helpful": 17,
-      "verified": true,
-      "comment": "Me ayudó a organizar mis primeras 5 colmenas sin cometer errores costosos de principiante. La parte de comercialización de miel suma muchísimo."
-    },
-    {
-      "id": "seed-ap-4",
-      "author_name": "Daniel Torres",
-      "rating": 3,
-      "created_at": "2026-10-14T12:00:00Z",
-      "helpful": 6,
-      "verified": true,
-      "comment": "Claro y directo al grano en el manejo básico. Le doy 3 estrellas porque esperaba un módulo más extenso sobre extracción de propóleo y jalea real."
-    },
-    {
-      "id": "seed-ap-5",
-      "author_name": "Álvaro Chávez",
-      "rating": 5,
-      "created_at": "2026-10-03T10:15:00Z",
-      "helpful": 9,
-      "verified": true,
-      "comment": "Excelente relación calidad-precio, sobre todo con el descuento. Muy buenas recomendaciones sobre equipo de protección."
-    }
-  ],
-  "admin-restaurantes": [
-    {
-      "id": "seed-ar-1",
-      "author_name": "Rodrigo Chávez",
-      "rating": 5,
-      "created_at": "2026-11-27T20:10:00Z",
-      "helpful": 29,
-      "verified": true,
-      "comment": "Las plantillas de escandallos y control de mermas me abrieron los ojos. Descubrí que dos de mis platos más vendidos me estaban dejando pérdida."
-    },
-    {
-      "id": "seed-ar-2",
-      "author_name": "Kevin Benites",
-      "rating": 4,
-      "created_at": "2026-11-16T13:45:00Z",
-      "helpful": 17,
-      "verified": true,
-      "comment": "Excelente enfoque en números y rentabilidad real. Si recién abres tu local o ya llevas años, te ordena muchísimo la operación."
-    },
-    {
-      "id": "seed-ar-3",
-      "author_name": "Óscar Méndez",
-      "rating": 3,
-      "created_at": "2026-11-01T18:05:00Z",
-      "helpful": 8,
-      "verified": false,
-      "comment": "Muy bueno en costos, recetas y compras, aunque me habría gustado un poco más de detalle sobre comisiones en apps de delivery."
-    },
-    {
-      "id": "seed-ar-4",
-      "author_name": "Mariana Salazar",
-      "rating": 5,
-      "created_at": "2026-10-19T11:30:00Z",
-      "helpful": 21,
-      "verified": true,
-      "comment": "Aplicamos el control semanal de inventarios en nuestra cafetería y redujimos el desperdicio casi a la mitad en 30 días."
-    },
-    {
-      "id": "seed-ar-5",
-      "author_name": "Patricia Núñez",
-      "rating": 4,
-      "created_at": "2026-10-08T15:10:00Z",
-      "helpful": 7,
-      "verified": true,
-      "comment": "Las hojas de cálculo en Excel son súper prácticas. Solo hay que dedicarle un fin de semana a cargar bien tus insumos."
-    }
-  ],
-  "arquitecto-ia": [
-    {
-      "id": "seed-ai-1",
-      "author_name": "Sebastián Vargas",
-      "rating": 5,
-      "created_at": "2026-11-29T17:15:00Z",
-      "helpful": 41,
-      "verified": true,
-      "comment": "El plan de 31 días te obliga a ejecutar de verdad. Pasé de publicar una vez por semana a tener un sistema automatizado que genera reels y guiones en minutos."
-    },
-    {
-      "id": "seed-ai-2",
-      "author_name": "Natalia Gómez",
-      "rating": 5,
-      "created_at": "2026-11-20T12:40:00Z",
-      "helpful": 23,
-      "verified": true,
-      "comment": "Actualizado con prompts reales que funcionan hoy. No es pura teoría, te muestran el flujo completo de creación y monetización."
-    },
-    {
-      "id": "seed-ai-3",
-      "author_name": "Daniela Peña",
-      "rating": 4,
-      "created_at": "2026-11-08T19:10:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Súper útil y práctico. Hay que dedicarle al menos 45 minutos al día para sacarle todo el jugo al reto de 31 días."
-    },
-    {
-      "id": "seed-ai-4",
-      "author_name": "Cristian Flores",
-      "rating": 5,
-      "created_at": "2026-10-25T10:55:00Z",
-      "helpful": 15,
-      "verified": true,
-      "comment": "Por el precio en oferta relámpago es una locura todo lo que trae. Muy bien organizado día por día."
-    },
-    {
-      "id": "seed-ai-5",
-      "author_name": "Marco Aguilar",
-      "rating": 3,
-      "created_at": "2026-10-12T16:30:00Z",
-      "helpful": 6,
-      "verified": true,
-      "comment": "El contenido y la estructura están muy bien, solo ten en cuenta que algunas herramientas opcionales que muestran tienen plan de pago aparte si quieres ir más rápido."
-    }
-  ],
-  "pack-papercraft-3d": [
-    {
-      "id": "seed-pp-1",
-      "author_name": "Alejandra Cruz",
-      "rating": 5,
-      "created_at": "2026-11-28T15:00:00Z",
-      "helpful": 27,
-      "verified": true,
-      "comment": "Pagué por Yape y me habilitaron el enlace de Google Drive rapidísimo. Las plantillas vienen súper ordenadas en carpetas y listas para imprimir en cartulina."
-    },
-    {
-      "id": "seed-pp-2",
-      "author_name": "Bruno Navarro",
-      "rating": 5,
-      "created_at": "2026-11-17T10:30:00Z",
-      "helpful": 16,
-      "verified": true,
-      "comment": "Ya armé un lobo geométrico y una máscara 3D para decorar mi estudio, quedaron increíbles. Las líneas de doblez son muy claras."
-    },
-    {
-      "id": "seed-pp-3",
-      "author_name": "Gino Morales",
-      "rating": 4,
-      "created_at": "2026-11-05T18:20:00Z",
-      "helpful": 11,
-      "verified": true,
-      "comment": "Excelente colección en PDF. Recomiendo usar cartulina de al menos 200g para que los cortes queden firmes."
-    },
-    {
-      "id": "seed-pp-4",
-      "author_name": "Fiorella Soto",
-      "rating": 5,
-      "created_at": "2026-10-22T14:10:00Z",
-      "helpful": 12,
-      "verified": true,
-      "comment": "Súper económico para la cantidad gigante de modelos que incluye. Ideal para vender figuras decorativas o hacer manualidades."
-    },
-    {
-      "id": "seed-pp-5",
-      "author_name": "Raúl Cárdenas",
-      "rating": 3,
-      "created_at": "2026-10-11T09:20:00Z",
-      "helpful": 5,
-      "verified": true,
-      "comment": "Muy buenos diseños por el precio, aunque algunos modelos complejos requieren bastante paciencia y un buen pegamento de precisión."
-    }
-  ],
-  "accesorios-resina": [
-    {
-      "id": "seed-re-1",
-      "author_name": "Milagros León",
-      "rating": 5,
-      "created_at": "2026-11-26T11:45:00Z",
-      "helpful": 33,
-      "verified": true,
-      "comment": "Antes siempre me salían burbujas en la resina y no sabía por qué. Con las técnicas de mezclado y curado de este curso mis aretes salen totalmente cristalinos."
-    },
-    {
-      "id": "seed-re-2",
-      "author_name": "Karina Espinoza",
-      "rating": 5,
-      "created_at": "2026-11-15T16:25:00Z",
-      "helpful": 20,
-      "verified": true,
-      "comment": "Hermoso curso, te enseña desde llaveros personalizados hasta joyería fina con flores encapsuladas. Ya tengo mi catálogo vendiendo por Instagram."
-    },
-    {
-      "id": "seed-re-3",
-      "author_name": "Claudia Vera",
-      "rating": 4,
-      "created_at": "2026-11-03T09:15:00Z",
-      "helpful": 10,
-      "verified": true,
-      "comment": "Excelente calidad de video y explicaciones muy detalladas. Me habría gustado un poquito más de ejemplos de pulseras rígidas, pero igual súper recomendado."
-    },
-    {
-      "id": "seed-re-4",
-      "author_name": "Patricia Romero",
-      "rating": 5,
-      "created_at": "2026-10-20T18:50:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Muy bien explicado el tema de seguridad, proporciones y acabados. Lo recomiendo 100%."
-    },
-    {
-      "id": "seed-re-5",
-      "author_name": "Vanessa Ruiz",
-      "rating": 3,
-      "created_at": "2026-10-07T14:35:00Z",
-      "helpful": 4,
-      "verified": false,
-      "comment": "Las clases son claras y prácticas, solo recuerda contemplar el presupuesto de los moldes de silicona y resina aparte para empezar a practicar."
-    }
-  ],
-  "glicerina-jabones": [
-    {
-      "id": "seed-gj-1",
-      "author_name": "Elena Ramírez",
-      "rating": 5,
-      "created_at": "2026-11-25T14:30:00Z",
-      "helpful": 38,
-      "verified": true,
-      "comment": "Domina tanto jabones de glicerina decorativos como saponificados en frío. Las fórmulas salen exactas y con un aroma increíble."
-    },
-    {
-      "id": "seed-gj-2",
-      "author_name": "Juliana Castro",
-      "rating": 5,
-      "created_at": "2026-11-13T10:05:00Z",
-      "helpful": 21,
-      "verified": true,
-      "comment": "Ideal para emprender en cosmética artesanal. Me encantó el módulo de empaque y presentación para regalos."
-    },
-    {
-      "id": "seed-gj-3",
-      "author_name": "Mónica Herrera",
-      "rating": 4,
-      "created_at": "2026-10-31T17:40:00Z",
-      "helpful": 13,
-      "verified": true,
-      "comment": "Explican el cálculo de sosa y aceites con mucha claridad. Solo tuve que repasar un par de veces la clase de colorantes minerales, pero todo genial."
-    },
-    {
-      "id": "seed-gj-4",
-      "author_name": "Diana Ortega",
-      "rating": 5,
-      "created_at": "2026-10-16T12:20:00Z",
-      "helpful": 9,
-      "verified": true,
-      "comment": "Acceso inmediato en Hotmart y las clases se pueden ver desde el celular sin problema."
-    },
-    {
-      "id": "seed-gj-5",
-      "author_name": "Sandra Morales",
-      "rating": 3,
-      "created_at": "2026-10-04T19:15:00Z",
-      "helpful": 5,
-      "verified": true,
-      "comment": "Muy buenas fórmulas base; para conseguir algunos aceites esenciales específicos en provincia me tomó un poco más de búsqueda."
-    }
-  ],
-  "planos-muebles-pdf": [
-    {
-      "id": "seed-pm-1",
-      "author_name": "Ricardo Huamán",
-      "rating": 5,
-      "created_at": "2026-11-27T19:15:00Z",
-      "helpful": 36,
-      "verified": true,
-      "comment": "Los planos vienen con medidas exactas y despiece listo para llevar a cortar la melamina. Me armé un escritorio moderno y un centro de TV ahorrando muchísimo."
-    },
-    {
-      "id": "seed-pm-2",
-      "author_name": "César Campos",
-      "rating": 4,
-      "created_at": "2026-11-16T08:40:00Z",
-      "helpful": 15,
-      "verified": true,
-      "comment": "Por el precio está genial. Algunos modelos vienen en milímetros y otros en centímetros, pero súper fácil de leer y llevar a corte."
-    },
-    {
-      "id": "seed-pm-3",
-      "author_name": "Luis Alberto Díaz",
-      "rating": 5,
-      "created_at": "2026-11-04T15:30:00Z",
-      "helpful": 22,
-      "verified": true,
-      "comment": "Entrega rápida en Google Drive y archivos PDF súper claros. Para quienes hacemos carpintería o melamina es una herramienta indispensable."
-    },
-    {
-      "id": "seed-pm-4",
-      "author_name": "Miguel Ángel Soto",
-      "rating": 3,
-      "created_at": "2026-10-23T11:50:00Z",
-      "helpful": 7,
-      "verified": true,
-      "comment": "Buena variedad de muebles modernos. Si nunca has armado un mueble con tornillos, te conviene ver antes un tutorial básico de ensamblaje."
-    },
-    {
-      "id": "seed-pm-5",
-      "author_name": "Javier Paredes",
-      "rating": 5,
-      "created_at": "2026-10-09T17:00:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Ya fabriqué dos muebles para clientes usando este catálogo. Excelente compra."
-    }
-  ],
-  "aion-ia-hotmart": [
-    {
-      "id": "seed-aion-1",
-      "author_name": "Andrés Mendoza",
-      "rating": 5,
-      "created_at": "2026-11-24T18:30:00Z",
-      "helpful": 25,
-      "verified": true,
-      "comment": "Por fin entendí cómo conectar anuncios, embudos y respuestas automatizadas sin quemar presupuesto. Muy bien estructurado."
-    },
-    {
-      "id": "seed-aion-2",
-      "author_name": "Fabián Roldán",
-      "rating": 5,
-      "created_at": "2026-11-10T13:15:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Las plantillas de mensajes y automatización con IA te ahorran horas al día atendiendo clientes."
-    },
-    {
-      "id": "seed-aion-3",
-      "author_name": "Gabriel Ruiz",
-      "rating": 4,
-      "created_at": "2026-10-26T20:45:00Z",
-      "helpful": 10,
-      "verified": true,
-      "comment": "Muy buenas estrategias. Ideal si ya tienes nociones básicas de redes sociales y quieres ordenar tu sistema de ventas."
-    },
-    {
-      "id": "seed-aion-4",
-      "author_name": "Sofía Delgado",
-      "rating": 5,
-      "created_at": "2026-10-13T11:00:00Z",
-      "helpful": 12,
-      "verified": true,
-      "comment": "Excelente enfoque práctico para vender productos digitales como afiliado. Cero relleno."
-    },
-    {
-      "id": "seed-aion-5",
-      "author_name": "Esteban Ríos",
-      "rating": 3,
-      "created_at": "2026-10-02T16:40:00Z",
-      "helpful": 5,
-      "verified": false,
-      "comment": "Buenos fundamentos de automatización; requiere constancia probando creativos antes de ver resultados estables."
-    }
-  ],
-  "automaquillaje-pro": [
-    {
-      "id": "seed-am-1",
-      "author_name": "Stephanie Morales",
-      "rating": 5,
-      "created_at": "2026-11-26T14:50:00Z",
-      "helpful": 30,
-      "verified": true,
-      "comment": "Por fin aprendí a preparar mi piel para que la base no se cuartee y a hacerme el delineado según mi tipo de ojo. Me encantó."
-    },
-    {
-      "id": "seed-am-2",
-      "author_name": "Melissa Vargas",
-      "rating": 4,
-      "created_at": "2026-11-14T19:20:00Z",
-      "helpful": 14,
-      "verified": true,
-      "comment": "Muy práctico, especialmente los looks de día y noche. La profesora explica con mucha paciencia."
-    },
-    {
-      "id": "seed-am-3",
-      "author_name": "Karla Jiménez",
-      "rating": 5,
-      "created_at": "2026-10-29T12:35:00Z",
-      "helpful": 18,
-      "verified": true,
-      "comment": "Lo mejor es que usa productos accesibles y te enseña a aprovechar el maquillaje que ya tienes en casa."
-    },
-    {
-      "id": "seed-am-4",
-      "author_name": "Brenda Núñez",
-      "rating": 3,
-      "created_at": "2026-10-17T16:10:00Z",
-      "helpful": 6,
-      "verified": true,
-      "comment": "Me gustó bastante la parte de piel y cejas, aunque me hubiera encantado ver un look extra enfocado específicamente en piel madura."
-    },
-    {
-      "id": "seed-am-5",
-      "author_name": "Jimena Salazar",
-      "rating": 5,
-      "created_at": "2026-10-06T11:00:00Z",
-      "helpful": 11,
-      "verified": true,
-      "comment": "Me ayudó un montón para maquillarme sola para eventos sin tener que pagar salón cada vez."
-    }
-  ],
-  "refuerzo-infantil": [
-    {
-      "id": "seed-ri-1",
-      "author_name": "Patricia Alarcón",
-      "rating": 5,
-      "created_at": "2026-11-23T17:05:00Z",
-      "helpful": 24,
-      "verified": true,
-      "comment": "A mi hijo de 7 años le costaba concentrarse en la lectura y con las actividades lúdicas del curso mejoró muchísimo en el colegio."
-    },
-    {
-      "id": "seed-ri-2",
-      "author_name": "Verónica Salas",
-      "rating": 5,
-      "created_at": "2026-11-09T10:40:00Z",
-      "helpful": 16,
-      "verified": true,
-      "comment": "Muy bien dividido por edades de 3 a 12 años. Los ejercicios prácticos son súper fáciles de aplicar en casa."
-    },
-    {
-      "id": "seed-ri-3",
-      "author_name": "Carmen Peña",
-      "rating": 4,
-      "created_at": "2026-10-24T15:15:00Z",
-      "helpful": 10,
-      "verified": true,
-      "comment": "Excelente inversión para acompañar el aprendizaje con paciencia y método. Requiere constancia diaria de los papás para notar el cambio."
-    },
-    {
-      "id": "seed-ri-4",
-      "author_name": "Liliana Ríos",
-      "rating": 5,
-      "created_at": "2026-10-11T11:25:00Z",
-      "helpful": 11,
-      "verified": true,
-      "comment": "Soy docente de primaria y me dio ideas frescas y juegos cognitivos que ya aplico en clase."
-    },
-    {
-      "id": "seed-ri-5",
-      "author_name": "Marisol Vega",
-      "rating": 3,
-      "created_at": "2026-09-29T18:00:00Z",
-      "helpful": 4,
-      "verified": true,
-      "comment": "Buen material descargable; la mayoría de las dinámicas están pensadas para imprimir y hacer juntos en mesa."
-    }
-  ],
-  "negocio-kokedamas": [
-    {
-      "id": "seed-ko-1",
-      "author_name": "Mariela Flores",
-      "rating": 5,
-      "created_at": "2026-11-21T16:00:00Z",
-      "helpful": 19,
-      "verified": true,
-      "comment": "Aprendí la mezcla exacta de sustrato y musgo para que las kokedamas no se desarmen ni se sequen. Quedan preciosas para regalar o vender."
-    },
-    {
-      "id": "seed-ko-2",
-      "author_name": "Daniela Ponce",
-      "rating": 4,
-      "created_at": "2026-11-06T12:15:00Z",
-      "helpful": 10,
-      "verified": true,
-      "comment": "Muy entretenido y relajante. Te explican qué especies de plantas funcionan mejor para interiores."
-    },
-    {
-      "id": "seed-ko-3",
-      "author_name": "Tamara Silva",
-      "rating": 3,
-      "created_at": "2026-10-22T09:40:00Z",
-      "helpful": 7,
-      "verified": false,
-      "comment": "La técnica botánica está muy bien explicada, aunque me habría gustado un módulo un poco más largo sobre ventas en redes sociales."
-    },
-    {
-      "id": "seed-ko-4",
-      "author_name": "Sergio León",
-      "rating": 5,
-      "created_at": "2026-10-08T18:30:00Z",
-      "helpful": 12,
-      "verified": true,
-      "comment": "Buen curso, claro y directo. Ya hice 8 piezas y vendí 5 en una feria local."
-    },
-    {
-      "id": "seed-ko-5",
-      "author_name": "Nadia Quispe",
-      "rating": 3,
-      "created_at": "2026-09-26T14:20:00Z",
-      "helpful": 4,
-      "verified": true,
-      "comment": "Me sirvió para dominar el atado y el riego; al inicio cuesta conseguir musgo fresco de buena calidad según tu ciudad."
-    }
-  ],
-  "pack-jaboneria-premium": [
-    {
-      "id": "seed-jp-1",
-      "author_name": "Adriana Torres",
-      "rating": 5,
-      "created_at": "2026-11-28T13:20:00Z",
-      "helpful": 45,
-      "verified": true,
-      "comment": "La biblioteca más completa que he comprado. Las más de 150 fórmulas de jabones orgánicos, bombas de baño y champú sólido están probadas y funcionan a la primera."
-    },
-    {
-      "id": "seed-jp-2",
-      "author_name": "Rocío Campos",
-      "rating": 5,
-      "created_at": "2026-11-18T16:50:00Z",
-      "helpful": 28,
-      "verified": true,
-      "comment": "Literalmente monté mi marca completa de cosmética artesanal con este pack. El detalle de cada receta y los sustitutos naturales es espectacular."
-    },
-    {
-      "id": "seed-jp-3",
-      "author_name": "Claudia Méndez",
-      "rating": 4,
-      "created_at": "2026-11-04T11:10:00Z",
-      "helpful": 12,
-      "verified": true,
-      "comment": "Es tanta información que toma semanas explorar todo, pero cada fórmula vale oro. Recomiendo avanzar módulo por módulo sin abrumarse."
-    },
-    {
-      "id": "seed-jp-4",
-      "author_name": "Lorena Díaz",
-      "rating": 5,
-      "created_at": "2026-10-20T15:00:00Z",
-      "helpful": 19,
-      "verified": true,
-      "comment": "Súper completo y organizado. Los resultados de los champús sólidos superaron todas mis expectativas."
-    },
-    {
-      "id": "seed-jp-5",
-      "author_name": "Beatriz Paredes",
-      "rating": 3,
-      "created_at": "2026-10-05T09:45:00Z",
-      "helpful": 6,
-      "verified": true,
-      "comment": "Muy bueno en variedad de fórmulas; si recién empiezas desde cero absoluto conviene comenzar por las recetas más sencillas del primer bloque."
-    }
-  ]
-};
+    // Reseñas centralizadas 100% en Supabase (public_product_reviews)
 
     let PRODUCTS = [
       { id: "cesteria-algodon", title: "Curso de Cestería Moderna en Cordón de Algodón", desc: "Aprende desde cero a tejer cestas, bolsos y piezas decorativas de alta demanda para emprender desde casa.", type: "course", platform: "HOTMART · VIDEO HD", category: "home", isDeal: true, discountPct: 80, oldPriceUsd: 92.2, priceUsd: 18.4, rating: 5.0, reviews: 183, durationHours: 1.5, img: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=700&q=80", url: "https://hotmart.com" },
@@ -10197,7 +9462,6 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       _lastPageSize: 0,
       wish: JSON.parse(localStorage.getItem(STORAGE_KEYS.wish) || "[]"),
       cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.cart) || "[]"),
-      heroIdx: 0,
       lumiOpen: false,
       lumiExpression: "idle",
       lumiBusy: false,
@@ -10209,9 +9473,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       lumiScrollY: 0,
       user: null,
       isAdmin: false,
-      authTab: "login",
-      authNotice: "",
-      authReturnAction: null,
+
       userOrders: [],
       productLinks: {},
       purchasesFilter: "all",
@@ -10229,7 +9491,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       heroInteracting: false,
       reviewsCache: {},
       reviewVotes: JSON.parse(localStorage.getItem("lh_v2_review_votes") || "{}"),
-      reviewDraftRating: 5,
+      reviewDraftRating: 0,
       allReviewsProductId: null,
       rfsFilter: "all",
       rfsSort: "relevant",
@@ -10866,9 +10128,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
 
       state.catalogSynced = true;
-      if (changed) {
-        renderAllUI(false);
-      }
+      renderAllUI(false);
       if (state.lang !== "es") preloadCatalogTranslations(state.lang);
       restorePendingAuthIntent();
       bindPublicRealtimeSync();
@@ -10884,6 +10144,13 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "site_settings" }, () => {
             syncPublicCatalogAndSettings();
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "product_reviews" }, (payload) => {
+            const row = (payload && (payload.new || payload.old)) || {};
+            const targetPid = row.product_id || state.activeDetailId || state.allReviewsProductId;
+            if (targetPid && (targetPid === state.activeDetailId || targetPid === state.allReviewsProductId)) {
+              loadProductReviews(targetPid);
+            }
           })
           .subscribe();
       } catch (e) {
@@ -11674,16 +10941,16 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (slide.mode === "banner") {
         return `
           <div class="hero-banner-slide">
-            <img class="hero-banner-img-pc" src="${escapeAttr(slide.imgPc)}" alt="${escapeHtml(slide.alt)}" draggable="false" />
-            <img class="hero-banner-img-mobile" src="${escapeAttr(slide.imgMobile)}" alt="${escapeHtml(slide.alt)}" draggable="false" />
+            <img class="hero-banner-img-pc" src="${escapeUrlAttr(optCloudinaryUrl(slide.imgPc, 1280))}" alt="${escapeHtml(slide.alt)}" draggable="false" />
+            <img class="hero-banner-img-mobile" src="${escapeUrlAttr(optCloudinaryUrl(slide.imgMobile, 760))}" alt="${escapeHtml(slide.alt)}" draggable="false" />
             <div class="hero-banner-scrim"></div>
           </div>
         `;
       }
       return `
         <div class="hero-banner-slide">
-          ${slide.imgPc ? `<img class="hero-banner-img-pc" src="${escapeAttr(slide.imgPc)}" alt="${escapeHtml(slide.title)}" draggable="false" />` : ""}
-          ${slide.imgMobile ? `<img class="hero-banner-img-mobile" src="${escapeAttr(slide.imgMobile)}" alt="${escapeHtml(slide.title)}" draggable="false" />` : ""}
+          ${slide.imgPc ? `<img class="hero-banner-img-pc" src="${escapeUrlAttr(optCloudinaryUrl(slide.imgPc, 1280))}" alt="${escapeHtml(slide.title)}" draggable="false" />` : ""}
+          ${slide.imgMobile ? `<img class="hero-banner-img-mobile" src="${escapeUrlAttr(optCloudinaryUrl(slide.imgMobile, 760))}" alt="${escapeHtml(slide.title)}" draggable="false" />` : ""}
           <div class="hero-banner-scrim"></div>
           <div class="hero-fallback-copy">
             ${slide.badge ? `<span class="hero-fallback-badge">${escapeHtml(slide.badge)}</span>` : ""}
@@ -11772,6 +11039,14 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const track = document.getElementById("heroCarouselTrack");
       const dotsWrap = document.getElementById("heroCarouselDots");
       if (!track) return;
+      if (!state.catalogSynced && sb) {
+        state.heroSlideCount = 0;
+        track.style.transition = "none";
+        track.style.transform = "translateX(0%)";
+        track.innerHTML = `<div class="hero-banner-slide"><div class="skeleton-hero"></div></div>`;
+        if (dotsWrap) dotsWrap.innerHTML = "";
+        return;
+      }
 
       const slides = getHeroSlides();
       const n = slides.length;
@@ -11888,8 +11163,22 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     }
 
     function renderTrending() {
-      const deals = PRODUCTS.filter(p => p.isDeal);
       const trendSec = document.getElementById("trendingSection");
+      if (!state.catalogSynced && sb) {
+        if (trendSec) trendSec.style.display = state.category === "all" ? "" : "none";
+        document.getElementById("trendingRow").innerHTML = Array.from({ length: 4 }, () => `
+          <article class="trend-card">
+            <div class="trend-media sk-block"></div>
+            <div class="trend-body" style="gap:8px;">
+              <div class="skeleton-line lg sk-block"></div>
+              <div class="skeleton-line sm sk-block"></div>
+              <div class="skeleton-line sm sk-block" style="margin-top:auto;"></div>
+            </div>
+          </article>
+        `).join("");
+        return;
+      }
+      const deals = PRODUCTS.filter(p => p.isDeal);
       if (trendSec) trendSec.style.display = (state.category === "all" && deals.length > 0) ? "" : "none";
       document.getElementById("trendingRow").innerHTML = deals.map(p => {
         const title = getProdTitle(p);
@@ -11899,7 +11188,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         return `
           <article class="trend-card">
             <div class="trend-media">
-              <img src="${p.img}" alt="${title}" loading="lazy" />
+              <img src="${escapeUrlAttr(optCloudinaryUrl(p.img, 540))}" alt="${escapeAttr(title)}" loading="lazy" />
               <span class="ribbon ${trendRibbonClass}">${trendRibbonText}</span>
             </div>
             <div class="trend-body">
@@ -12023,7 +11312,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       return `
         <article class="prod-card">
           <div class="prod-media">
-            <img src="${p.img}" alt="${title}" loading="lazy" />
+            <img src="${escapeUrlAttr(optCloudinaryUrl(p.img, 540))}" alt="${escapeAttr(title)}" loading="lazy" />
             <span class="ribbon ${ribbonClass}">${ribbonText}</span>
           </div>
           <div class="prod-body">
@@ -12103,6 +11392,24 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     }
 
     function renderCatalog() {
+      const gridEl = document.getElementById("catalogGrid");
+      if (!state.catalogSynced && sb && gridEl) {
+        const skCount = window.innerWidth >= 1060 ? 8 : (window.innerWidth >= 760 ? 6 : 4);
+        gridEl.innerHTML = Array.from({ length: skCount }, () => `
+          <div class="skeleton-card">
+            <div class="skeleton-media sk-block"></div>
+            <div class="skeleton-body">
+              <div class="skeleton-line sm sk-block"></div>
+              <div class="skeleton-line lg sk-block"></div>
+              <div class="skeleton-line sm sk-block"></div>
+              <div class="skeleton-line btn sk-block"></div>
+            </div>
+          </div>
+        `).join("");
+        const navSk = document.getElementById("catalogPagination");
+        if (navSk) { navSk.classList.remove("show"); navSk.innerHTML = ""; }
+        return;
+      }
       const filterKey = `${state.category}|${normalizeText(state.search.trim())}|${state.sort}`;
       if (state._lastCatalogFilterKey !== filterKey) {
         state._lastCatalogFilterKey = filterKey;
@@ -12150,7 +11457,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           const tag = p.isDeal ? `-${p.discountPct}% OFF` : (p.type === "pdf" ? t("ribbonPdf") : t("ribbonCourse"));
           return `
             <button class="search-drop-item" data-open-detail="${p.id}">
-              <img class="search-drop-thumb" src="${p.img}" alt="${title}" loading="lazy" />
+              <img class="search-drop-thumb" src="${escapeUrlAttr(optCloudinaryUrl(p.img, 120))}" alt="${escapeAttr(title)}" loading="lazy" />
               <div class="search-drop-info">
                 <div class="search-drop-title">${renderProdTitleHtml(p)}</div>
                 <div class="search-drop-meta">
@@ -12225,29 +11532,22 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
     function getCombinedProductReviews(productId) {
       const realList = Array.isArray(state.reviewsCache[productId]) ? state.reviewsCache[productId] : [];
-      const normalizedReal = realList.map((r, idx) => ({
-        id: r.id ? String(r.id) : `real-${productId}-${idx}`,
+      return realList.map((r, idx) => ({
+        id: r.id ? String(r.id) : `rev-${productId}-${idx}`,
         author_name: r.author_name || "Cliente",
         author_avatar: r.author_avatar || "",
         rating: Number(r.rating) || 5,
         comment: r.comment || "",
         created_at: r.created_at || new Date().toISOString(),
         helpful: Number(r.helpful_count) || 0,
-        verified: true,
+        unhelpful: Number(r.unhelpful_count) || 0,
+        verified: r.is_verified !== false,
         isReal: true
       }));
-      const seeded = (SEEDED_PRODUCT_REVIEWS[productId] || []).map(r => ({
-        ...r,
-        author_avatar: "",
-        isReal: false
-      }));
-      return [...normalizedReal, ...seeded];
     }
 
     function getEffectiveHelpfulCount(review) {
-      const base = Number(review.helpful) || 0;
-      const vote = state.user ? state.reviewVotes[review.id] : "";
-      return base + (vote === "yes" ? 1 : 0);
+      return Math.max(0, Number(review.helpful) || 0);
     }
 
     function formatReviewDate(isoStr) {
@@ -12265,52 +11565,29 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
     function computeRatingDistribution(product, reviewsList) {
       const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-      const allList = Array.isArray(reviewsList) ? reviewsList : [];
-      const realOnly = allList.filter(r => r.isReal);
-      const hasSeeded = allList.some(r => !r.isReal);
-
-      // Si hay reseñas reales suficientes (o es un producto nuevo sin reseñas simuladas), calcular directamente de reseñas reales
-      if (realOnly.length >= 5 || (realOnly.length > 0 && !hasSeeded)) {
-        realOnly.forEach(r => {
+      const list = Array.isArray(reviewsList) ? reviewsList : [];
+      const total = list.length;
+      if (total > 0) {
+        let sum = 0;
+        list.forEach(r => {
           const star = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
           counts[star]++;
+          sum += star;
         });
-        const total = realOnly.length;
-        const avg = realOnly.reduce((acc, r) => acc + (Number(r.rating) || 5), 0) / total;
         const pcts = {};
         for (let k = 1; k <= 5; k++) pcts[k] = Math.round((counts[k] / total) * 100);
-        return { avg, total, pcts, isReal: true };
+        return { avg: sum / total, total, pcts, isReal: true };
       }
-
-      const rawAvg = Number(product.rating) || 0;
-      const total = Math.max(Number(product.reviews) || 0, allList.length);
-      if (total === 0 && rawAvg <= 0) {
-        return { avg: 0, total: 0, pcts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, isReal: false };
-      }
-
-      const avg = Math.min(5, Math.max(1, rawAvg || 4.8));
-      // Distribución natural adaptable para cualquier puntaje entre 1.0 y 5.0
-      const sigma = avg >= 4.85 ? 0.55 : (avg >= 4.4 ? 0.85 : 1.05);
-      const weights = {};
-      let wSum = 0;
-      for (let k = 1; k <= 5; k++) {
-        const w = Math.exp(-Math.pow(k - avg, 2) / (2 * sigma * sigma));
-        weights[k] = w;
-        wSum += w;
-      }
-      const pcts = {};
-      for (let k = 1; k <= 5; k++) {
-        pcts[k] = Math.round((weights[k] / (wSum || 1)) * 100);
-      }
-      return { avg, total, pcts, isReal: false };
+      return { avg: 0, total: 0, pcts: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, isReal: true };
     }
 
     function buildSingleReviewCardHtml(r) {
       const name = r.author_name || "Cliente";
       const initial = (name[0] || "C").toUpperCase();
+      const avatarSrc = resolveReviewAvatar(name, r.author_avatar);
       const dateStr = formatReviewDate(r.created_at);
       const helpfulCount = getEffectiveHelpfulCount(r);
-      const userVote = state.user ? (state.reviewVotes[r.id] || "") : "";
+      const userVote = state.user ? (state.reviewVotes[String(r.id)] || "") : "";
       const helpfulText = helpfulCount === 1
         ? t("helpfulStatsOne")
         : String(t("helpfulStatsMany")).replace("{n}", helpfulCount.toLocaleString(getLocaleForLang(state.lang)));
@@ -12327,7 +11604,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         <article class="review-item-card" data-rev-card="${escapeHtml(r.id)}">
           <div class="review-item-head">
             <div class="review-avatar">
-              ${r.author_avatar ? `<img src="${escapeAttr(r.author_avatar)}" alt="${escapeHtml(name)}" />` : escapeHtml(initial)}
+              ${avatarSrc ? `<img src="${escapeUrlAttr(avatarSrc)}" alt="${escapeAttr(name)}" loading="lazy" />` : escapeHtml(initial)}
             </div>
             <div style="min-width:0;flex:1;">
               <div class="review-author">
@@ -12374,21 +11651,19 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         </div>
       `;
 
-      // Vista previa estilo Play Store: máximo 3 opiniones en el detalle del producto
       const previewItems = reviewsList.slice(0, 3);
       const listHtml = previewItems.length
         ? `<div class="reviews-list">${previewItems.map(buildSingleReviewCardHtml).join("")}</div>`
         : `<p style="margin:4px 0 0;font-size:0.77rem;color:var(--text-muted);text-align:center;">${escapeHtml(t("firstReviewEmpty"))}</p>`;
 
       return `
-        <div class="reviews-header-row">
-          <div class="detail-section-title">${escapeHtml(t("reviewsTitle"))}</div>
+        <div class="reviews-header-row" style="margin-bottom:12px;">
+          <div class="reviews-title-group">
+            <div class="detail-section-title">${escapeHtml(t("reviewsTitle"))}</div>
+            <button type="button" class="reviews-info-btn" id="openReviewsLegalBtn" aria-label="Aviso legal sobre reseñas" title="Información sobre calificaciones y opiniones">i</button>
+          </div>
           <button type="button" class="reviews-arrow-btn" data-open-all-reviews="${escapeHtml(p.id)}" aria-label="${escapeAttr(t("rfsResetFilterBtn"))}">→</button>
         </div>
-        <p class="reviews-verified-note">
-          <span>${escapeHtml(t("reviewsVerifiedNote"))}</span>
-          <span class="reviews-verified-icon" title="${escapeAttr(t("reviewsVerifiedSub"))}">i</span>
-        </p>
         <div class="reviews-summary-grid">
           <div class="reviews-score-col">
             <div class="reviews-big-score">${dist.avg.toFixed(1)}</div>
@@ -12399,9 +11674,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         </div>
         ${formHtml}
         ${listHtml}
-        <button type="button" class="reviews-view-all-btn" data-open-all-reviews="${escapeHtml(p.id)}">
-          ${escapeHtml(t("viewAllReviewsBtn"))}
-        </button>
+        ${reviewsList.length > 0 ? `<button type="button" class="reviews-view-all-btn" data-open-all-reviews="${escapeHtml(p.id)}">${escapeHtml(t("viewAllReviewsBtn"))}</button>` : ""}
       `;
     }
 
@@ -12417,7 +11690,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const thumbEl = document.getElementById("rfsProdThumb");
       const titleEl = document.getElementById("rfsProdTitle");
       const scoreEl = document.getElementById("rfsProdScore");
-      if (thumbEl) { thumbEl.src = p.img || ""; thumbEl.alt = getProdTitle(p); }
+      if (thumbEl) { thumbEl.src = optCloudinaryUrl(p.img || "", 120); thumbEl.alt = getProdTitle(p); }
       if (titleEl) titleEl.innerHTML = renderProdTitleHtml(p);
       const dist = computeRatingDistribution(p, getCombinedProductReviews(p.id));
       if (scoreEl) scoreEl.textContent = `${dist.avg.toFixed(1)} ★`;
@@ -12620,12 +11893,12 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const counter = document.getElementById("glbCounter");
       const thumbs = document.getElementById("glbThumbs");
       resetLbZoom(true);
-      if (mainImg) mainImg.src = imgs[idx];
+      if (mainImg) mainImg.src = optCloudinaryUrl(imgs[idx], 1400);
       if (counter) counter.textContent = `${idx + 1} / ${imgs.length}`;
       if (thumbs) {
         thumbs.innerHTML = imgs.map((url, i) => `
           <button type="button" class="glb-thumb ${i === idx ? "active" : ""}" data-glb-idx="${i}" aria-label="${i + 1}">
-            <img src="${escapeAttr(url)}" alt="${i + 1}" />
+            <img src="${escapeUrlAttr(optCloudinaryUrl(url, 140))}" alt="${i + 1}" loading="lazy" />
           </button>
         `).join("");
       }
@@ -12642,17 +11915,43 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (!sb) return;
       try {
         const { data, error } = await sb
-          .from("product_reviews")
+          .from("public_product_reviews")
           .select("*")
           .eq("product_id", productId)
           .order("created_at", { ascending: false })
-          .limit(50);
+          .limit(100);
 
         if (!error && Array.isArray(data)) {
           state.reviewsCache[productId] = data;
+
+          if (state.user && data.length) {
+            try {
+              const ids = data.map(r => r.id).filter(Boolean);
+              const { data: vData } = await sb
+                .from("product_review_votes")
+                .select("review_id, vote")
+                .eq("user_id", state.user.id)
+                .in("review_id", ids);
+              if (Array.isArray(vData)) {
+                ids.forEach(id => { delete state.reviewVotes[String(id)]; });
+                vData.forEach(v => { state.reviewVotes[String(v.review_id)] = v.vote; });
+              }
+            } catch {}
+          }
+
           const combined = getCombinedProductReviews(productId);
-          const box = document.getElementById("detailReviewsSection");
           const p = PRODUCTS.find(x => x.id === productId);
+          if (p) {
+            const dist = computeRatingDistribution(p, combined);
+            p.rating = Number(dist.avg.toFixed(1));
+            p.reviews = dist.total;
+            const topRatingEl = document.getElementById("detailTopRating");
+            if (topRatingEl && state.activeDetailId === productId) {
+              topRatingEl.innerHTML = `<span class="star">★</span> ${p.rating.toFixed(1)} (${p.reviews})`;
+            }
+          }
+
+          const box = document.getElementById("detailReviewsSection");
           if (box && p && state.activeDetailId === productId) {
             box.innerHTML = renderReviewsSectionHtml(p, combined);
             bindReviewFormEvents();
@@ -12676,6 +11975,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         if (!sb || !state.user) return;
         const prodId = form.getAttribute("data-review-prod");
         const commentEl = document.getElementById("reviewCommentInput");
+        if (!state.reviewDraftRating || state.reviewDraftRating < 1) {
+          showToast("Toca de 1 a 5 estrellas para calificar antes de publicar");
+          return;
+        }
         const comment = (commentEl ? commentEl.value : "").trim();
         if (!comment) { showToast(t("toastReviewEmpty")); return; }
 
@@ -12693,8 +11996,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             user_id: state.user.id,
             author_name: authorName,
             author_avatar: authorAvatar,
-            rating: state.reviewDraftRating || 5,
-            comment
+            rating: state.reviewDraftRating,
+            comment,
+            is_seed: false,
+            is_hidden: false
           }]);
           if (error) {
             showToast(t("toastReviewError") + " " + error.message);
@@ -12703,7 +12008,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             return;
           }
           showToast(t("toastReviewThanks"));
-          state.reviewDraftRating = 5;
+          state.reviewDraftRating = 0;
           await loadProductReviews(prodId);
           await syncPublicCatalogAndSettings();
         } catch (err) {
@@ -12718,7 +12023,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const p = PRODUCTS.find(x => x.id === productId);
       if (!p) return;
       state.activeDetailId = productId;
-      state.reviewDraftRating = 5;
+      state.reviewDraftRating = 0;
       const isWished = state.wish.includes(p.id);
       const inCart = state.cart.includes(p.id);
       const title = getProdTitle(p);
@@ -12732,7 +12037,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const refImages = (Array.isArray(p.gallery) ? p.gallery : [])
         .filter(Boolean)
         .slice(0, 5);
-      const safeFallbackImg = escapeAttr(p.img || "");
+      const safeFallbackImg = escapeUrlAttr(optCloudinaryUrl(p.img || "", 600));
 
       const refGalleryHtml = refImages.length ? `
         <div class="ref-gallery-section">
@@ -12743,7 +12048,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           <div class="ref-gallery-strip">
             ${refImages.map((imgUrl, idx) => `
               <button type="button" class="ref-gallery-card" data-open-lightbox="${idx}" aria-label="${idx + 1}">
-                <img src="${escapeAttr(imgUrl)}" alt="${escapeHtml(title)} - ${idx + 1}" loading="lazy" onerror="this.onerror=null;this.src='${safeFallbackImg}';" />
+                <img src="${escapeUrlAttr(optCloudinaryUrl(imgUrl, 480))}" alt="${escapeAttr(title)} - ${idx + 1}" loading="lazy" onerror="this.onerror=null;this.src='${safeFallbackImg}';" />
                 <span class="ref-gallery-idx">${idx + 1}/${refImages.length}</span>
               </button>
             `).join("")}
@@ -12824,7 +12129,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
               ${escapeHtml(isDrive ? t("approvedDescDrive") : t("approvedDescCourse"))}
             </p>
             ${targetUrl
-              ? `<a href="${escapeAttr(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-drive-access">
+              ? `<a href="${escapeUrlAttr(targetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-drive-access">
                   ${escapeHtml(isDrive ? t("openDriveBtn") : t("accessCourseBtn"))}
                 </a>`
               : `<div style="font-size:0.80rem;color:var(--text-secondary);margin-bottom:10px;">${escapeHtml(t("noDriveLinkYet"))}</div>
@@ -12845,7 +12150,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
                 Registramos tu solicitud correctamente. Solo espera el check de verificación mientras el administrador confirma tu compra en Hotmart con tu correo; recibirás un aviso automático en tu campanita 🔔.
               </p>
               <div class="hotmart-pending-links">
-                <a href="${escapeAttr(hotmartTargetUrl)}" target="_blank" rel="noopener noreferrer" class="hotmart-pending-sublink">
+                <a href="${escapeUrlAttr(hotmartTargetUrl)}" target="_blank" rel="noopener noreferrer" class="hotmart-pending-sublink">
                   ¿Aún no completaste el pago? Ir a Hotmart →
                 </a>
                 <a href="${waAltEmail}" target="_blank" rel="noopener noreferrer" class="hotmart-pending-sublink">
@@ -12892,7 +12197,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             ${p.type === "pdf" ? `
               <button class="btn-purple" style="width:100%;padding:13px;" data-add-cart="${p.id}">${inCart ? t("inCart") : t("addToCart")}</button>
             ` : (state.user ? `
-              <a href="${escapeAttr(hotmartTargetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-amber" style="width:100%;padding:13px;text-decoration:none;">${t("goHotmart")}</a>
+              <a href="${escapeUrlAttr(hotmartTargetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-amber" style="width:100%;padding:13px;text-decoration:none;">${t("goHotmart")}</a>
               <button class="hotmart-claim-btn" data-claim-hotmart="${p.id}">${escapeHtml(t("hotmartClaimBtn"))}</button>
             ` : `
               <div class="auth-gate-box">
@@ -12921,7 +12226,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       document.getElementById("detailModalBody").innerHTML = `
         <div class="detail-inner">
           <div class="detail-gallery-wrap">
-            <img class="detail-gallery-main" id="detailMainImg" data-open-lightbox-main="1" src="${escapeAttr(p.img)}" alt="${escapeHtml(title)}" />
+            <img class="detail-gallery-main" id="detailMainImg" data-open-lightbox-main="1" src="${escapeUrlAttr(optCloudinaryUrl(p.img, 960))}" alt="${escapeHtml(title)}" />
           </div>
           ${p.isDeal && orderStatus !== "approved" ? buildCountdownHTML(p.id, "card") : ""}
           <div class="prod-meta-row" style="margin-bottom:6px;flex-wrap:wrap;">
@@ -12929,7 +12234,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
               ${p.orderCode ? `<span class="detail-code-badge">${escapeHtml(p.orderCode)}</span>` : ""}
               <span class="prod-source ${p.type === "pdf" ? "pdf" : ""}">${escapeHtml(platform)}</span>
             </div>
-            <span class="prod-rating"><span class="star">★</span> ${Number(p.rating).toFixed(1)} (${p.reviews})</span>
+            <span class="prod-rating" id="detailTopRating"><span class="star">★</span> ${Number(p.rating).toFixed(1)} (${p.reviews})</span>
           </div>
           <h2 style="margin:0 0 8px;font-size:1.18rem;line-height:1.25;">${renderProdTitleHtml(p)}</h2>
           ${topAccessBlock}
@@ -13034,7 +12339,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           </div>
           ${(state.siteSettings && state.siteSettings.qr_image_url) ? `
             <div class="pay-qr-box">
-              <img src="${escapeAttr(state.siteSettings.qr_image_url)}" alt="QR" />
+              <img src="${escapeUrlAttr(optCloudinaryUrl(state.siteSettings.qr_image_url, 360))}" alt="QR" loading="lazy" />
               <div style="font-size:0.72rem;font-weight:700;color:var(--text-secondary);">${escapeHtml(t("scanQrHint"))}</div>
             </div>
           ` : ""}
@@ -13071,7 +12376,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           const title = getProdTitle(p);
           return `
             <div class="list-card-row">
-              <img src="${p.img}" alt="${title}" />
+              <img src="${escapeUrlAttr(optCloudinaryUrl(p.img, 140))}" alt="${escapeAttr(title)}" loading="lazy" />
               <div class="list-card-info">
                 <h4>${renderProdTitleHtml(p)}</h4>
                 <div class="price-now" style="font-size:0.9rem;">${formatPrice(p.priceUsd)}</div>
@@ -13403,8 +12708,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const marketItem = e.target.closest("[data-select-market]");
       if (marketItem) { setMarket(marketItem.getAttribute("data-select-market")); return; }
 
-      const dot = e.target.closest("[data-hero-dot]");
-      if (dot) { state.heroIdx = Number(dot.getAttribute("data-hero-dot")); renderHeroSpotlight(); return; }
+
 
       const wishBtn = e.target.closest("[data-toggle-wish]");
       if (wishBtn) {
@@ -13738,9 +13042,13 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     }
 
     function escapeAttr(str) {
+      return escapeHtml(String(str ?? ""));
+    }
+
+    function escapeUrlAttr(str) {
       const s = String(str || "").trim();
       if (!s) return "#";
-      if (/^(https?:\/\/|mailto:)/i.test(s)) return escapeHtml(s);
+      if (/^(https?:\/\/|mailto:|data:)/i.test(s)) return escapeHtml(s);
       return escapeHtml("https://" + s);
     }
 
@@ -14074,7 +13382,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       body.innerHTML = `
         <div class="profile-card">
           <div class="profile-avatar">
-            ${avatarUrl ? `<img src="${escapeAttr(avatarUrl)}" alt="${escapeHtml(displayName)}" />` : escapeHtml(initial)}
+            ${avatarUrl ? `<img src="${escapeUrlAttr(optCloudinaryUrl(avatarUrl, 140))}" alt="${escapeAttr(displayName)}" />` : escapeHtml(initial)}
           </div>
           <div class="profile-meta">
             <div class="profile-email">${escapeHtml(displayName)}</div>
@@ -14951,19 +14259,22 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     /* =========================================================
        12. INIT
     ========================================================= */
-    document.addEventListener("click", e => {
-      const thumbBtn = e.target.closest("[data-gallery-thumb]");
-      if (thumbBtn) {
-        const newSrc = thumbBtn.getAttribute("data-gallery-thumb");
-        const mainImg = document.getElementById("detailMainImg");
-        if (mainImg && newSrc) mainImg.src = newSrc;
-        document.querySelectorAll(".detail-thumb-btn").forEach(b => b.classList.toggle("active", b === thumbBtn));
+    document.addEventListener("click", async e => {
+      if (e.target.closest("#openReviewsLegalBtn")) {
+        document.getElementById("legalModalTitle").textContent = "Acerca de las calificaciones y opiniones";
+        document.getElementById("legalModalBody").innerHTML = `
+          <p style="margin:0;line-height:1.6;font-size:0.84rem;color:var(--text-secondary);">
+            Las calificaciones, estrellas y comentarios mostrados en esta sección corresponden exclusivamente a la comunidad de <strong>Lumen Hub</strong> y se administran de manera independiente a plataformas externas como Hotmart.<br><br>
+            El puntaje promedio y las barras de distribución se calculan automáticamente a partir de las reseñas publicadas en nuestra plataforma y se actualizan en tiempo real conforme nuevos usuarios comparten su opinión.
+          </p>
+        `;
+        openModal("legalModal");
         return;
       }
 
       const starBtn = e.target.closest("[data-pick-star]");
       if (starBtn) {
-        state.reviewDraftRating = Number(starBtn.getAttribute("data-pick-star")) || 5;
+        state.reviewDraftRating = Number(starBtn.getAttribute("data-pick-star")) || 0;
         document.querySelectorAll("#reviewStarPicker .star-pick-btn").forEach(b => {
           b.classList.toggle("lit", Number(b.getAttribute("data-pick-star")) <= state.reviewDraftRating);
         });
@@ -15007,24 +14318,46 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
       const revVoteBtn = e.target.closest("[data-rev-vote]");
       if (revVoteBtn) {
-        if (!state.user) return;
-        const revId = revVoteBtn.getAttribute("data-rev-id");
+        if (!state.user || !sb) return;
+        const revIdStr = revVoteBtn.getAttribute("data-rev-id");
+        const revIdNum = Number(revIdStr);
         const val = revVoteBtn.getAttribute("data-rev-vote");
-        if (revId) {
-          if (state.reviewVotes[revId] === val) delete state.reviewVotes[revId];
-          else state.reviewVotes[revId] = val;
-          try { localStorage.setItem(STORAGE_KEYS.reviewVotes, JSON.stringify(state.reviewVotes)); } catch {}
-          if (document.getElementById("allReviewsScreen").classList.contains("open")) {
-            renderAllReviewsScreenContent();
+        if (!revIdNum || !val) return;
+        revVoteBtn.disabled = true;
+        try {
+          const { data, error } = await sb.rpc("vote_product_review", {
+            p_review_id: revIdNum,
+            p_vote: val
+          });
+          if (error) {
+            showToast("No se pudo registrar tu voto: " + error.message);
+            return;
           }
-          if (state.activeDetailId) {
-            const box = document.getElementById("detailReviewsSection");
-            const p = PRODUCTS.find(x => x.id === state.activeDetailId);
-            if (box && p) {
-              box.innerHTML = renderReviewsSectionHtml(p, getCombinedProductReviews(p.id));
-              bindReviewFormEvents();
+          const row = Array.isArray(data) ? data[0] : data;
+          if (row) {
+            if (row.user_vote) state.reviewVotes[revIdStr] = row.user_vote;
+            else delete state.reviewVotes[revIdStr];
+            const pid = state.activeDetailId || state.allReviewsProductId;
+            const list = state.reviewsCache[pid] || [];
+            const target = list.find(x => String(x.id) === revIdStr);
+            if (target) {
+              target.helpful_count = Number(row.helpful_count) || 0;
+              target.unhelpful_count = Number(row.unhelpful_count) || 0;
+            }
+            if (document.getElementById("allReviewsScreen").classList.contains("open")) {
+              renderAllReviewsScreenContent();
+            }
+            if (state.activeDetailId) {
+              const box = document.getElementById("detailReviewsSection");
+              const p = PRODUCTS.find(x => x.id === state.activeDetailId);
+              if (box && p) {
+                box.innerHTML = renderReviewsSectionHtml(p, getCombinedProductReviews(p.id));
+                bindReviewFormEvents();
+              }
             }
           }
+        } finally {
+          revVoteBtn.disabled = false;
         }
         return;
       }
@@ -15061,19 +14394,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         return;
       }
 
-      if (e.target.closest("[data-banner-deals]")) {
-        state.category = "deals";
-        renderCategories();
-        syncCategoryView();
-        renderCatalog();
-        document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
-        return;
-      }
 
-      if (e.target.closest("[data-banner-scroll]")) {
-        document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
-        return;
-      }
     });
 
     document.addEventListener("visibilitychange", () => {

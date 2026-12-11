@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Mi Perfil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1402,7 +1403,15 @@
     let WHATSAPP_NUMBER = "51999999999";
     const SUPABASE_URL = "https://yyatsezctwlugrvdlekh.supabase.co";
     const SUPABASE_KEY = "sb_publishable_-FCi8cSn8VCtx32uZXzzcw_VFHHIy5g";
-    const ADMIN_EMAILS = ["jhenryhuaman@gmail.com"];
+    const ADMIN_EMAILS = ["jhenryhhuaman@gmail.com"];
+
+    function optCloudinaryUrl(url, width = "auto") {
+      const s = String(url || "").trim();
+      if (!s || !s.includes("res.cloudinary.com") || !s.includes("/upload/")) return s;
+      if (/\/upload\/[^/]*(f_auto|q_auto)/.test(s)) return s;
+      const tr = width === "auto" ? "w_auto,f_auto,q_auto" : `w_${width},c_limit,f_auto,q_auto`;
+      return s.replace("/upload/", `/upload/${tr}/`);
+    }
     const REMEMBER_FLAG_KEY = "lh_remember_me";
 
     const IS_LOCAL_PREVIEW = window.location.protocol === "content:" || window.location.protocol === "file:";
@@ -1797,13 +1806,13 @@
       grid.innerHTML = AVATARS.map(av => `
         <button type="button" class="avatar-opt ${av.id === state.selectedAvatar.id ? "selected" : ""}" data-avatar-id="${av.id}" title="${av.name}">
           <div class="avatar-opt-circle">
-            <img src="${av.url}" alt="${av.name}" loading="lazy" />
+            <img src="${optCloudinaryUrl(av.url, 140)}" alt="${av.name}" loading="lazy" />
           </div>
           <span class="avatar-opt-name">${av.name}</span>
         </button>
       `).join("");
 
-      document.getElementById("previewAvatarImg").src = state.selectedAvatar.url;
+      document.getElementById("previewAvatarImg").src = optCloudinaryUrl(state.selectedAvatar.url, 140);
       document.getElementById("previewAvatarName").textContent = state.selectedAvatar.name;
 
       const changed = state.selectedAvatar.id !== state.savedAvatarId;
@@ -1830,7 +1839,7 @@
         // Preview state when opened locally without session
         nameEl.textContent = "Usuario Invitado";
         emailEl.textContent = "Inicia sesión para guardar cambios";
-        avatarBox.innerHTML = `<img src="${state.selectedAvatar.url}" alt="${state.selectedAvatar.name}" />`;
+        avatarBox.innerHTML = `<img src="${optCloudinaryUrl(state.selectedAvatar.url, 180)}" alt="${state.selectedAvatar.name}" />`;
         pillEl.className = "status-pill approved";
         pillEl.textContent = "Vista previa";
         metaRole.textContent = "Invitado";
@@ -1848,7 +1857,7 @@
       nameEl.textContent = fullName;
       emailEl.textContent = email;
       if (avatarUrl) {
-        avatarBox.innerHTML = `<img src="${avatarUrl}" alt="${fullName}" />`;
+        avatarBox.innerHTML = `<img src="${optCloudinaryUrl(avatarUrl, 180)}" alt="${fullName}" />`;
       } else {
         avatarBox.textContent = (fullName[0] || "U").toUpperCase();
       }
