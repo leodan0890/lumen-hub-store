@@ -50,6 +50,46 @@
       overflow-x: hidden;
     }
 
+    body.no-scroll {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    @keyframes skPulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.88; }
+    }
+    .sk-block {
+      background: var(--bg-surface-2);
+      animation: skPulse 1.25s ease-in-out infinite;
+    }
+    .skeleton-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+    .skeleton-thumb {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .skeleton-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+    }
+    .skeleton-line.lg { width: 72%; height: 14px; }
+    .skeleton-line.sm { width: 45%; height: 10px; }
+
     /* Ambient Orbs */
     .bg-orb {
       position: fixed;
@@ -1288,6 +1328,7 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
 
@@ -1296,12 +1337,16 @@
       max-width: 600px;
       max-height: 90dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
       border-radius: 22px;
       padding: 20px;
       box-shadow: var(--shadow-lg);
     }
+    #productReviewsModal .modal-box { max-width: 720px; }
+    #reviewModal { z-index: 112; }
 
     .modal-head {
       display: flex;
@@ -1643,32 +1688,15 @@
           <div class="panel-card">
             <div class="panel-head">
               <div>
-                <h3>Comentarios y Reseñas</h3>
-                <p>Modera opiniones reales, oculta o elimina comentarios y crea nuevas reseñas con avatar automático por género.</p>
+                <h3>Comentarios y Reseñas por Producto</h3>
+                <p>Selecciona un producto para ver, filtrar, editar, ocultar o crear reseñas sin saturar la pantalla.</p>
               </div>
               <button type="button" class="btn-primary" id="openNewReviewBtn">+ Nuevo Comentario</button>
             </div>
 
-            <div class="field" style="margin-bottom:12px;">
-              <label for="revFilterProductSearch">Filtrar por producto (vacío = Todos)</label>
-              <input type="hidden" id="revFilterProductId" value="" />
-              <div class="banner-linked-pill empty" id="revFilterProductPill">
-                <span>🌐 Todos los productos</span>
-              </div>
-              <input class="form-input" id="revFilterProductSearch" data-picker-search type="search" placeholder="Escribe nombre o código (ej. CERT-01, PDF-01)..." autocomplete="off" />
-              <div class="banner-search-results" id="revFilterProductResults" data-picker-results></div>
-            </div>
-
-            <div class="toolbar">
-              <div class="toolbar-group">
-                <div class="pill-tabs" id="reviewFilterTabs">
-                  <button type="button" class="pill-tab active" data-rev-filter="all">Todos</button>
-                  <button type="button" class="pill-tab" data-rev-filter="real">Reales</button>
-                  <button type="button" class="pill-tab" data-rev-filter="seed">Ficticios</button>
-                  <button type="button" class="pill-tab" data-rev-filter="hidden">Ocultos</button>
-                </div>
-                <input class="search-input" id="reviewSearch" type="search" placeholder="Buscar autor, comentario o código..." />
-              </div>
+            <div class="field" style="margin-bottom:14px;">
+              <label for="revProdCatalogSearch">Buscar producto por nombre o código</label>
+              <input class="form-input" id="revProdCatalogSearch" type="search" placeholder="Escribe nombre o código (ej. CERT-01, PDF-01)..." autocomplete="off" />
             </div>
 
             <div class="item-list" id="reviewsAdminList"></div>
@@ -2472,18 +2500,56 @@
 
 
   <!-- =========================================================
-       MODAL 8: CREATE REVIEW (AUTO GENDER AVATAR & RANDOM DATE)
+       MODAL 8A: PRODUCT REVIEWS DETAIL (FILTER, EDIT, HIDE, DELETE, CREATE)
+  ========================================================= -->
+  <div class="modal-backdrop" id="productReviewsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+          <img class="thumb-sq" id="prmProdImg" src="" alt="" style="width:44px;height:44px;border-radius:10px;" />
+          <div style="min-width:0;flex:1;">
+            <h3 id="prmProdTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Reseñas del Producto</h3>
+            <div id="prmProdStats" style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;"></div>
+          </div>
+        </div>
+        <button type="button" class="sidebar-close" data-close-modal="productReviewsModal">✕</button>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:12px;">
+        <div class="toolbar-group">
+          <div class="pill-tabs" id="reviewFilterTabs">
+            <button type="button" class="pill-tab active" data-rev-filter="all">Todos</button>
+            <button type="button" class="pill-tab" data-rev-filter="real">Reales</button>
+            <button type="button" class="pill-tab" data-rev-filter="seed">Ficticios</button>
+            <button type="button" class="pill-tab" data-rev-filter="hidden">Ocultos</button>
+          </div>
+          <input class="search-input" id="reviewSearch" type="search" placeholder="Buscar autor o comentario..." style="max-width:220px;" />
+        </div>
+        <button type="button" class="btn-primary" id="openNewReviewForProdBtn" style="height:36px;padding:0 13px;font-size:0.78rem;">+ Nuevo Comentario</button>
+      </div>
+
+      <div class="item-list" id="productReviewsModalList"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 8B: CREATE / EDIT REVIEW (AUTO GENDER AVATAR, RANDOM DATE & AUTOSAVE)
   ========================================================= -->
   <div class="modal-backdrop" id="reviewModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Nuevo Comentario / Reseña</h3>
-        <button type="button" class="sidebar-close" data-close-modal="reviewModal">✕</button>
+        <h3 id="revModalTitle">Nuevo Comentario / Reseña</h3>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="btn-sm btn-warn" id="clearRevDraftBtn" style="display:none;" title="Descartar borrador autoguardado">Limpiar borrador</button>
+          <button type="button" class="sidebar-close" data-close-modal="reviewModal">✕</button>
+        </div>
       </div>
       <form id="reviewAdminForm" autocomplete="off">
-        <div class="field">
+        <input type="hidden" id="revEditId" value="" />
+        <input type="hidden" id="revProdId" value="" />
+        <div id="revProdLockedBanner" class="banner-linked-pill" style="display:none;margin-bottom:12px;"></div>
+        <div class="field" id="revProdFieldWrap">
           <label for="revProdSearch">Producto *</label>
-          <input type="hidden" id="revProdId" value="" />
           <div class="banner-linked-pill empty" id="revProdPill">
             <span>Ningún producto seleccionado</span>
           </div>
@@ -2566,6 +2632,7 @@
     const ADMIN_EMAILS = [SUPER_ADMIN_EMAIL];
     const REMEMBER_FLAG_KEY = "lh_remember_me";
     const PROD_DRAFT_KEY = "lh_admin_prod_draft_v1";
+    const REV_DRAFT_KEY = "lh_admin_rev_draft_v1";
 
     // Optimización automática de Cloudinary (sin alterar los enlaces base en Supabase)
     function optCloudinaryUrl(url, width = "auto") {
@@ -2625,6 +2692,88 @@
       }
       const chosen = pool[Math.floor(Math.random() * pool.length)];
       return chosen ? chosen.url : "";
+    }
+
+    const LEGACY_DICEBEAR_SEED_MAP = {
+      AlexLumen: "av-01", MayaStar: "av-02", LeoTech: "av-03", SofiGlow: "av-04",
+      DaniNova: "av-05", LunaSky: "av-06", MateoPro: "av-07", ValenArt: "av-08",
+      SamCyber: "av-09", KiraWave: "av-10", NicoHub: "av-11", AriaZen: "av-12"
+    };
+
+    function resolveGlobalAvatar(avatarId, fallbackUrl = "", fallbackName = "") {
+      const list = (state.settings && Array.isArray(state.settings.avatars_json) && state.settings.avatars_json.length)
+        ? state.settings.avatars_json
+        : DEFAULT_AVATARS;
+      const cleanId = String(avatarId || "").trim();
+      const cleanUrl = String(fallbackUrl || "").trim();
+
+      if (cleanId) {
+        const byId = list.find(a => a && a.id === cleanId);
+        if (byId && byId.url) return byId.url;
+      }
+
+      if (cleanUrl) {
+        const byUrl = list.find(a => a && a.url === cleanUrl);
+        if (byUrl && byUrl.url) return byUrl.url;
+        if (cleanUrl.includes("api.dicebear.com")) {
+          const seedKey = Object.keys(LEGACY_DICEBEAR_SEED_MAP).find(k => cleanUrl.includes(k));
+          if (seedKey) {
+            const bySeed = list.find(a => a && a.id === LEGACY_DICEBEAR_SEED_MAP[seedKey]);
+            if (bySeed && bySeed.url) return bySeed.url;
+          }
+        }
+        return cleanUrl;
+      }
+
+      if (fallbackName) {
+        const gender = detectGenderFromName(fallbackName);
+        const norm = s => String(s || "").toLowerCase();
+        let pool = list;
+        if (gender === "f") {
+          const fem = list.filter((av, idx) => FEMALE_AVATAR_NAMES.some(n => norm(av.name).includes(n)) || idx % 2 === 1);
+          if (fem.length) pool = fem;
+        } else if (gender === "m") {
+          const mal = list.filter((av, idx) => MALE_AVATAR_NAMES.some(n => norm(av.name).includes(n)) || idx % 2 === 0);
+          if (mal.length) pool = mal;
+        }
+        const first = String(fallbackName).trim().split(/\s+/)[0].toLowerCase();
+        let h = 0;
+        for (let i = 0; i < first.length; i++) h = (h * 31 + first.charCodeAt(i)) >>> 0;
+        const chosen = pool[h % pool.length];
+        if (chosen && chosen.url) return chosen.url;
+      }
+
+      return "";
+    }
+
+    function resolveReviewAvatarAdmin(r) {
+      if (!r) return "";
+      if (!r.is_seed && r.user_id) {
+        const prof = state.profiles.find(p => String(p.id) === String(r.user_id));
+        if (prof) {
+          const resolved = resolveGlobalAvatar(prof.avatar_id, prof.avatar_url || r.author_avatar, r.author_name);
+          if (resolved) return resolved;
+        }
+      }
+      return resolveGlobalAvatar("", r.author_avatar, r.author_name);
+    }
+
+    function updateAdminSidebarAvatar() {
+      if (!state.user) return;
+      const email = (state.user.email || "").toLowerCase().trim();
+      const meta = state.user.user_metadata || {};
+      const prof = state.profiles.find(p => String(p.id) === String(state.user.id) || (p.email || "").toLowerCase() === email);
+      const avUrl = resolveGlobalAvatar(
+        (prof && prof.avatar_id) || meta.avatar_id,
+        (prof && prof.avatar_url) || meta.avatar_url
+      );
+      const el = document.getElementById("adminAv");
+      if (!el) return;
+      if (avUrl) {
+        el.innerHTML = `<img src="${esc(optCloudinaryUrl(avUrl, 100))}" alt="" />`;
+      } else {
+        el.textContent = (email[0] || "A").toUpperCase();
+      }
     }
 
     function randomDateLast4To5Months() {
@@ -4183,6 +4332,8 @@ ON CONFLICT (id) DO NOTHING;
       orderFilter: "all",
       productFilter: "all",
       reviewFilter: "all",
+      activeReviewProductId: "",
+      isLoadingCloud: false,
       userFilter: "all",
       products: [],
       orders: [],
@@ -4271,10 +4422,17 @@ ON CONFLICT (id) DO NOTHING;
       setTimeout(doReset, 30);
     }
 
+    function syncBodyScrollLock() {
+      const hasOpenModal = document.querySelectorAll(".modal-backdrop.open").length > 0;
+      const hasOpenSidebar = document.getElementById("sidebar")?.classList.contains("open");
+      document.body.classList.toggle("no-scroll", Boolean(hasOpenModal || hasOpenSidebar));
+    }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
       el.classList.add("open");
+      syncBodyScrollLock();
       resetOverlayScroll(el);
     }
 
@@ -4283,6 +4441,7 @@ ON CONFLICT (id) DO NOTHING;
       if (!el) return;
       resetOverlayScroll(el);
       el.classList.remove("open");
+      syncBodyScrollLock();
     }
 
     async function logAudit(action, targetType, targetId, details) {
@@ -4387,6 +4546,8 @@ ON CONFLICT (id) DO NOTHING;
 
       const btn = document.getElementById("refreshBtn");
       btn.disabled = true;
+      state.isLoadingCloud = true;
+      if (!state.products.length) renderAdminSkeletons();
 
       const tables = ["products", "orders", "product_links", "product_reviews", "profiles", "site_settings", "coupons", "notifications", "notification_reads", "audit_logs"];
       const diag = {};
@@ -4519,9 +4680,11 @@ ON CONFLICT (id) DO NOTHING;
       } catch (e) { diag.audit_logs = { ok: false, count: 0, note: e.message }; }
 
       state.dbDiag = diag;
+      state.isLoadingCloud = false;
       await loadAuditMetadata();
       await fetchAuditLogs(false);
       btn.disabled = false;
+      updateAdminSidebarAvatar();
       renderAll();
 
       const missing = tables.filter(t => !diag[t] || !diag[t].ok);
@@ -4568,6 +4731,7 @@ ON CONFLICT (id) DO NOTHING;
       const sbEl = document.getElementById("sidebar");
       sbEl.classList.add("open");
       document.getElementById("sidebarBackdrop").classList.add("open");
+      syncBodyScrollLock();
       resetOverlayScroll(sbEl);
     }
     function closeSidebar() {
@@ -4575,6 +4739,26 @@ ON CONFLICT (id) DO NOTHING;
       resetOverlayScroll(sbEl);
       sbEl.classList.remove("open");
       document.getElementById("sidebarBackdrop").classList.remove("open");
+      syncBodyScrollLock();
+    }
+
+    function buildSkeletonRowsHtml(count = 4) {
+      return Array.from({ length: count }, () => `
+        <div class="skeleton-row">
+          <div class="skeleton-thumb sk-block"></div>
+          <div class="skeleton-lines">
+            <div class="skeleton-line lg sk-block"></div>
+            <div class="skeleton-line sm sk-block"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminSkeletons() {
+      ["dashPendingList", "ordersList", "productsList", "reviewsAdminList", "usersList"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = buildSkeletonRowsHtml(id === "dashPendingList" ? 3 : 4);
+      });
     }
 
     function renderAll() {
@@ -4849,40 +5033,122 @@ ON CONFLICT (id) DO NOTHING;
       }).join("");
     }
 
-    /* ---------- REVIEWS & COMMENTS MODERATION ---------- */
+    /* ---------- REVIEWS & COMMENTS MODERATION (PER-PRODUCT CARDS + MODAL) ---------- */
+    function getProductReviewStats(productId) {
+      const all = state.reviews.filter(r => r.product_id === productId);
+      const visible = all.filter(r => !r.is_hidden);
+      const avg = visible.length
+        ? visible.reduce((s, r) => s + (Number(r.rating) || 5), 0) / visible.length
+        : 0;
+      return { total: all.length, visibleCount: visible.length, avg };
+    }
+
     function renderReviewsAdmin() {
       const box = document.getElementById("reviewsAdminList");
       if (!box) return;
-      const prodFilterId = document.getElementById("revFilterProductId")?.value || "";
-      const q = (document.getElementById("reviewSearch")?.value || "").trim().toLowerCase();
+      if (state.isLoadingCloud && !state.products.length) {
+        box.innerHTML = buildSkeletonRowsHtml(4);
+        return;
+      }
 
+      const q = (document.getElementById("revProdCatalogSearch")?.value || "").trim().toLowerCase();
+      const filteredProds = state.products.filter(p => {
+        if (!q) return true;
+        const hay = `${p.title || ""} ${p.order_code || ""} ${p.id || ""}`.toLowerCase();
+        return hay.includes(q);
+      }).sort(compareOrderCodes);
+
+      if (!filteredProds.length) {
+        box.innerHTML = `<div class="empty-state">No se encontraron productos para esa búsqueda.</div>`;
+      } else {
+        box.innerHTML = filteredProds.map(p => {
+          const st = getProductReviewStats(p.id);
+          const fullStars = Math.round(st.avg);
+          const starsVisual = st.visibleCount > 0
+            ? `<span style="color:#F59E0B;letter-spacing:1px;">${"★".repeat(fullStars)}${"☆".repeat(5 - fullStars)}</span> <strong style="color:var(--text-primary);">${st.avg.toFixed(1)}</strong>`
+            : `<span style="color:var(--text-muted);">☆☆☆☆☆ Sin calificaciones</span>`;
+          const countLabel = st.total === 1 ? "1 comentario" : `${st.total} comentarios`;
+          return `
+            <div class="data-row-card horizontal-lg">
+              <div class="row-top">
+                <div class="row-main">
+                  <img class="thumb-sq" src="${esc(optCloudinaryUrl(p.img_url || "", 140))}" alt="${esc(p.title)}" loading="lazy" onerror="this.style.visibility='hidden'" />
+                  <div class="row-info">
+                    <p class="row-title">${esc(p.title)}</p>
+                    <div class="row-meta">
+                      ${p.order_code ? `<span style="color:var(--accent-cyan);font-weight:700;">${esc(p.order_code)}</span>` : ""}
+                      <span>${starsVisual}</span>
+                      <span class="badge ${st.total > 0 ? "info" : "course"}">${countLabel}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="btn-sm btn-purple" data-open-prod-reviews="${esc(p.id)}" style="height:34px;padding:0 13px;">Ver Reseñas (${st.total})</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (state.activeReviewProductId && document.getElementById("productReviewsModal")?.classList.contains("open")) {
+        renderProductReviewsModal();
+      }
+    }
+
+    function openProductReviewsModal(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      state.activeReviewProductId = prodId;
+      state.reviewFilter = "all";
+      document.querySelectorAll("[data-rev-filter]").forEach(b => b.classList.toggle("active", b.getAttribute("data-rev-filter") === "all"));
+      const searchEl = document.getElementById("reviewSearch");
+      if (searchEl) searchEl.value = "";
+      renderProductReviewsModal();
+      openModal("productReviewsModal");
+    }
+
+    function renderProductReviewsModal() {
+      const prodId = state.activeReviewProductId;
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      const st = getProductReviewStats(prodId);
+      const imgEl = document.getElementById("prmProdImg");
+      if (imgEl) {
+        imgEl.src = optCloudinaryUrl(prod.img_url || "", 120);
+        imgEl.style.visibility = prod.img_url ? "visible" : "hidden";
+      }
+      document.getElementById("prmProdTitle").textContent = prod.title;
+      const starsStr = st.visibleCount > 0 ? `★ ${st.avg.toFixed(1)}` : "Sin calificaciones";
+      document.getElementById("prmProdStats").innerHTML = `${prod.order_code ? `<strong style="color:var(--accent-cyan);">${esc(prod.order_code)}</strong> · ` : ""}<span style="color:#F59E0B;font-weight:700;">${starsStr}</span> · ${st.total} comentario(s)`;
+
+      const q = (document.getElementById("reviewSearch")?.value || "").trim().toLowerCase();
       const filtered = state.reviews.filter(r => {
-        if (prodFilterId && r.product_id !== prodFilterId) return false;
+        if (r.product_id !== prodId) return false;
         if (state.reviewFilter === "real" && r.is_seed) return false;
         if (state.reviewFilter === "seed" && !r.is_seed) return false;
         if (state.reviewFilter === "hidden" && !r.is_hidden) return false;
         if (q) {
-          const prod = state.products.find(p => p.id === r.product_id);
-          const hay = `${r.author_name || ""} ${r.comment || ""} ${r.product_id || ""} ${prod?.title || ""} ${prod?.order_code || ""}`.toLowerCase();
+          const hay = `${r.author_name || ""} ${r.comment || ""}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
+      const listEl = document.getElementById("productReviewsModalList");
       if (!filtered.length) {
-        box.innerHTML = `<div class="empty-state">No hay comentarios que coincidan con este filtro.</div>`;
+        listEl.innerHTML = `<div class="empty-state">No hay comentarios para este producto con el filtro actual.</div>`;
         return;
       }
 
-      box.innerHTML = filtered.map(r => {
-        const prod = state.products.find(p => p.id === r.product_id);
+      listEl.innerHTML = filtered.map(r => {
         const starsVal = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
         const stars = "★".repeat(starsVal) + "☆".repeat(5 - starsVal);
-        const avUrl = r.author_avatar || "";
+        const avUrl = resolveReviewAvatarAdmin(r);
         const initial = (r.author_name || "U")[0].toUpperCase();
-        const prodLabel = prod ? (prod.order_code ? `${prod.order_code} · ${prod.title}` : prod.title) : r.product_id;
         return `
-          <div class="data-row-card horizontal-lg" style="${r.is_hidden ? "opacity:0.56;" : ""}">
+          <div class="data-row-card" style="${r.is_hidden ? "opacity:0.56;" : ""}">
             <div class="row-top">
               <div class="row-main">
                 <div class="thumb-round">
@@ -4892,7 +5158,6 @@ ON CONFLICT (id) DO NOTHING;
                   <p class="row-title">${esc(r.author_name || "Usuario")} <span style="color:#F59E0B;font-size:0.84rem;margin-left:5px;">${stars}</span></p>
                   <p style="margin:3px 0 6px;font-size:0.78rem;color:var(--text-secondary);line-height:1.42;">${esc(r.comment || "")}</p>
                   <div class="row-meta">
-                    <span style="color:var(--accent-cyan);font-weight:700;">${esc(prodLabel)}</span>
                     <span class="badge ${r.is_seed ? "warn" : "ok"}">${r.is_seed ? "Ficticio" : "Real"}</span>
                     ${r.is_verified !== false ? `<span class="badge info">✓ Verificada</span>` : ""}
                     ${r.is_hidden ? `<span class="badge off">Oculto</span>` : ""}
@@ -4903,6 +5168,7 @@ ON CONFLICT (id) DO NOTHING;
               </div>
             </div>
             <div class="row-actions">
+              <button type="button" class="btn-sm btn-purple" data-rev-edit="${r.id}">Editar</button>
               <button type="button" class="btn-sm ${r.is_hidden ? "btn-ok" : "btn-warn"}" data-rev-toggle-hide="${r.id}">${r.is_hidden ? "Mostrar" : "Ocultar"}</button>
               <button type="button" class="btn-sm btn-danger" data-rev-del="${r.id}">Eliminar</button>
             </div>
@@ -4980,7 +5246,7 @@ ON CONFLICT (id) DO NOTHING;
             <div class="row-top">
               <div class="row-main">
                 <div class="thumb-round">
-                  ${u.avatar_url ? `<img src="${esc(optCloudinaryUrl(u.avatar_url, 120))}" alt="" loading="lazy" />` : initial}
+                  ${(() => { const resolvedAv = resolveGlobalAvatar(u.avatar_id, u.avatar_url); return resolvedAv ? `<img src="${esc(optCloudinaryUrl(resolvedAv, 120))}" alt="" loading="lazy" />` : initial; })()}
                 </div>
                 <div class="row-info">
                   <p class="row-title">${esc(u.full_name || u.email.split("@")[0])}</p>
@@ -5697,44 +5963,135 @@ ON CONFLICT (id) DO NOTHING;
       emptyText: "Ningún producto vinculado"
     });
 
-    const revFilterPicker = setupProductPicker({
-      inputId: "revFilterProductSearch",
-      hiddenId: "revFilterProductId",
-      pillId: "revFilterProductPill",
-      resultsId: "revFilterProductResults",
-      emptyText: "🌐 Todos los productos",
-      onSelect: () => renderReviewsAdmin()
-    });
-
     const revCreatePicker = setupProductPicker({
       inputId: "revProdSearch",
       hiddenId: "revProdId",
       pillId: "revProdPill",
       resultsId: "revProdResults",
-      emptyText: "Ningún producto seleccionado"
+      emptyText: "Ningún producto seleccionado",
+      onSelect: () => saveRevDraft()
     });
 
     let revAvatarManuallyEdited = false;
+    let isPopulatingRevModal = false;
+    let revModalLockedProdId = "";
 
-    function openNewReviewModal() {
-      revAvatarManuallyEdited = false;
-      const preProd = document.getElementById("revFilterProductId")?.value || "";
-      revCreatePicker.setSelection(preProd);
-      document.getElementById("revAuthorName").value = "";
-      document.getElementById("revRating").value = "5";
-      document.getElementById("revDate").value = randomDateLast4To5Months();
-      document.getElementById("revHelpful").value = String(4 + Math.floor(Math.random() * 24));
-      document.getElementById("revComment").value = "";
-      document.getElementById("revVerified").checked = true;
-      const av = pickAvatarByGender("unknown");
-      document.getElementById("revAuthorAvatar").value = av;
-      document.getElementById("revAvatarPreview").src = optCloudinaryUrl(av, 120);
-      document.getElementById("revGenderHint").textContent = "Escribe el nombre para asignar un avatar acorde al género automáticamente.";
+    function loadRevDraft() {
+      try {
+        const raw = safeGet(localStorage, REV_DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch { return null; }
+    }
+
+    function saveRevDraft() {
+      if (isPopulatingRevModal) return;
+      const modal = document.getElementById("reviewModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      const draft = {
+        editId: document.getElementById("revEditId").value || "",
+        prodId: document.getElementById("revProdId").value || "",
+        authorName: document.getElementById("revAuthorName").value,
+        rating: document.getElementById("revRating").value,
+        avatar: document.getElementById("revAuthorAvatar").value,
+        date: document.getElementById("revDate").value,
+        helpful: document.getElementById("revHelpful").value,
+        comment: document.getElementById("revComment").value,
+        verified: document.getElementById("revVerified").checked
+      };
+      safeSet(localStorage, REV_DRAFT_KEY, JSON.stringify(draft));
+      const clrBtn = document.getElementById("clearRevDraftBtn");
+      if (clrBtn) clrBtn.style.display = "inline-flex";
+    }
+
+    function clearRevDraft() {
+      safeRemove(localStorage, REV_DRAFT_KEY);
+      const clrBtn = document.getElementById("clearRevDraftBtn");
+      if (clrBtn) clrBtn.style.display = "none";
+    }
+
+    function openNewReviewModal(lockedProdId = "", editReview = null, ignoreDraft = false) {
+      isPopulatingRevModal = true;
+      revModalLockedProdId = lockedProdId || (editReview ? editReview.product_id : "");
+
+      const draft = ignoreDraft ? null : loadRevDraft();
+      const targetEditId = editReview ? String(editReview.id) : "";
+      const useDraft = Boolean(
+        draft &&
+        String(draft.editId || "") === targetEditId &&
+        (!revModalLockedProdId || draft.prodId === revModalLockedProdId)
+      );
+
+      const clrBtn = document.getElementById("clearRevDraftBtn");
+      if (clrBtn) clrBtn.style.display = useDraft ? "inline-flex" : "none";
+
+      document.getElementById("revModalTitle").textContent = editReview ? "Editar Comentario / Reseña" : "Nuevo Comentario / Reseña";
+      document.getElementById("saveReviewAdminBtn").textContent = editReview ? "Guardar Cambios" : "Publicar Comentario";
+      document.getElementById("revEditId").value = targetEditId;
+
+      const fieldWrap = document.getElementById("revProdFieldWrap");
+      const lockedBanner = document.getElementById("revProdLockedBanner");
+      const effectiveProdId = revModalLockedProdId || (useDraft ? (draft.prodId || "") : "");
+
+      if (revModalLockedProdId) {
+        const lockedProd = state.products.find(p => p.id === revModalLockedProdId);
+        document.getElementById("revProdId").value = revModalLockedProdId;
+        if (fieldWrap) fieldWrap.style.display = "none";
+        if (lockedBanner) {
+          lockedBanner.style.display = "flex";
+          lockedBanner.innerHTML = `<span>Producto: <strong>${esc(lockedProd ? lockedProd.title : revModalLockedProdId)}</strong>${lockedProd && lockedProd.order_code ? ` <small style="opacity:0.85;">(${esc(lockedProd.order_code)})</small>` : ""}</span>`;
+        }
+      } else {
+        if (lockedBanner) lockedBanner.style.display = "none";
+        if (fieldWrap) fieldWrap.style.display = "block";
+        revCreatePicker.setSelection(effectiveProdId);
+      }
+
+      const authorNameVal = useDraft ? (draft.authorName || "") : (editReview ? (editReview.author_name || "") : "");
+      const ratingVal = useDraft ? String(draft.rating || "5") : (editReview ? String(editReview.rating || 5) : "5");
+      const dateVal = useDraft
+        ? (draft.date || randomDateLast4To5Months())
+        : (editReview && editReview.created_at ? String(editReview.created_at).slice(0, 10) : randomDateLast4To5Months());
+      const helpfulVal = useDraft
+        ? String(draft.helpful ?? 0)
+        : (editReview ? String(Number(editReview.helpful_count) || 0) : String(4 + Math.floor(Math.random() * 24)));
+      const commentVal = useDraft ? (draft.comment || "") : (editReview ? (editReview.comment || "") : "");
+      const verifiedVal = useDraft ? Boolean(draft.verified) : (editReview ? editReview.is_verified !== false : true);
+      const avVal = useDraft
+        ? (draft.avatar || pickAvatarByGender(detectGenderFromName(authorNameVal)))
+        : (editReview ? resolveReviewAvatarAdmin(editReview) : pickAvatarByGender("unknown"));
+
+      revAvatarManuallyEdited = Boolean(editReview || (useDraft && draft.avatar));
+
+      document.getElementById("revAuthorName").value = authorNameVal;
+      document.getElementById("revRating").value = ratingVal;
+      document.getElementById("revDate").value = dateVal;
+      document.getElementById("revHelpful").value = helpfulVal;
+      document.getElementById("revComment").value = commentVal;
+      document.getElementById("revVerified").checked = verifiedVal;
+      document.getElementById("revAuthorAvatar").value = avVal;
+      document.getElementById("revAvatarPreview").src = optCloudinaryUrl(avVal, 120);
+      document.getElementById("revGenderHint").textContent = editReview
+        ? "Puedes mantener el avatar actual o pulsar 🎲 Otro para cambiarlo."
+        : "Escribe el nombre para asignar un avatar acorde al género automáticamente.";
+
+      isPopulatingRevModal = false;
       openModal("reviewModal");
     }
 
-    document.getElementById("openNewReviewBtn").addEventListener("click", openNewReviewModal);
-    document.getElementById("reviewSearch").addEventListener("input", renderReviewsAdmin);
+    document.getElementById("openNewReviewBtn").addEventListener("click", () => openNewReviewModal("", null));
+    document.getElementById("openNewReviewForProdBtn").addEventListener("click", () => openNewReviewModal(state.activeReviewProductId, null));
+    document.getElementById("revProdCatalogSearch").addEventListener("input", renderReviewsAdmin);
+    document.getElementById("reviewSearch").addEventListener("input", renderProductReviewsModal);
+
+    document.getElementById("reviewAdminForm").addEventListener("input", saveRevDraft);
+    document.getElementById("reviewAdminForm").addEventListener("change", saveRevDraft);
+    document.getElementById("clearRevDraftBtn").addEventListener("click", () => {
+      clearRevDraft();
+      const editId = document.getElementById("revEditId").value;
+      const editRev = editId ? state.reviews.find(x => String(x.id) === String(editId)) : null;
+      openNewReviewModal(revModalLockedProdId, editRev, true);
+      showToast("Borrador limpiado");
+    });
 
     document.getElementById("revAuthorName").addEventListener("input", e => {
       const g = detectGenderFromName(e.target.value);
@@ -5763,14 +6120,17 @@ ON CONFLICT (id) DO NOTHING;
       const av = pickAvatarByGender(g, cur);
       document.getElementById("revAuthorAvatar").value = av;
       document.getElementById("revAvatarPreview").src = optCloudinaryUrl(av, 120);
+      saveRevDraft();
     });
 
     document.getElementById("revRandDateBtn").addEventListener("click", () => {
       document.getElementById("revDate").value = randomDateLast4To5Months();
+      saveRevDraft();
     });
 
     document.getElementById("reviewAdminForm").addEventListener("submit", async e => {
       e.preventDefault();
+      const editId = document.getElementById("revEditId").value;
       const prodId = document.getElementById("revProdId").value;
       const authorName = document.getElementById("revAuthorName").value.trim();
       const comment = document.getElementById("revComment").value.trim();
@@ -5782,35 +6142,69 @@ ON CONFLICT (id) DO NOTHING;
       const randHour = String(9 + Math.floor(Math.random() * 12)).padStart(2, "0");
       const randMin = String(Math.floor(Math.random() * 60)).padStart(2, "0");
       const avatarUrl = document.getElementById("revAuthorAvatar").value.trim() || pickAvatarByGender(detectGenderFromName(authorName));
-      const payload = {
-        product_id: prodId,
-        user_id: null,
-        author_name: authorName,
-        author_avatar: avatarUrl,
-        rating: parseInt(document.getElementById("revRating").value, 10) || 5,
-        comment,
-        is_seed: true,
-        is_verified: document.getElementById("revVerified").checked,
-        is_hidden: false,
-        helpful_count: Math.max(0, parseInt(document.getElementById("revHelpful").value, 10) || 0),
-        created_at: new Date(`${dateStr}T${randHour}:${randMin}:00Z`).toISOString()
-      };
+      const ratingVal = parseInt(document.getElementById("revRating").value, 10) || 5;
+      const isVerified = document.getElementById("revVerified").checked;
+      const helpfulVal = Math.max(0, parseInt(document.getElementById("revHelpful").value, 10) || 0);
 
       const btn = document.getElementById("saveReviewAdminBtn");
       btn.disabled = true;
       try {
-        if (!state.demoMode && sb) {
-          const { data, error } = await sb.from("product_reviews").insert([payload]).select().single();
-          if (error) { showToast("Error guardando comentario: " + error.message); return; }
-          state.reviews.unshift(data);
+        if (editId) {
+          const orig = state.reviews.find(x => String(x.id) === String(editId));
+          const origDate = orig && orig.created_at ? String(orig.created_at).slice(0, 10) : "";
+          const nextCreatedAt = (orig && origDate === dateStr)
+            ? orig.created_at
+            : new Date(`${dateStr}T${randHour}:${randMin}:00Z`).toISOString();
+          const updatePatch = {
+            author_name: authorName,
+            author_avatar: avatarUrl,
+            rating: ratingVal,
+            comment,
+            is_verified: isVerified,
+            helpful_count: helpfulVal,
+            created_at: nextCreatedAt
+          };
+          if (!state.demoMode && sb) {
+            const { data, error } = await sb.from("product_reviews").update(updatePatch).eq("id", orig ? orig.id : editId).select().single();
+            if (error) { showToast("Error actualizando comentario: " + error.message); return; }
+            if (orig && data) Object.assign(orig, data);
+          } else if (orig) {
+            Object.assign(orig, updatePatch);
+          }
+          clearRevDraft();
+          closeModal("reviewModal");
+          renderBadges();
+          renderReviewsAdmin();
+          showToast("Comentario actualizado ✓");
+          await logAudit("Editar comentario", "review", editId, `${authorName} (${ratingVal}★)`);
         } else {
-          state.reviews.unshift({ id: Date.now(), unhelpful_count: 0, ...payload });
+          const payload = {
+            product_id: prodId,
+            user_id: null,
+            author_name: authorName,
+            author_avatar: avatarUrl,
+            rating: ratingVal,
+            comment,
+            is_seed: true,
+            is_verified: isVerified,
+            is_hidden: false,
+            helpful_count: helpfulVal,
+            created_at: new Date(`${dateStr}T${randHour}:${randMin}:00Z`).toISOString()
+          };
+          if (!state.demoMode && sb) {
+            const { data, error } = await sb.from("product_reviews").insert([payload]).select().single();
+            if (error) { showToast("Error guardando comentario: " + error.message); return; }
+            state.reviews.unshift(data);
+          } else {
+            state.reviews.unshift({ id: Date.now(), unhelpful_count: 0, ...payload });
+          }
+          clearRevDraft();
+          closeModal("reviewModal");
+          renderBadges();
+          renderReviewsAdmin();
+          showToast("Comentario publicado ✓");
+          await logAudit("Crear comentario", "review", prodId, `${authorName} (${payload.rating}★)`);
         }
-        closeModal("reviewModal");
-        renderBadges();
-        renderReviewsAdmin();
-        showToast("Comentario publicado ✓");
-        await logAudit("Crear comentario", "review", prodId, `${authorName} (${payload.rating}★)`);
       } finally {
         btn.disabled = false;
       }
@@ -6978,6 +7372,9 @@ ON CONFLICT (id) DO NOTHING;
         }
         state.settings = payload;
         renderSettingsForm();
+        updateAdminSidebarAvatar();
+        renderUsers();
+        renderReviewsAdmin();
         showToast("Configuración global guardada ✓");
         await logAudit("Actualizar configuración global", "site_settings", "id=1", `Banners: ${banners.length} · Anuncio: ${payload.announcement_enabled ? "ON" : "OFF"} · Mantenimiento: ${payload.maintenance_mode ? "ON" : "OFF"}`);
       } finally { btn.disabled = false; }
@@ -7055,6 +7452,7 @@ ON CONFLICT (id) DO NOTHING;
       if (e.target.classList.contains("modal-backdrop")) {
         resetOverlayScroll(e.target);
         e.target.classList.remove("open");
+        syncBodyScrollLock();
         return;
       }
 
@@ -7110,11 +7508,24 @@ ON CONFLICT (id) DO NOTHING;
         return;
       }
 
+      const openProdRevs = e.target.closest("[data-open-prod-reviews]");
+      if (openProdRevs) {
+        openProductReviewsModal(openProdRevs.getAttribute("data-open-prod-reviews"));
+        return;
+      }
+
+      const revEdit = e.target.closest("[data-rev-edit]");
+      if (revEdit) {
+        const revObj = state.reviews.find(x => String(x.id) === String(revEdit.getAttribute("data-rev-edit")));
+        if (revObj) openNewReviewModal(revObj.product_id, revObj);
+        return;
+      }
+
       const revFilter = e.target.closest("[data-rev-filter]");
       if (revFilter) {
         state.reviewFilter = revFilter.getAttribute("data-rev-filter");
         document.querySelectorAll("[data-rev-filter]").forEach(b => b.classList.toggle("active", b === revFilter));
-        renderReviewsAdmin();
+        renderProductReviewsModal();
         return;
       }
 

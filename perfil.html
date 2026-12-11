@@ -1852,7 +1852,7 @@
       const email = state.user.email || "";
       const meta = state.user.user_metadata || {};
       const fullName = meta.full_name || email.split("@")[0];
-      const avatarUrl = meta.avatar_url || state.selectedAvatar.url;
+      const avatarUrl = (state.selectedAvatar && state.selectedAvatar.url) ? state.selectedAvatar.url : (meta.avatar_url || "");
 
       nameEl.textContent = fullName;
       emailEl.textContent = email;
@@ -2182,6 +2182,7 @@
               state.selectedAvatar = AVATARS[0];
             }
             renderAvatarGrid();
+            renderHeroCard();
           }
         }
       } catch (e) {
@@ -2217,10 +2218,14 @@
         state.user = user;
         state.isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase().trim());
 
+        let profAvatarId = "";
+        let profAvatarUrl = "";
         try {
-          const { data: prof } = await sb.from("profiles").select("role, status, whatsapp").eq("id", user.id).maybeSingle();
+          const { data: prof } = await sb.from("profiles").select("role, status, whatsapp, avatar_id, avatar_url").eq("id", user.id).maybeSingle();
           if (prof) {
             state.whatsapp = prof.whatsapp || "";
+            profAvatarId = prof.avatar_id || "";
+            profAvatarUrl = prof.avatar_url || "";
             if (!state.isAdmin && prof.status === "suspended") {
               await sb.auth.signOut();
               if (!IS_LOCAL_PREVIEW) {
@@ -2240,7 +2245,14 @@
         } catch {}
 
         const meta = user.user_metadata || {};
-        const matched = AVATARS.find(a => a.id === meta.avatar_id || a.url === meta.avatar_url);
+        const targetAvId = profAvatarId || meta.avatar_id || "";
+        const targetAvUrl = profAvatarUrl || meta.avatar_url || "";
+        let matched = AVATARS.find(a => (targetAvId && a.id === targetAvId) || (targetAvUrl && a.url === targetAvUrl));
+        if (!matched && targetAvUrl && targetAvUrl.includes("api.dicebear.com")) {
+          const seedMap = { AlexLumen: "av-01", MayaStar: "av-02", LeoTech: "av-03", SofiGlow: "av-04", DaniNova: "av-05", LunaSky: "av-06", MateoPro: "av-07", ValenArt: "av-08", SamCyber: "av-09", KiraWave: "av-10", NicoHub: "av-11", AriaZen: "av-12" };
+          const foundSeed = Object.keys(seedMap).find(k => targetAvUrl.includes(k));
+          if (foundSeed) matched = AVATARS.find(a => a.id === seedMap[foundSeed]);
+        }
         if (matched) {
           state.selectedAvatar = matched;
           state.savedAvatarId = matched.id;

@@ -931,9 +931,31 @@
     .trend-footer {
       margin-top: auto;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 8px;
+    }
+    .trend-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-details.deal-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+      border-color: rgba(255, 255, 255, 0.20);
+      color: #1A102B;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    }
+    [data-theme="dark"] .btn-details.deal-btn {
+      background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #1A102B;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .btn-details.deal-btn:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     .price-stack { display: flex; flex-direction: column; line-height: 1.15; }
@@ -4457,8 +4479,44 @@
     const MALE_FIRST_EXC = new Set(["joshua", "luca", "borja", "nicola", "elias", "matias", "tomas", "lucas", "nicolas", "sebastian", "esteban", "cristian", "fabian", "damian", "adrian", "julian", "martin", "kevin", "gabriel", "daniel", "miguel", "rafael", "samuel", "manuel", "angel", "renzo", "hector", "oscar", "cesar", "javier", "rodrigo", "andres", "sergio", "bruno", "gino", "raul", "ricardo", "alvaro", "jorge"]);
     const FEMALE_FIRST_EXC = new Set(["carmen", "belen", "rocio", "milagros", "mercedes", "pilar", "marisol", "beatriz", "liz", "luz", "flor", "raquel", "isabel", "esther", "ruth", "ingrid", "astrid", "nayeli", "stephanie", "melanie", "andrea"]);
 
+    const LEGACY_DICEBEAR_SEED_MAP = {
+      AlexLumen: "av-01", MayaStar: "av-02", LeoTech: "av-03", SofiGlow: "av-04",
+      DaniNova: "av-05", LunaSky: "av-06", MateoPro: "av-07", ValenArt: "av-08",
+      SamCyber: "av-09", KiraWave: "av-10", NicoHub: "av-11", AriaZen: "av-12"
+    };
+
+    function resolveGlobalAvatar(avatarId, fallbackUrl = "") {
+      const list = (state.siteSettings && Array.isArray(state.siteSettings.avatars_json) && state.siteSettings.avatars_json.length)
+        ? state.siteSettings.avatars_json
+        : [];
+      const cleanId = String(avatarId || "").trim();
+      const cleanUrl = String(fallbackUrl || "").trim();
+
+      if (cleanId && list.length) {
+        const byId = list.find(a => a && a.id === cleanId);
+        if (byId && byId.url) return byId.url;
+      }
+
+      if (cleanUrl) {
+        if (list.length) {
+          const byUrl = list.find(a => a && a.url === cleanUrl);
+          if (byUrl && byUrl.url) return byUrl.url;
+          if (cleanUrl.includes("api.dicebear.com")) {
+            const seedKey = Object.keys(LEGACY_DICEBEAR_SEED_MAP).find(k => cleanUrl.includes(k));
+            if (seedKey) {
+              const bySeed = list.find(a => a && a.id === LEGACY_DICEBEAR_SEED_MAP[seedKey]);
+              if (bySeed && bySeed.url) return bySeed.url;
+            }
+          }
+        }
+        return cleanUrl;
+      }
+      return "";
+    }
+
     function resolveReviewAvatar(authorName, savedAvatar) {
-      if (savedAvatar && String(savedAvatar).trim()) return optCloudinaryUrl(savedAvatar, 120);
+      const resolved = resolveGlobalAvatar("", savedAvatar);
+      if (resolved) return optCloudinaryUrl(resolved, 120);
       const list = (state.siteSettings && Array.isArray(state.siteSettings.avatars_json) && state.siteSettings.avatars_json.length)
         ? state.siteSettings.avatars_json
         : [];
@@ -10087,6 +10145,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (maintEl) {
         maintEl.style.display = (s.maintenance_mode && !state.isAdmin) ? "flex" : "none";
       }
+      if (state.user) renderProfileDrawer();
     }
 
     async function syncPublicCatalogAndSettings() {
@@ -11172,7 +11231,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             <div class="trend-body" style="gap:8px;">
               <div class="skeleton-line lg sk-block"></div>
               <div class="skeleton-line sm sk-block"></div>
-              <div class="skeleton-line sm sk-block" style="margin-top:auto;"></div>
+              <div class="skeleton-line sk-block"></div>
+              <div class="skeleton-line btn sk-block" style="margin-top:auto;"></div>
             </div>
           </article>
         `).join("");
@@ -11185,6 +11245,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         const orderStatus = getUserOrderStatus(p.id);
         const trendRibbonClass = orderStatus === "approved" ? "owned" : "deal";
         const trendRibbonText = orderStatus === "approved" ? t("ribbonOwned") : `-${p.discountPct}% OFF`;
+        const detailLabel = orderStatus === "approved" ? t("accessBtn") : t("detailsBtn");
         return `
           <article class="trend-card">
             <div class="trend-media">
@@ -11195,12 +11256,16 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
               ${buildCountdownHTML(p.id, "card")}
               <h3 class="trend-title">${renderProdTitleHtml(p)}</h3>
               <div class="rating-row"><span class="star">★</span><span>${p.rating.toFixed(1)} (${p.reviews})</span></div>
+              <p class="prod-desc">${renderProdDescHtml(p)}</p>
               <div class="trend-footer">
-                <div class="price-stack">
-                  <span class="price-old">${formatPrice(p.oldPriceUsd)}</span>
+                <div class="trend-price-row">
+                  ${p.oldPriceUsd ? `<span class="price-old">${formatPrice(p.oldPriceUsd)}</span>` : ""}
                   <span class="price-now deal">${formatPrice(p.priceUsd)}</span>
                 </div>
-                <button class="circle-go-btn" data-open-detail="${p.id}" aria-label="${t("detailsBtn")}">→</button>
+                <button class="btn-details ${orderStatus === "approved" ? "owned" : "deal-btn"}" data-open-detail="${p.id}">
+                  <span>${detailLabel}</span>
+                  <svg class="btn-details-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
               </div>
             </div>
           </article>
@@ -11988,7 +12053,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
         const meta = state.user.user_metadata || {};
         const authorName = meta.full_name || (state.user.email || "Cliente").split("@")[0];
-        const authorAvatar = meta.avatar_url || "";
+        const authorAvatar = resolveGlobalAvatar(meta.avatar_id, meta.avatar_url);
 
         try {
           const { error } = await sb.from("product_reviews").insert([{
@@ -13374,7 +13439,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const email = state.user.email || "";
       const meta = state.user.user_metadata || {};
       const displayName = meta.full_name || email.split("@")[0];
-      const avatarUrl = meta.avatar_url || "";
+      const avatarUrl = resolveGlobalAvatar(meta.avatar_id, meta.avatar_url);
       const initial = (displayName[0] || "U").toUpperCase();
       const uniqueBought = new Set(state.userOrders.filter(o => o.status !== "rejected").map(o => o.product_id)).size;
       const pendingAdminCount = state.isAdmin ? state.adminOrders.filter(o => o.status === "pending").length : 0;
