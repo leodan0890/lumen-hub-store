@@ -1345,8 +1345,50 @@
       padding: 20px;
       box-shadow: var(--shadow-lg);
     }
-    #productReviewsModal .modal-box { max-width: 720px; }
-    #reviewModal { z-index: 112; }
+    #productReviewsModal {
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+      background: var(--bg-body);
+    }
+    #productReviewsModal .modal-box {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      border: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-body);
+      box-shadow: none;
+    }
+    #productReviewsModal .prm-fullscreen-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      margin: 0;
+    }
+    #productReviewsModal .prm-fullscreen-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 14px 36px;
+    }
+    #productReviewsModal .prm-inner {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    #reviewModal { z-index: 115; }
 
     .modal-head {
       display: flex;
@@ -2049,12 +2091,9 @@
             <input class="form-input" id="prodDuration" type="number" step="0.1" min="0" placeholder="Ej. 3.5" />
           </div>
           <div class="field">
-            <label for="prodRating">Calificación (1 a 5)</label>
-            <input class="form-input" id="prodRating" type="number" step="0.1" min="1" max="5" value="4.9" />
-          </div>
-          <div class="field">
-            <label for="prodReviews">Cantidad de reseñas</label>
-            <input class="form-input" id="prodReviews" type="number" min="0" value="50" />
+            <label for="prodReviews">Cantidad de alumnos / compradores</label>
+            <input class="form-input" id="prodReviews" type="number" min="0" value="50" placeholder="Ej. 180" />
+            <p class="field-hint">Número referencial que se muestra junto a la calificación en la tienda. Las estrellas se calculan automáticamente según las reseñas.</p>
           </div>
         </div>
 
@@ -2504,31 +2543,36 @@
   ========================================================= -->
   <div class="modal-backdrop" id="productReviewsModal">
     <div class="modal-box">
-      <div class="modal-head">
-        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+      <div class="prm-fullscreen-head">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;max-width:960px;margin:0 auto;width:100%;">
+          <button type="button" class="sidebar-close" data-close-modal="productReviewsModal" aria-label="Volver" style="width:36px;height:36px;font-size:1.05rem;font-weight:800;flex-shrink:0;">←</button>
           <img class="thumb-sq" id="prmProdImg" src="" alt="" style="width:44px;height:44px;border-radius:10px;" />
           <div style="min-width:0;flex:1;">
-            <h3 id="prmProdTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Reseñas del Producto</h3>
+            <h3 id="prmProdTitle" style="margin:0;font-size:0.98rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Reseñas del Producto</h3>
             <div id="prmProdStats" style="font-size:0.74rem;color:var(--text-secondary);margin-top:2px;"></div>
           </div>
+          <button type="button" class="sidebar-close" data-close-modal="productReviewsModal" aria-label="Cerrar" style="width:34px;height:34px;flex-shrink:0;">✕</button>
         </div>
-        <button type="button" class="sidebar-close" data-close-modal="productReviewsModal">✕</button>
       </div>
 
-      <div class="toolbar" style="margin-bottom:12px;">
-        <div class="toolbar-group">
-          <div class="pill-tabs" id="reviewFilterTabs">
-            <button type="button" class="pill-tab active" data-rev-filter="all">Todos</button>
-            <button type="button" class="pill-tab" data-rev-filter="real">Reales</button>
-            <button type="button" class="pill-tab" data-rev-filter="seed">Ficticios</button>
-            <button type="button" class="pill-tab" data-rev-filter="hidden">Ocultos</button>
+      <div class="prm-fullscreen-body">
+        <div class="prm-inner">
+          <div class="toolbar" style="margin-bottom:14px;">
+            <div class="toolbar-group">
+              <div class="pill-tabs" id="reviewFilterTabs">
+                <button type="button" class="pill-tab active" data-rev-filter="all">Todos</button>
+                <button type="button" class="pill-tab" data-rev-filter="real">Reales</button>
+                <button type="button" class="pill-tab" data-rev-filter="seed">Ficticios</button>
+                <button type="button" class="pill-tab" data-rev-filter="hidden">Ocultos</button>
+              </div>
+              <input class="search-input" id="reviewSearch" type="search" placeholder="Buscar autor o comentario..." style="max-width:240px;" />
+            </div>
+            <button type="button" class="btn-primary" id="openNewReviewForProdBtn" style="height:38px;padding:0 14px;font-size:0.80rem;">+ Nuevo Comentario</button>
           </div>
-          <input class="search-input" id="reviewSearch" type="search" placeholder="Buscar autor o comentario..." style="max-width:220px;" />
-        </div>
-        <button type="button" class="btn-primary" id="openNewReviewForProdBtn" style="height:36px;padding:0 13px;font-size:0.78rem;">+ Nuevo Comentario</button>
-      </div>
 
-      <div class="item-list" id="productReviewsModalList"></div>
+          <div class="item-list" id="productReviewsModalList"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2589,13 +2633,17 @@
             <label for="revDate">Fecha del comentario *</label>
             <div style="display:flex;gap:6px;">
               <input class="form-input" id="revDate" type="date" required style="flex:1;" />
-              <button type="button" class="btn-sm btn-purple" id="revRandDateBtn" style="height:40px;" title="Fecha aleatoria entre 4 y 5 meses atrás">🎲 Azar</button>
+              <button type="button" class="btn-sm btn-purple" id="revRandDateBtn" style="height:40px;" title="Fecha aleatoria dentro de los últimos 12 meses">🎲 Azar</button>
             </div>
-            <p class="field-hint">El botón Azar genera fechas aleatorias con rango de 4 a 5 meses.</p>
+            <p class="field-hint">El botón Azar genera fechas aleatorias dentro de los últimos 12 meses hasta hoy.</p>
           </div>
           <div class="field">
             <label for="revHelpful">Votos útiles iniciales (Sí)</label>
-            <input class="form-input" id="revHelpful" type="number" min="0" max="500" value="12" />
+            <div style="display:flex;gap:6px;">
+              <input class="form-input" id="revHelpful" type="number" min="0" max="500" value="12" style="flex:1;" />
+              <button type="button" class="btn-sm btn-purple" id="revRandHelpfulBtn" style="height:40px;" title="Número aleatorio entre 1 y 100">🎲 Azar</button>
+            </div>
+            <p class="field-hint">El botón Azar elige un valor aleatorio del 1 al 100.</p>
           </div>
         </div>
 
@@ -2777,11 +2825,17 @@
     }
 
     function randomDateLast4To5Months() {
-      const now = Date.now();
-      const minDays = 4;
-      const maxDays = 148; // ~4.9 meses
-      const daysAgo = minDays + Math.floor(Math.random() * (maxDays - minDays));
-      return new Date(now - daysAgo * 86400000).toISOString().slice(0, 10);
+      const today = new Date();
+      const start = new Date(today);
+      start.setFullYear(start.getFullYear() - 1); // Rango dinámico de 12 meses hasta hoy
+      const startMs = start.getTime();
+      const endMs = today.getTime();
+      const randMs = startMs + Math.floor(Math.random() * (endMs - startMs + 1));
+      return new Date(randMs).toISOString().slice(0, 10);
+    }
+
+    function randomHelpful1To100() {
+      return 1 + Math.floor(Math.random() * 100);
     }
 
     const USD_TO_PEN = 3.75;
@@ -4406,20 +4460,35 @@ ON CONFLICT (id) DO NOTHING;
       toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function resetOverlayScroll(el) {
+    function forceScrollElementTop(box) {
+      if (!box) return;
+      try { box.scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch {}
+      box.scrollTop = 0;
+      box.scrollLeft = 0;
+    }
+
+    function resetOverlayScroll(el, isClosing = false) {
       if (!el) return;
+      const targets = [el, ...el.querySelectorAll(".modal-box, .prm-fullscreen-body, .icon-picker-grid, .banner-search-results")];
       const doReset = () => {
-        el.scrollTop = 0;
-        el.querySelectorAll(".modal-box, .icon-picker-grid, .banner-search-results").forEach(box => {
-          box.scrollTop = 0;
-        });
+        targets.forEach(forceScrollElementTop);
       };
       doReset();
-      requestAnimationFrame(() => {
-        doReset();
-        requestAnimationFrame(doReset);
+      if (isClosing) return;
+
+      let cancelled = false;
+      const cancel = () => { cancelled = true; };
+      targets.forEach(t => {
+        t.addEventListener("touchstart", cancel, { once: true, passive: true });
+        t.addEventListener("wheel", cancel, { once: true, passive: true });
       });
-      setTimeout(doReset, 30);
+
+      requestAnimationFrame(() => {
+        if (!cancelled) doReset();
+        requestAnimationFrame(() => { if (!cancelled) doReset(); });
+      });
+      setTimeout(() => { if (!cancelled && el.classList.contains("open")) doReset(); }, 60);
+      setTimeout(() => { if (!cancelled && el.classList.contains("open")) doReset(); }, 160);
     }
 
     function syncBodyScrollLock() {
@@ -4433,14 +4502,18 @@ ON CONFLICT (id) DO NOTHING;
       if (!el) return;
       el.classList.add("open");
       syncBodyScrollLock();
-      resetOverlayScroll(el);
+      resetOverlayScroll(el, false);
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       if (!el) return;
-      resetOverlayScroll(el);
+      // Reset scroll while the element is still visible so mobile Chrome commits scrollTop=0
+      resetOverlayScroll(el, true);
       el.classList.remove("open");
+      if (id === "productReviewsModal") {
+        state.activeReviewProductId = "";
+      }
       syncBodyScrollLock();
     }
 
@@ -5043,6 +5116,19 @@ ON CONFLICT (id) DO NOTHING;
       return { total: all.length, visibleCount: visible.length, avg };
     }
 
+    async function syncProductRatingFromReviews(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const st = getProductReviewStats(productId);
+      const newRating = st.visibleCount > 0 ? Number(st.avg.toFixed(1)) : 5.0;
+      prod.rating = newRating;
+      if (!state.demoMode && sb) {
+        try {
+          await sb.from("products").update({ rating: newRating, updated_at: new Date().toISOString() }).eq("id", productId);
+        } catch (e) { console.warn("Sync rating warning:", e); }
+      }
+    }
+
     function renderReviewsAdmin() {
       const box = document.getElementById("reviewsAdminList");
       if (!box) return;
@@ -5084,7 +5170,7 @@ ON CONFLICT (id) DO NOTHING;
                 </div>
               </div>
               <div class="row-actions">
-                <button type="button" class="btn-sm btn-purple" data-open-prod-reviews="${esc(p.id)}" style="height:34px;padding:0 13px;">Ver Reseñas (${st.total})</button>
+                <button type="button" class="btn-sm btn-purple" data-open-prod-reviews="${esc(p.id)}" style="height:34px;padding:0 13px;">Ver Reseñas</button>
               </div>
             </div>
           `;
@@ -5186,6 +5272,7 @@ ON CONFLICT (id) DO NOTHING;
         if (error) { showToast("Error actualizando comentario: " + error.message); return; }
       }
       r.is_hidden = next;
+      await syncProductRatingFromReviews(r.product_id);
       renderReviewsAdmin();
       showToast(next ? "Comentario ocultado en la tienda" : "Comentario visible nuevamente ✓");
       await logAudit(next ? "Ocultar comentario" : "Mostrar comentario", "review", r.id, `${r.author_name} (${r.product_id})`);
@@ -5200,6 +5287,7 @@ ON CONFLICT (id) DO NOTHING;
         if (error) { showToast("Error eliminando comentario: " + error.message); return; }
       }
       state.reviews = state.reviews.filter(x => String(x.id) !== String(revId));
+      await syncProductRatingFromReviews(r.product_id);
       renderBadges();
       renderReviewsAdmin();
       showToast("Comentario eliminado");
@@ -6053,7 +6141,7 @@ ON CONFLICT (id) DO NOTHING;
         : (editReview && editReview.created_at ? String(editReview.created_at).slice(0, 10) : randomDateLast4To5Months());
       const helpfulVal = useDraft
         ? String(draft.helpful ?? 0)
-        : (editReview ? String(Number(editReview.helpful_count) || 0) : String(4 + Math.floor(Math.random() * 24)));
+        : (editReview ? String(Number(editReview.helpful_count) || 0) : String(randomHelpful1To100()));
       const commentVal = useDraft ? (draft.comment || "") : (editReview ? (editReview.comment || "") : "");
       const verifiedVal = useDraft ? Boolean(draft.verified) : (editReview ? editReview.is_verified !== false : true);
       const avVal = useDraft
@@ -6128,6 +6216,11 @@ ON CONFLICT (id) DO NOTHING;
       saveRevDraft();
     });
 
+    document.getElementById("revRandHelpfulBtn").addEventListener("click", () => {
+      document.getElementById("revHelpful").value = String(randomHelpful1To100());
+      saveRevDraft();
+    });
+
     document.getElementById("reviewAdminForm").addEventListener("submit", async e => {
       e.preventDefault();
       const editId = document.getElementById("revEditId").value;
@@ -6171,6 +6264,7 @@ ON CONFLICT (id) DO NOTHING;
           } else if (orig) {
             Object.assign(orig, updatePatch);
           }
+          await syncProductRatingFromReviews(prodId);
           clearRevDraft();
           closeModal("reviewModal");
           renderBadges();
@@ -6198,6 +6292,7 @@ ON CONFLICT (id) DO NOTHING;
           } else {
             state.reviews.unshift({ id: Date.now(), unhelpful_count: 0, ...payload });
           }
+          await syncProductRatingFromReviews(prodId);
           clearRevDraft();
           closeModal("reviewModal");
           renderBadges();
@@ -6588,7 +6683,6 @@ ON CONFLICT (id) DO NOTHING;
         originalPrice: document.getElementById("prodOriginalPrice").value,
         platform: document.getElementById("prodPlatform").value,
         badge: document.getElementById("prodBadge").value,
-        rating: document.getElementById("prodRating").value,
         reviews: document.getElementById("prodReviews").value,
         duration: document.getElementById("prodDuration").value,
         sort: document.getElementById("prodSort").value,
@@ -6650,7 +6744,6 @@ ON CONFLICT (id) DO NOTHING;
       const rawBadge = useDraft ? String(draft.badge || "").toUpperCase() : (prod ? String(prod.badge || "").toUpperCase() : "");
       document.getElementById("prodBadge").value = ["", "OFERTA", "NUEVO", "MÁS VENDIDO", "TOP"].includes(rawBadge) ? rawBadge : "";
 
-      document.getElementById("prodRating").value = useDraft ? (draft.rating ?? 4.9) : (prod ? (prod.rating || 4.9) : 4.9);
       document.getElementById("prodReviews").value = useDraft ? (draft.reviews ?? 0) : (prod ? (prod.reviews || 0) : 0);
       document.getElementById("prodDuration").value = useDraft ? (draft.duration ?? "") : (prod && prod.duration_hours ? prod.duration_hours : "");
       document.getElementById("prodSort").value = useDraft ? (draft.sort ?? 10) : (prod ? (prod.sort_order || 10) : (state.products.length + 1));
@@ -6751,7 +6844,12 @@ ON CONFLICT (id) DO NOTHING;
         discount_pct: discountPct,
         old_price_usd: oldPriceUsd,
         price_usd: priceUsd,
-        rating: parseFloat(document.getElementById("prodRating").value) || 4.8,
+        rating: (() => {
+          const st = getProductReviewStats(id);
+          if (st.visibleCount > 0) return Number(st.avg.toFixed(1));
+          const existingProd = state.products.find(x => x.id === id);
+          return existingProd && Number(existingProd.rating) > 0 ? Number(existingProd.rating) : 5.0;
+        })(),
         reviews: parseInt(document.getElementById("prodReviews").value, 10) || 0,
         duration_hours: document.getElementById("prodDuration").value ? parseFloat(document.getElementById("prodDuration").value) : null,
         img_url: document.getElementById("prodImg").value.trim(),
@@ -7450,7 +7548,8 @@ ON CONFLICT (id) DO NOTHING;
       if (closeM) { closeModal(closeM.getAttribute("data-close-modal")); return; }
 
       if (e.target.classList.contains("modal-backdrop")) {
-        resetOverlayScroll(e.target);
+        if (e.target.id === "productReviewsModal") return;
+        resetOverlayScroll(e.target, true);
         e.target.classList.remove("open");
         syncBodyScrollLock();
         return;
@@ -7526,6 +7625,8 @@ ON CONFLICT (id) DO NOTHING;
         state.reviewFilter = revFilter.getAttribute("data-rev-filter");
         document.querySelectorAll("[data-rev-filter]").forEach(b => b.classList.toggle("active", b === revFilter));
         renderProductReviewsModal();
+        const prmBody = document.querySelector("#productReviewsModal .prm-fullscreen-body");
+        if (prmBody) forceScrollElementTop(prmBody);
         return;
       }
 

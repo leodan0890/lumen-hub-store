@@ -908,8 +908,9 @@
     .trend-title {
       font-size: 0.85rem;
       font-weight: 800;
-      margin: 0 0 5px;
+      margin: 0 0 4px;
       line-height: 1.26;
+      min-height: 2.52em;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -923,22 +924,35 @@
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--text-secondary);
-      margin-bottom: 8px;
+      margin-bottom: 5px;
     }
 
     .rating-row .star { color: #F59E0B; }
+
+    .trend-body .prod-desc {
+      margin: 0 0 8px;
+      min-height: 2.70em;
+    }
 
     .trend-footer {
       margin-top: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
     .trend-price-row {
       display: flex;
       align-items: baseline;
       gap: 6px;
       flex-wrap: wrap;
+      line-height: 1.15;
+    }
+    .trend-footer .btn-details {
+      flex: 0 0 auto;
+      width: 100%;
+      height: 36px;
+      min-height: 36px;
+      font-size: 0.78rem;
     }
     .btn-details.deal-btn {
       width: 100%;
@@ -10186,11 +10200,72 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         console.warn("Public products fetch warning:", e);
       }
 
+      // Calcular calificación real de estrellas automáticamente desde las reseñas publicadas
+      try {
+        const { data: revStats, error: rErr } = await sb
+          .from("public_product_reviews")
+          .select("product_id, rating");
+        if (!rErr && Array.isArray(revStats) && revStats.length) {
+          const buckets = {};
+          revStats.forEach(r => {
+            const pid = r.product_id;
+            if (!pid) return;
+            if (!buckets[pid]) buckets[pid] = { sum: 0, count: 0 };
+            buckets[pid].sum += Math.min(5, Math.max(1, Number(r.rating) || 5));
+            buckets[pid].count += 1;
+          });
+          PRODUCTS.forEach(p => {
+            const b = buckets[p.id];
+            if (b && b.count > 0) {
+              p.rating = Number((b.sum / b.count).toFixed(1));
+            }
+          });
+        }
+      } catch (e) {
+        console.warn("Public review rating stats warning:", e);
+      }
+
       state.catalogSynced = true;
       renderAllUI(false);
       if (state.lang !== "es") preloadCatalogTranslations(state.lang);
       restorePendingAuthIntent();
       bindPublicRealtimeSync();
+    }
+
+    async function refreshCatalogReviewRatingsOnly() {
+      if (!sb) return;
+      try {
+        const { data: revStats, error: rErr } = await sb
+          .from("public_product_reviews")
+          .select("product_id, rating");
+        if (!rErr && Array.isArray(revStats)) {
+          const buckets = {};
+          revStats.forEach(r => {
+            const pid = r.product_id;
+            if (!pid) return;
+            if (!buckets[pid]) buckets[pid] = { sum: 0, count: 0 };
+            buckets[pid].sum += Math.min(5, Math.max(1, Number(r.rating) || 5));
+            buckets[pid].count += 1;
+          });
+          PRODUCTS.forEach(p => {
+            const b = buckets[p.id];
+            if (b && b.count > 0) {
+              p.rating = Number((b.sum / b.count).toFixed(1));
+            }
+          });
+          renderTrending();
+          renderCatalog();
+          if (state.activeDetailId) {
+            const cur = PRODUCTS.find(x => x.id === state.activeDetailId);
+            const topRatingEl = document.getElementById("detailTopRating");
+            if (cur && topRatingEl) {
+              topRatingEl.innerHTML = `<span class="star">★</span> ${Number(cur.rating).toFixed(1)} (${cur.reviews})`;
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Refresh review ratings warning:", e);
+      }
     }
 
     function bindPublicRealtimeSync() {
@@ -10210,6 +10285,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             if (targetPid && (targetPid === state.activeDetailId || targetPid === state.allReviewsProductId)) {
               loadProductReviews(targetPid);
             }
+            refreshCatalogReviewRatingsOnly();
           })
           .subscribe();
       } catch (e) {
@@ -10516,7 +10592,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           renderCatalog();
           if (getActiveBanners().length === 0) renderHeroSpotlight();
           if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId) {
-            openProductDetail(state.activeDetailId);
+            openProductDetail(state.activeDetailId, { preserveScroll: true });
           }
           return;
         }
@@ -11764,22 +11840,40 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const screen = document.getElementById("allReviewsScreen");
       if (screen) screen.classList.add("open");
       const bodyScroll = document.getElementById("rfsBodyScroll");
-      if (bodyScroll) bodyScroll.scrollTop = 0;
+      if (bodyScroll) {
+        try { bodyScroll.scrollTo({ top: 0, behavior: "instant" }); } catch {}
+        bodyScroll.scrollTop = 0;
+        requestAnimationFrame(() => { bodyScroll.scrollTop = 0; });
+      }
       syncBodyScroll();
     }
 
     function closeAllReviewsScreen() {
+      const bodyScroll = document.getElementById("rfsBodyScroll");
+      if (bodyScroll) {
+        try { bodyScroll.scrollTo({ top: 0, behavior: "instant" }); } catch {}
+        bodyScroll.scrollTop = 0;
+      }
       const screen = document.getElementById("allReviewsScreen");
       if (screen) screen.classList.remove("open");
       const sheet = document.getElementById("rfsSortSheetBackdrop");
       if (sheet) sheet.classList.remove("open");
-      // Refresh preview in detail modal in case user voted Sí/No
+      // Refresh preview in detail modal preserving exact scroll position
       if (state.activeDetailId) {
+        const detailBodyEl = document.getElementById("detailModalBody");
+        const savedDetailScroll = detailBodyEl ? detailBodyEl.scrollTop : 0;
+        const savedDraftComment = document.getElementById("reviewCommentInput")?.value || "";
         const box = document.getElementById("detailReviewsSection");
         const p = PRODUCTS.find(x => x.id === state.activeDetailId);
         if (box && p) {
           box.innerHTML = renderReviewsSectionHtml(p, getCombinedProductReviews(p.id));
+          const cEl = document.getElementById("reviewCommentInput");
+          if (cEl && savedDraftComment) cEl.value = savedDraftComment;
           bindReviewFormEvents();
+          if (detailBodyEl) {
+            detailBodyEl.scrollTop = savedDetailScroll;
+            requestAnimationFrame(() => { detailBodyEl.scrollTop = savedDetailScroll; });
+          }
         }
       }
       syncBodyScroll();
@@ -12008,22 +12102,38 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           const p = PRODUCTS.find(x => x.id === productId);
           if (p) {
             const dist = computeRatingDistribution(p, combined);
-            p.rating = Number(dist.avg.toFixed(1));
-            p.reviews = dist.total;
+            if (dist.total > 0) {
+              p.rating = Number(dist.avg.toFixed(1));
+            }
             const topRatingEl = document.getElementById("detailTopRating");
             if (topRatingEl && state.activeDetailId === productId) {
               topRatingEl.innerHTML = `<span class="star">★</span> ${p.rating.toFixed(1)} (${p.reviews})`;
             }
           }
 
+          const detailBodyEl = document.getElementById("detailModalBody");
+          const prevDetailScroll = detailBodyEl ? detailBodyEl.scrollTop : 0;
+          const prevDraftComment = document.getElementById("reviewCommentInput")?.value || "";
           const box = document.getElementById("detailReviewsSection");
           if (box && p && state.activeDetailId === productId) {
             box.innerHTML = renderReviewsSectionHtml(p, combined);
+            const newCommentEl = document.getElementById("reviewCommentInput");
+            if (newCommentEl && prevDraftComment) newCommentEl.value = prevDraftComment;
             bindReviewFormEvents();
+            if (detailBodyEl) {
+              detailBodyEl.scrollTop = prevDetailScroll;
+              requestAnimationFrame(() => { detailBodyEl.scrollTop = prevDetailScroll; });
+            }
             if (state.lang !== "es") flushAutoTranslations();
           }
+          const rfsBody = document.getElementById("rfsBodyScroll");
+          const prevRfsScroll = rfsBody ? rfsBody.scrollTop : 0;
           if (state.allReviewsProductId === productId && document.getElementById("allReviewsScreen").classList.contains("open")) {
             renderAllReviewsScreenContent();
+            if (rfsBody) {
+              rfsBody.scrollTop = prevRfsScroll;
+              requestAnimationFrame(() => { rfsBody.scrollTop = prevRfsScroll; });
+            }
             if (state.lang !== "es") flushAutoTranslations();
           }
         }
@@ -12074,8 +12184,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           }
           showToast(t("toastReviewThanks"));
           state.reviewDraftRating = 0;
+          const resetCommentEl = document.getElementById("reviewCommentInput");
+          if (resetCommentEl) resetCommentEl.value = "";
           await loadProductReviews(prodId);
-          await syncPublicCatalogAndSettings();
+          await refreshCatalogReviewRatingsOnly();
         } catch (err) {
           showToast(t("toastReviewError"));
           btn.disabled = false;
@@ -12084,11 +12196,21 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       });
     }
 
-    function openProductDetail(productId) {
+    function openProductDetail(productId, options = {}) {
       const p = PRODUCTS.find(x => x.id === productId);
       if (!p) return;
+      const detailModalEl = document.getElementById("detailModal");
+      const detailBodyElPrev = document.getElementById("detailModalBody");
+      const isAlreadyOpenSame = Boolean(
+        options && options.preserveScroll &&
+        detailModalEl && detailModalEl.classList.contains("open") &&
+        state.activeDetailId === productId
+      );
+      const savedScrollTop = isAlreadyOpenSame && detailBodyElPrev ? detailBodyElPrev.scrollTop : 0;
+      const savedCommentText = isAlreadyOpenSame ? (document.getElementById("reviewCommentInput")?.value || "") : "";
+      const savedDraftRating = isAlreadyOpenSame ? state.reviewDraftRating : 0;
       state.activeDetailId = productId;
-      state.reviewDraftRating = 0;
+      state.reviewDraftRating = savedDraftRating;
       const isWished = state.wish.includes(p.id);
       const inCart = state.cart.includes(p.id);
       const title = getProdTitle(p);
@@ -12313,16 +12435,31 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           </div>
         </div>
       `;
+      const restoredCommentEl = document.getElementById("reviewCommentInput");
+      if (isAlreadyOpenSame && restoredCommentEl && savedCommentText) {
+        restoredCommentEl.value = savedCommentText;
+      }
       bindReviewFormEvents();
       const detailBodyEl = document.getElementById("detailModalBody");
-      if (detailBodyEl) detailBodyEl.scrollTop = 0;
-      openModal("detailModal");
-      if (detailBodyEl) {
-        detailBodyEl.scrollTop = 0;
-        requestAnimationFrame(() => { detailBodyEl.scrollTop = 0; });
+      if (isAlreadyOpenSame) {
+        if (detailBodyEl) {
+          detailBodyEl.scrollTop = savedScrollTop;
+          requestAnimationFrame(() => { detailBodyEl.scrollTop = savedScrollTop; });
+        }
+        if (state.lang !== "es") flushAutoTranslations();
+      } else {
+        if (detailBodyEl) {
+          try { detailBodyEl.scrollTo({ top: 0, behavior: "instant" }); } catch {}
+          detailBodyEl.scrollTop = 0;
+        }
+        openModal("detailModal");
+        if (detailBodyEl) {
+          detailBodyEl.scrollTop = 0;
+          requestAnimationFrame(() => { detailBodyEl.scrollTop = 0; });
+        }
+        if (state.lang !== "es") flushAutoTranslations();
+        loadProductReviews(p.id);
       }
-      if (state.lang !== "es") flushAutoTranslations();
-      loadProductReviews(p.id);
     }
 
     function renderWishModal() {
@@ -12596,10 +12733,13 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (document.getElementById("profileDrawer").classList.contains("open")) renderProfileDrawer();
       if (document.getElementById("cartDrawer").classList.contains("open")) renderCartDrawer();
       if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId) {
-        openProductDetail(state.activeDetailId);
+        openProductDetail(state.activeDetailId, { preserveScroll: true });
       }
       if (document.getElementById("allReviewsScreen").classList.contains("open") && state.allReviewsProductId) {
+        const rfsB = document.getElementById("rfsBodyScroll");
+        const prevRfs = rfsB ? rfsB.scrollTop : 0;
         renderAllReviewsScreenContent();
+        if (rfsB) { rfsB.scrollTop = prevRfs; requestAnimationFrame(() => { rfsB.scrollTop = prevRfs; }); }
       }
       if (resetLumi) resetLumiChatForLanguage();
       else renderLumiOptions();
@@ -12672,7 +12812,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (document.getElementById("wishModal").classList.contains("open")) renderWishModal();
       if (document.getElementById("cartDrawer").classList.contains("open")) renderCartDrawer();
       if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId) {
-        openProductDetail(state.activeDetailId);
+        openProductDetail(state.activeDetailId, { preserveScroll: true });
       }
     }
 
@@ -12791,7 +12931,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         updateCounters();
         renderCatalog();
         if (document.getElementById("wishModal").classList.contains("open")) renderWishModal();
-        if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId === id) openProductDetail(id);
+        if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId === id) openProductDetail(id, { preserveScroll: true });
         return;
       }
 
@@ -12805,7 +12945,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         }
         updateCounters();
         showToast(t("cartAdded"));
-        if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId === id) openProductDetail(id);
+        if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId === id) openProductDetail(id, { preserveScroll: true });
         return;
       }
 
@@ -13216,7 +13356,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (document.getElementById("purchasesModal").classList.contains("open")) renderPurchasesModal();
       if (document.getElementById("adminModal").classList.contains("open")) renderAdminModal();
       if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId) {
-        openProductDetail(state.activeDetailId);
+        openProductDetail(state.activeDetailId, { preserveScroll: true });
       }
     }
 
@@ -13282,7 +13422,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           renderCatalog();
           if (document.getElementById("cartDrawer").classList.contains("open")) renderCartDrawer();
           if (document.getElementById("detailModal").classList.contains("open") && state.activeDetailId) {
-            openProductDetail(state.activeDetailId);
+            openProductDetail(state.activeDetailId, { preserveScroll: true });
           }
           if (document.getElementById("allReviewsScreen").classList.contains("open") && state.allReviewsProductId) {
             renderAllReviewsScreenContent();
@@ -14383,6 +14523,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
       const revVoteBtn = e.target.closest("[data-rev-vote]");
       if (revVoteBtn) {
+        e.preventDefault();
+        e.stopPropagation();
         if (!state.user || !sb) return;
         const revIdStr = revVoteBtn.getAttribute("data-rev-id");
         const revIdNum = Number(revIdStr);
@@ -14409,15 +14551,30 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
               target.helpful_count = Number(row.helpful_count) || 0;
               target.unhelpful_count = Number(row.unhelpful_count) || 0;
             }
+            const rfsScrollEl = document.getElementById("rfsBodyScroll");
+            const savedRfsScroll = rfsScrollEl ? rfsScrollEl.scrollTop : 0;
             if (document.getElementById("allReviewsScreen").classList.contains("open")) {
               renderAllReviewsScreenContent();
+              if (rfsScrollEl) {
+                rfsScrollEl.scrollTop = savedRfsScroll;
+                requestAnimationFrame(() => { rfsScrollEl.scrollTop = savedRfsScroll; });
+              }
             }
             if (state.activeDetailId) {
+              const detailBodyEl = document.getElementById("detailModalBody");
+              const savedDetailScroll = detailBodyEl ? detailBodyEl.scrollTop : 0;
+              const savedDraftComment = document.getElementById("reviewCommentInput")?.value || "";
               const box = document.getElementById("detailReviewsSection");
               const p = PRODUCTS.find(x => x.id === state.activeDetailId);
               if (box && p) {
                 box.innerHTML = renderReviewsSectionHtml(p, getCombinedProductReviews(p.id));
+                const cEl = document.getElementById("reviewCommentInput");
+                if (cEl && savedDraftComment) cEl.value = savedDraftComment;
                 bindReviewFormEvents();
+                if (detailBodyEl) {
+                  detailBodyEl.scrollTop = savedDetailScroll;
+                  requestAnimationFrame(() => { detailBodyEl.scrollTop = savedDetailScroll; });
+                }
               }
             }
           }
