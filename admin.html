@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Panel Administrador</title>
+  <meta name="theme-color" content="#090714" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1874,6 +1880,40 @@
               </div>
             </div>
 
+            <!-- NOTIFICACIONES PUSH EN EL MENÚ (PWA) -->
+            <div class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>Notificaciones Push en el Menú (PWA)</h3>
+                  <p>Personaliza el aviso no intrusivo que aparece únicamente dentro del menú lateral de la tienda antes del permiso de Chrome.</p>
+                </div>
+                <span class="badge info" id="adminPushStatusBadge">Verificando...</span>
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <strong>Mostrar aviso Push en el menú</strong>
+                  <small>Si lo apagas, no aparecerá la tarjeta de activar notificaciones en el menú de <code>index.html</code>.</small>
+                </div>
+                <label class="switch"><input type="checkbox" id="setPushEnabled" checked /><span class="slider"></span></label>
+              </div>
+              <div class="field">
+                <label for="setPushTitle">Título del aviso personalizado</label>
+                <input class="form-input" id="setPushTitle" type="text" placeholder="Activa las notificaciones de Lumen Hub" />
+              </div>
+              <div class="field">
+                <label for="setPushDesc">Mensaje explicando para qué activar notificaciones</label>
+                <textarea class="form-textarea" id="setPushDesc" rows="3" placeholder="Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF."></textarea>
+              </div>
+              <div class="field">
+                <label for="setPushVapid">Clave pública VAPID (opcional · Web Push servidor)</label>
+                <input class="form-input" id="setPushVapid" type="text" placeholder="Pega aquí tu VAPID Public Key cuando configures envío desde servidor" />
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn-secondary" id="adminEnablePushBtn">🔔 Activar Push en este celular (Admin)</button>
+                <button type="button" class="btn-sm btn-info" id="adminTestPushBtn" style="height:40px;padding:0 14px;">Probar notificación</button>
+              </div>
+            </div>
+
             <!-- GESTOR DE BANNERS ROTATIVOS (PC Y MÓVIL) CON BÚSQUEDA DINÁMICA -->
             <div class="panel-card">
               <div class="panel-head">
@@ -2031,8 +2071,11 @@
             <input class="form-input" id="prodId" type="text" required placeholder="ej-pack-plantillas-3d" />
           </div>
           <div class="field">
-            <label for="prodOrderCode">Código de orden</label>
-            <input class="form-input" id="prodOrderCode" type="text" placeholder="Ej. LH-001" />
+            <label for="prodOrderCode">Código de orden (correlativo automático)</label>
+            <div style="display:flex;gap:6px;">
+              <input class="form-input" id="prodOrderCode" type="text" placeholder="Ej. CERT-01 o PDF-01" style="flex:1;" />
+              <button type="button" class="btn-sm btn-info" id="autoOrderCodeBtn" style="height:40px;" title="Calcular siguiente código correlativo según el tipo">↻ Auto</button>
+            </div>
           </div>
           <div class="field">
             <label for="prodType">Tipo de producto *</label>
@@ -3519,6 +3562,143 @@ INSERT INTO public.products (
   ('pack-jaboneria-premium', 'CERT-13', 'El Pack Premium de la Jabonería (+150 Fórmulas)', 'Accede a la biblioteca más completa de cosmética y jabonería artesanal con más de 150 fórmulas probadas para crear tu marca.', 'Da el salto de principiante a creadora de tu propia línea de cosmética natural con un compendio exhaustivo de más de 150 formulaciones listas para elaborar y comercializar. Incluye jabones orgánicos, champú y acondicionador sólido, bombas efervescentes de baño, bálsamos labiales, exfoliantes corporales y velas de masaje, todo explicado con rigor técnico, sustitutos naturales y criterios de rentabilidad.', 'course', 'HOTMART · VIDEO HD', 'beauty', 'Cosmética Artesanal, +150 Fórmulas, Belleza & Cuidado', FALSE, 0, NULL, 110.9, 5.0, 312, NULL, 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=700&q=80', '["https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1607006344380-b6775a0824a7?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80", "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?auto=format&fit=crop&w=800&q=80"]'::jsonb, '["Área temática: Alta Cosmética y Jabonería Natural", "Modalidad: Biblioteca HD + Recetarios · Acceso vitalicio", "Certificación: Certificado oficial en Hotmart", "Garantía y soporte: 7 días de garantía + Soporte 24/7"]'::jsonb, '["Más de 150 fórmulas verificadas de jabones orgánicos, champú sólido y bombas de baño", "Tablas de sustitución de aceites, mantecas vegetales, tensioactivos y activos botánicos", "Guía de buenas prácticas de manufactura, conservación y control de calidad", "Módulo de branding, etiquetado profesional y creación de sets de regalo de alto valor", "Certificado oficial descargable y acceso permanente en Hotmart"]'::jsonb, 'https://hotmart.com', '[]'::jsonb, '', TRUE, 15)
 ON CONFLICT (id) DO NOTHING;
 
+-- ============================================================================
+-- LUMEN HUB — ACTUALIZACIÓN SQL v4 (PWA Push, Configuración General y Correlativos)
+-- ============================================================================
+-- Instrucciones:
+-- 1. Abre Supabase -> SQL Editor -> New Query
+-- 2. Pega todo este script y pulsa "Run"
+-- 3. Es 100% seguro re-ejecutarlo: NO borra productos, pedidos, usuarios ni reseñas.
+-- ============================================================================
+
+-- 1. Nuevas columnas en site_settings para el aviso personalizado de notificaciones Push en el menú
+ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS push_prompt_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS push_prompt_title TEXT NOT NULL DEFAULT 'Activa las notificaciones de Lumen Hub',
+  ADD COLUMN IF NOT EXISTS push_prompt_desc TEXT NOT NULL DEFAULT 'Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.',
+  ADD COLUMN IF NOT EXISTS push_vapid_public_key TEXT NOT NULL DEFAULT '';
+
+-- 2. Asegurar columnas completas de moderación en product_reviews (por si falta alguna)
+ALTER TABLE public.product_reviews
+  ADD COLUMN IF NOT EXISTS is_seed BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS is_hidden BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD COLUMN IF NOT EXISTS helpful_count INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS unhelpful_count INTEGER NOT NULL DEFAULT 0;
+
+-- 3. Tabla de suscripciones Web Push (clientes y administradores)
+CREATE TABLE IF NOT EXISTS public.push_subscriptions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_email TEXT DEFAULT '',
+  is_admin BOOLEAN NOT NULL DEFAULT FALSE,
+  endpoint TEXT UNIQUE NOT NULL,
+  p256dh TEXT DEFAULT '',
+  auth_key TEXT DEFAULT '',
+  user_agent TEXT DEFAULT '',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user_id ON public.push_subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_active ON public.push_subscriptions(is_active);
+
+ALTER TABLE public.push_subscriptions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Push subs read own or admin" ON public.push_subscriptions;
+CREATE POLICY "Push subs read own or admin" ON public.push_subscriptions
+FOR SELECT TO authenticated
+USING (auth.uid() = user_id OR public.is_lumen_admin());
+
+DROP POLICY IF EXISTS "Push subs manage own or admin" ON public.push_subscriptions;
+CREATE POLICY "Push subs manage own or admin" ON public.push_subscriptions
+FOR ALL TO authenticated
+USING (auth.uid() = user_id OR public.is_lumen_admin())
+WITH CHECK (auth.uid() = user_id OR public.is_lumen_admin());
+
+-- 4. Función RPC segura para guardar/actualizar suscripciones Push (soporta visitantes y usuarios con sesión)
+CREATE OR REPLACE FUNCTION public.upsert_push_subscription(
+  p_endpoint TEXT,
+  p_p256dh TEXT DEFAULT '',
+  p_auth_key TEXT DEFAULT '',
+  p_user_agent TEXT DEFAULT ''
+)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_uid UUID := auth.uid();
+  v_email TEXT := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_is_admin BOOLEAN := CASE WHEN v_uid IS NOT NULL THEN public.is_lumen_admin() ELSE FALSE END;
+BEGIN
+  IF coalesce(trim(p_endpoint), '') = '' THEN
+    RAISE EXCEPTION 'Endpoint requerido';
+  END IF;
+
+  INSERT INTO public.push_subscriptions (
+    user_id, user_email, is_admin, endpoint, p256dh, auth_key, user_agent, is_active, created_at, updated_at
+  )
+  VALUES (
+    v_uid, v_email, v_is_admin, trim(p_endpoint), coalesce(p_p256dh, ''), coalesce(p_auth_key, ''), coalesce(p_user_agent, ''), TRUE, NOW(), NOW()
+  )
+  ON CONFLICT (endpoint) DO UPDATE SET
+    user_id = COALESCE(EXCLUDED.user_id, public.push_subscriptions.user_id),
+    user_email = CASE WHEN EXCLUDED.user_email <> '' THEN EXCLUDED.user_email ELSE public.push_subscriptions.user_email END,
+    is_admin = EXCLUDED.is_admin,
+    p256dh = EXCLUDED.p256dh,
+    auth_key = EXCLUDED.auth_key,
+    user_agent = EXCLUDED.user_agent,
+    is_active = TRUE,
+    updated_at = NOW();
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.upsert_push_subscription(TEXT, TEXT, TEXT, TEXT) TO anon, authenticated;
+
+-- 5. Función RPC para calcular el siguiente código correlativo real por tipo (CERT-XX, PDF-XX, EBOOK-XX)
+CREATE OR REPLACE FUNCTION public.get_next_product_order_code(p_type TEXT DEFAULT 'course')
+RETURNS TEXT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+DECLARE
+  v_prefix TEXT;
+  v_max_num INTEGER := 0;
+BEGIN
+  v_prefix := CASE lower(coalesce(trim(p_type), 'course'))
+    WHEN 'pdf' THEN 'PDF'
+    WHEN 'ebook' THEN 'EBOOK'
+    WHEN 'drive' THEN 'PDF'
+    ELSE 'CERT'
+  END;
+
+  SELECT COALESCE(MAX((regexp_match(upper(trim(order_code)), '^' || v_prefix || '-([0-9]+)$'))[1]::INTEGER), 0)
+  INTO v_max_num
+  FROM public.products
+  WHERE upper(trim(coalesce(order_code, ''))) ~ ('^' || v_prefix || '-[0-9]+$');
+
+  RETURN v_prefix || '-' || lpad((v_max_num + 1)::TEXT, 2, '0');
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_next_product_order_code(TEXT) TO authenticated;
+
+-- 6. Habilitar Realtime en product_reviews y push_subscriptions si aún no están añadidos
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication_tables
+    WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'product_reviews'
+  ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.product_reviews;
+  END IF;
+END $$;
+
 `;
 
     const FALLBACK_PRODUCTS = [
@@ -4410,6 +4590,10 @@ ON CONFLICT (id) DO NOTHING;
         announcement_text: "",
         maintenance_mode: false,
         terms_text: "Lumen Hub opera como catálogo digital curado. Tu cuenta se utiliza únicamente para vincular tus compras verificadas, guardar tus preferencias y brindarte acceso a tus enlaces de descarga en Google Drive o cursos adquiridos en Hotmart. Al registrarte, aceptas el uso responsable de tus accesos personales.",
+        push_prompt_enabled: true,
+        push_prompt_title: "Activa las notificaciones de Lumen Hub",
+        push_prompt_desc: "Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.",
+        push_vapid_public_key: "",
         banners_json: [...DEFAULT_BANNERS],
         categories_json: [...DEFAULT_CATEGORIES],
         avatars_json: [...DEFAULT_AVATARS]
@@ -4622,7 +4806,7 @@ ON CONFLICT (id) DO NOTHING;
       state.isLoadingCloud = true;
       if (!state.products.length) renderAdminSkeletons();
 
-      const tables = ["products", "orders", "product_links", "product_reviews", "profiles", "site_settings", "coupons", "notifications", "notification_reads", "audit_logs"];
+      const tables = ["products", "orders", "product_links", "product_reviews", "profiles", "site_settings", "coupons", "notifications", "notification_reads", "push_subscriptions", "audit_logs"];
       const diag = {};
 
       // 1. Products
@@ -4739,6 +4923,13 @@ ON CONFLICT (id) DO NOTHING;
         if (error) diag.notification_reads = { ok: false, count: 0, note: error.message };
         else diag.notification_reads = { ok: true, count: count || 0, note: "Conectada" };
       } catch (e) { diag.notification_reads = { ok: false, count: 0, note: e.message }; }
+
+      // 7C. Push Subscriptions
+      try {
+        const { count, error } = await sb.from("push_subscriptions").select("id", { count: "exact", head: true });
+        if (error) diag.push_subscriptions = { ok: false, count: 0, note: error.message };
+        else diag.push_subscriptions = { ok: true, count: count || 0, note: "Conectada" };
+      } catch (e) { diag.push_subscriptions = { ok: false, count: 0, note: e.message }; }
 
       // 8. Audit Logs (solo últimos 10 para Dashboard + conteo exacto; historial completo paginado por mes)
       try {
@@ -5499,6 +5690,15 @@ ON CONFLICT (id) DO NOTHING;
       document.getElementById("setAnnText").value = s.announcement_text || "";
       document.getElementById("setMaintenance").checked = Boolean(s.maintenance_mode);
       document.getElementById("setTerms").value = s.terms_text || "";
+      const pEn = document.getElementById("setPushEnabled");
+      if (pEn) pEn.checked = s.push_prompt_enabled !== false;
+      const pTi = document.getElementById("setPushTitle");
+      if (pTi) pTi.value = s.push_prompt_title || "Activa las notificaciones de Lumen Hub";
+      const pDe = document.getElementById("setPushDesc");
+      if (pDe) pDe.value = s.push_prompt_desc || "Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.";
+      const pVa = document.getElementById("setPushVapid");
+      if (pVa) pVa.value = s.push_vapid_public_key || "";
+      updateAdminPushBadge();
 
       renderBannersEditor();
       renderCategoriesEditor();
@@ -5767,7 +5967,7 @@ ON CONFLICT (id) DO NOTHING;
     }
 
     function renderAudit() {
-      const tables = ["products", "orders", "product_links", "product_reviews", "profiles", "site_settings", "coupons", "notifications", "notification_reads", "audit_logs"];
+      const tables = ["products", "orders", "product_links", "product_reviews", "profiles", "site_settings", "coupons", "notifications", "notification_reads", "push_subscriptions", "audit_logs"];
       document.getElementById("dbDiagGrid").innerHTML = tables.map(t => {
         const d = state.dbDiag[t] || { ok: false, count: 0, note: "Sin verificar" };
         return `
@@ -6636,8 +6836,45 @@ ON CONFLICT (id) DO NOTHING;
       saveProdDraft();
     });
 
+    let prodOrderCodeManuallyEdited = false;
+    let prodSlugManuallyEdited = false;
+
+    function getOrderCodePrefix(prodType) {
+      const t = String(prodType || "course").toLowerCase().trim();
+      if (t === "pdf" || t === "drive") return "PDF";
+      if (t === "ebook") return "EBOOK";
+      return "CERT";
+    }
+
+    function getNextOrderCode(prodType, excludeId = "") {
+      const prefix = getOrderCodePrefix(prodType);
+      const rx = new RegExp("^" + prefix + "-(\\d+)$", "i");
+      let maxNum = 0;
+      (state.products || []).forEach(p => {
+        if (!p) return;
+        if (excludeId && p.id === excludeId) return;
+        const m = String(p.order_code || "").trim().match(rx);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(2, "0")}`;
+    }
+
     function syncProdTypeFields() {
       const t = document.getElementById("prodType").value;
+      const isNewProd = !document.getElementById("prodEditingOrigId").value;
+      const codeInput = document.getElementById("prodOrderCode");
+      if (codeInput && !isPopulatingProdModal) {
+        const curCode = codeInput.value.trim().toUpperCase();
+        const desiredPrefix = getOrderCodePrefix(t);
+        const matchesOtherAutoPrefix = /^(CERT|PDF|EBOOK)-\d+$/.test(curCode) && !curCode.startsWith(desiredPrefix + "-");
+        if (isNewProd && (!prodOrderCodeManuallyEdited || !curCode || matchesOtherAutoPrefix)) {
+          codeInput.value = getNextOrderCode(t);
+          prodOrderCodeManuallyEdited = false;
+        }
+      }
       const driveWrap = document.getElementById("prodDriveWrap");
       const driveLbl = document.getElementById("prodDriveLabel");
       const driveInp = document.getElementById("prodDriveUrl");
@@ -6731,11 +6968,16 @@ ON CONFLICT (id) DO NOTHING;
 
       document.getElementById("prodModalTitle").textContent = prod ? "Editar Producto" : "Nuevo Producto";
       document.getElementById("prodEditingOrigId").value = prod ? prod.id : "";
+      const initialProdType = useDraft ? (draft.type || "pdf") : (prod ? prod.type : "pdf");
+      prodOrderCodeManuallyEdited = Boolean(prod || (useDraft && draft.orderCode));
+      prodSlugManuallyEdited = Boolean(prod || (useDraft && draft.id));
       document.getElementById("prodId").value = useDraft ? (draft.id || "") : (prod ? prod.id : "");
       document.getElementById("prodId").readOnly = Boolean(prod);
-      document.getElementById("prodOrderCode").value = useDraft ? (draft.orderCode || "") : (prod ? (prod.order_code || "") : ("CERT-" + String(state.products.length + 1).padStart(2, "0")));
+      document.getElementById("prodType").value = initialProdType;
+      document.getElementById("prodOrderCode").value = useDraft
+        ? (draft.orderCode || getNextOrderCode(initialProdType))
+        : (prod ? (prod.order_code || getNextOrderCode(initialProdType, prod.id)) : getNextOrderCode(initialProdType));
       document.getElementById("prodTitle").value = useDraft ? (draft.title || "") : (prod ? prod.title : "");
-      document.getElementById("prodType").value = useDraft ? (draft.type || "pdf") : (prod ? prod.type : "pdf");
 
       const origPrice = prod ? (prod.old_price_usd ? prod.old_price_usd : prod.price_usd) : "";
       document.getElementById("prodOriginalPrice").value = useDraft ? (draft.originalPrice ?? "") : origPrice;
@@ -6800,10 +7042,29 @@ ON CONFLICT (id) DO NOTHING;
     });
     document.getElementById("prodOriginalPrice").addEventListener("input", updateProductPricePreview);
     document.getElementById("prodTitle").addEventListener("input", e => {
-      if (!document.getElementById("prodEditingOrigId").value) {
+      if (!document.getElementById("prodEditingOrigId").value && !prodSlugManuallyEdited) {
         document.getElementById("prodId").value = slugify(e.target.value);
       }
     });
+    document.getElementById("prodId").addEventListener("input", e => {
+      if (!document.getElementById("prodEditingOrigId").value) {
+        prodSlugManuallyEdited = Boolean(e.target.value.trim());
+      }
+    });
+    document.getElementById("prodOrderCode").addEventListener("input", e => {
+      prodOrderCodeManuallyEdited = Boolean(e.target.value.trim());
+    });
+    const autoOrderCodeBtn = document.getElementById("autoOrderCodeBtn");
+    if (autoOrderCodeBtn) {
+      autoOrderCodeBtn.addEventListener("click", () => {
+        const t = document.getElementById("prodType").value;
+        const origId = document.getElementById("prodEditingOrigId").value;
+        document.getElementById("prodOrderCode").value = getNextOrderCode(t, origId);
+        prodOrderCodeManuallyEdited = false;
+        saveProdDraft();
+        showToast("Código correlativo calculado ✓");
+      });
+    }
     document.getElementById("prodImg").addEventListener("input", e => {
       document.getElementById("prodImgPreview").src = optCloudinaryUrl(e.target.value.trim(), 160);
     });
@@ -6828,11 +7089,21 @@ ON CONFLICT (id) DO NOTHING;
       const oldPriceUsd = discountPct > 0 ? originalPrice : null;
 
       if (!id || !title) { showToast("ID y título son obligatorios"); return; }
+      if (!origId && state.products.some(p => p.id === id)) {
+        showToast("Ya existe un producto con ese ID (slug). Usa otro ID único.");
+        return;
+      }
       if (!tempProdCategories.length) { showToast("Selecciona al menos una categoría para el producto"); return; }
+
+      let finalOrderCode = document.getElementById("prodOrderCode").value.trim().toUpperCase();
+      if (!finalOrderCode) {
+        finalOrderCode = getNextOrderCode(type, origId);
+        document.getElementById("prodOrderCode").value = finalOrderCode;
+      }
 
       const record = {
         id,
-        order_code: document.getElementById("prodOrderCode").value.trim(),
+        order_code: finalOrderCode,
         title,
         headline: "",
         description: document.getElementById("prodDesc").value.trim(),
@@ -6930,6 +7201,7 @@ ON CONFLICT (id) DO NOTHING;
       const copy = {
         ...orig,
         id: orig.id + "-copia-" + Math.floor(Math.random() * 900 + 100),
+        order_code: getNextOrderCode(orig.type),
         title: orig.title + " (Copia)",
         is_active: false,
         sort_order: state.products.length + 1,
@@ -7455,6 +7727,10 @@ ON CONFLICT (id) DO NOTHING;
         announcement_text: document.getElementById("setAnnText").value.trim(),
         maintenance_mode: document.getElementById("setMaintenance").checked,
         terms_text: document.getElementById("setTerms").value.trim(),
+        push_prompt_enabled: document.getElementById("setPushEnabled") ? document.getElementById("setPushEnabled").checked : true,
+        push_prompt_title: document.getElementById("setPushTitle") ? document.getElementById("setPushTitle").value.trim() : "",
+        push_prompt_desc: document.getElementById("setPushDesc") ? document.getElementById("setPushDesc").value.trim() : "",
+        push_vapid_public_key: document.getElementById("setPushVapid") ? document.getElementById("setPushVapid").value.trim() : "",
         banners_json: banners,
         categories_json: cats,
         avatars_json: avs,
@@ -7465,8 +7741,20 @@ ON CONFLICT (id) DO NOTHING;
       btn.disabled = true;
       try {
         if (!state.demoMode && sb) {
-          const { error } = await sb.from("site_settings").upsert(payload, { onConflict: "id" });
-          if (error) { showToast("Error guardando ajustes: " + error.message); return; }
+          let { error } = await sb.from("site_settings").upsert(payload, { onConflict: "id" });
+          if (error && /push_prompt_|push_vapid_/i.test(error.message || "")) {
+            const basePayload = { ...payload };
+            delete basePayload.push_prompt_enabled;
+            delete basePayload.push_prompt_title;
+            delete basePayload.push_prompt_desc;
+            delete basePayload.push_vapid_public_key;
+            const retry = await sb.from("site_settings").upsert(basePayload, { onConflict: "id" });
+            if (retry.error) { showToast("Error guardando ajustes: " + retry.error.message); return; }
+            showToast("Ajustes guardados (ejecuta supabase_actualizacion_v4.sql para guardar campos Push)");
+          } else if (error) {
+            showToast("Error guardando ajustes: " + error.message);
+            return;
+          }
         }
         state.settings = payload;
         renderSettingsForm();
@@ -7919,7 +8207,13 @@ ON CONFLICT (id) DO NOTHING;
         if (sb && typeof sb.channel === "function") {
           try {
             sb.channel("lumen_hub_admin_orders_live")
-              .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, () => {
+              .on("postgres_changes", { event: "*", schema: "public", table: "orders" }, (payload) => {
+                if (payload && payload.eventType === "INSERT" && payload.new) {
+                  notifyAdminDevice(
+                    "🛒 Nuevo pedido en Lumen Hub",
+                    `${payload.new.user_email || "Cliente"} solicitó ${payload.new.product_title || payload.new.product_id || "un producto"}`
+                  );
+                }
                 syncAllCloud();
               })
               .on("postgres_changes", { event: "*", schema: "public", table: "product_reviews" }, () => {
@@ -7937,6 +8231,107 @@ ON CONFLICT (id) DO NOTHING;
       }
     }
 
+    /* =========================================================
+       ADMIN PWA SERVICE WORKER & PUSH NOTIFICATIONS
+    ========================================================= */
+    let adminSwReg = null;
+
+    async function registerAdminSW() {
+      if (IS_LOCAL_PREVIEW || !("serviceWorker" in navigator)) return null;
+      try {
+        adminSwReg = await navigator.serviceWorker.register("sw.js", { scope: "./" });
+        return adminSwReg;
+      } catch (e) {
+        console.warn("Admin SW optional:", e);
+        return null;
+      }
+    }
+
+    function updateAdminPushBadge() {
+      const badge = document.getElementById("adminPushStatusBadge");
+      const btn = document.getElementById("adminEnablePushBtn");
+      if (!badge) return;
+      if (!("Notification" in window)) {
+        badge.className = "badge off";
+        badge.textContent = "No soportado";
+        if (btn) btn.disabled = true;
+        return;
+      }
+      const perm = Notification.permission;
+      if (perm === "granted") {
+        badge.className = "badge ok";
+        badge.textContent = "✓ Activas en este dispositivo";
+        if (btn) btn.textContent = "✓ Push activo (Re-sincronizar)";
+      } else if (perm === "denied") {
+        badge.className = "badge off";
+        badge.textContent = "Bloqueadas en navegador";
+        if (btn) btn.textContent = "Permiso bloqueado en Chrome";
+      } else {
+        badge.className = "badge warn";
+        badge.textContent = "Sin activar aún";
+        if (btn) btn.textContent = "🔔 Activar Push en este celular (Admin)";
+      }
+    }
+
+    function notifyAdminDevice(title, body) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const opts = {
+        body: body || "Tienes una novedad en Lumen Hub Admin.",
+        icon: "icon-192.png",
+        badge: "icon-192.png",
+        tag: "lumen-admin-" + Date.now(),
+        data: { url: "/admin.html" }
+      };
+      if (adminSwReg && typeof adminSwReg.showNotification === "function") {
+        adminSwReg.showNotification(title, opts).catch(() => {});
+      } else {
+        try { new Notification(title, opts); } catch {}
+      }
+    }
+
+    const adminEnablePushBtn = document.getElementById("adminEnablePushBtn");
+    if (adminEnablePushBtn) {
+      adminEnablePushBtn.addEventListener("click", async () => {
+        if (!("Notification" in window)) {
+          showToast("Este navegador no soporta notificaciones push.");
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        updateAdminPushBadge();
+        if (perm !== "granted") {
+          showToast("Permiso de notificaciones no concedido.");
+          return;
+        }
+        await registerAdminSW();
+        if (!state.demoMode && sb) {
+          try {
+            await sb.rpc("upsert_push_subscription", {
+              p_endpoint: "admin-browser://" + (state.user ? state.user.id : "admin") + "/" + (navigator.platform || "web"),
+              p_p256dh: "",
+              p_auth_key: "",
+              p_user_agent: (navigator.userAgent || "").slice(0, 240)
+            });
+          } catch {}
+        }
+        notifyAdminDevice("Lumen Hub Admin ✓", "Recibirás avisos instantáneos cuando entren pedidos nuevos.");
+        showToast("Notificaciones activadas para este dispositivo ✓");
+      });
+    }
+
+    const adminTestPushBtn = document.getElementById("adminTestPushBtn");
+    if (adminTestPushBtn) {
+      adminTestPushBtn.addEventListener("click", () => {
+        if (!("Notification" in window) || Notification.permission !== "granted") {
+          showToast("Primero pulsa 'Activar Push en este celular'");
+          return;
+        }
+        notifyAdminDevice("Prueba de Lumen Hub 🔔", "Las notificaciones nativas están funcionando correctamente.");
+        showToast("Notificación de prueba enviada ✓");
+      });
+    }
+
+    registerAdminSW();
+    updateAdminPushBadge();
     bootAdmin();
   </script>
 </body>

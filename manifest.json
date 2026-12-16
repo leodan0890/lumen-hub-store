@@ -1,0 +1,30 @@
+{
+  "name": "Lumen Hub — Cursos Online y Packs PDF",
+  "short_name": "Lumen Hub",
+  "description": "Catálogo digital de cursos online en video HD, planos y plantillas PDF descargables.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#090714",
+  "theme_color": "#7C3AED",
+  "lang": "es-PE",
+  "categories": [
+    "education",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta http-equiv="Accept-CH" content="DPR, Viewport-Width, Width" />
   <title>LUMEN HUB — Cursos Online, Planos y Plantillas PDF</title>
+  <meta name="theme-color" content="#090714" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -4026,6 +4032,125 @@
     .skeleton-line.lg { width: 88%; height: 14px; }
     .skeleton-line.btn { width: 100%; height: 35px; border-radius: 10px; margin-top: 4px; }
 
+    /* Tarjetas clicables con feedback sutil y respeto al scroll */
+    .prod-card[data-card-product],
+    .trend-card[data-card-product] {
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .prod-card[data-card-product]:hover,
+    .trend-card[data-card-product]:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Botón Compartir en el encabezado de Detalles del Producto */
+    .detail-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .btn-share-detail {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: var(--accent-purple-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-purple-bright);
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-share-detail:hover {
+      border-color: var(--accent-purple);
+      background: rgba(124, 58, 237, 0.22);
+    }
+    .btn-share-detail:active {
+      transform: scale(0.95);
+    }
+
+    /* Aviso personalizado de Notificaciones Push (exclusivo en el menú lateral) */
+    .side-push-card {
+      margin: 12px 2px 6px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(124, 58, 237, 0.14), rgba(6, 182, 212, 0.08));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .side-push-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .side-push-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #7C3AED, #5B21B6);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .side-push-title {
+      margin: 0;
+      font-size: 0.80rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+    .side-push-desc {
+      margin: 0;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.42;
+    }
+    .side-push-btn {
+      width: 100%;
+      height: 35px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.30);
+    }
+    .side-push-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .side-push-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-emerald);
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.30);
+    }
+    .side-push-status.denied {
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.32);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
     /* Botón de aviso legal independiente (i) junto al título de reseñas */
     .reviews-title-group {
       display: inline-flex;
@@ -4269,6 +4394,20 @@
         <span data-i18n="navPdf">Planos y Plantillas PDF</span>
       </button>
 
+      <div id="sidePushPromptWrap" style="display:none;">
+        <div class="side-group-label">AVISOS EN TU CELULAR</div>
+        <div class="side-push-card" id="sidePushCard">
+          <div class="side-push-head">
+            <span class="side-push-ico" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
+            <h4 class="side-push-title" id="sidePushTitle">Activa las notificaciones de Lumen Hub</h4>
+          </div>
+          <p class="side-push-desc" id="sidePushDesc">Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.</p>
+          <div id="sidePushActionArea"></div>
+        </div>
+      </div>
+
       <div id="sideAdminShortcutWrap" style="display:none;">
         <div class="side-group-label" data-i18n="adminGroup">ADMINISTRACIÓN</div>
         <a href="admin.html" class="side-nav-btn">
@@ -4336,7 +4475,13 @@
     <div class="modal-panel">
       <div class="modal-head">
         <h3 data-i18n="productDetails">Detalles del Producto</h3>
-        <button class="icon-btn" data-close-modal="detailModal">✕</button>
+        <div class="detail-head-actions">
+          <button type="button" class="btn-share-detail" id="detailShareBtn" aria-label="Compartir producto" title="Compartir enlace del producto">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Compartir</span>
+          </button>
+          <button class="icon-btn" data-close-modal="detailModal">✕</button>
+        </div>
       </div>
       <div class="modal-body" id="detailModalBody"></div>
     </div>
@@ -10160,6 +10305,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         maintEl.style.display = (s.maintenance_mode && !state.isAdmin) ? "flex" : "none";
       }
       if (state.user) renderProfileDrawer();
+      renderSidebarPushCard();
     }
 
     async function syncPublicCatalogAndSettings() {
@@ -10229,6 +10375,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       renderAllUI(false);
       if (state.lang !== "es") preloadCatalogTranslations(state.lang);
       restorePendingAuthIntent();
+      openDeepLinkedProductIfNeeded();
       bindPublicRealtimeSync();
     }
 
@@ -11323,7 +11470,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         const trendRibbonText = orderStatus === "approved" ? t("ribbonOwned") : `-${p.discountPct}% OFF`;
         const detailLabel = orderStatus === "approved" ? t("accessBtn") : t("detailsBtn");
         return `
-          <article class="trend-card">
+          <article class="trend-card" data-card-product="${p.id}">
             <div class="trend-media">
               <img src="${escapeUrlAttr(optCloudinaryUrl(p.img, 540))}" alt="${escapeAttr(title)}" loading="lazy" />
               <span class="ribbon ${trendRibbonClass}">${trendRibbonText}</span>
@@ -11451,7 +11598,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const detailLabel = orderStatus === "approved" ? t("accessBtn") : t("detailsBtn");
 
       return `
-        <article class="prod-card">
+        <article class="prod-card" data-card-product="${p.id}">
           <div class="prod-media">
             <img src="${escapeUrlAttr(optCloudinaryUrl(p.img, 540))}" alt="${escapeAttr(title)}" loading="lazy" />
             <span class="ribbon ${ribbonClass}">${ribbonText}</span>
@@ -12878,6 +13025,16 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         return;
       }
 
+      // Tarjeta completa clicable (Catálogo, Guardados y Tendencia) con filtro anti-scroll
+      if (!e.target.closest("button, a, input, select, textarea, label, [data-toggle-wish], [data-add-cart]")) {
+        const cardEl = e.target.closest("[data-card-product]");
+        if (cardEl && !wasCardGestureScroll()) {
+          closePopovers();
+          openProductDetail(cardEl.getAttribute("data-card-product"));
+          return;
+        }
+      }
+
       const closeModalBtn = e.target.closest("[data-close-modal]");
       if (closeModalBtn) { closeAllOverlays(true); return; }
 
@@ -13101,7 +13258,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     }, { passive: true });
 
-    document.getElementById("openSidebarBtn").addEventListener("click", () => openDrawer("sidebarDrawer"));
+    document.getElementById("openSidebarBtn").addEventListener("click", () => {
+      renderSidebarPushCard();
+      openDrawer("sidebarDrawer");
+    });
     document.getElementById("closeSidebarBtn").addEventListener("click", () => closeAllOverlays(true));
     document.getElementById("globalBackdrop").addEventListener("click", () => closeAllOverlays(true));
 
@@ -14115,6 +14275,12 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
               syncCloudData();
               if (payload.eventType === "INSERT" && row.title) {
                 showToast("🔔 " + row.title);
+                dispatchLocalNativeNotification({
+                  title: row.title,
+                  body: row.message || "Tienes un nuevo aviso en Lumen Hub.",
+                  url: row.product_id ? `/index.html?producto=${encodeURIComponent(row.product_id)}` : "/index.html",
+                  tag: "lumen-notif-" + (row.id || Date.now())
+                });
               }
             }
           })
@@ -14897,6 +15063,331 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       });
     })();
 
+    /* =========================================================
+       PWA SERVICE WORKER, MENU PUSH PROMPT, SHARE & ANTI-SCROLL CARD TAP
+    ========================================================= */
+    const IS_LOCAL_FILE_PREVIEW = window.location.protocol === "file:" || window.location.protocol === "content:";
+    let swRegistrationRef = null;
+    let deepLinkHandled = false;
+
+    // 1. Filtro anti-scroll para tarjetas de producto clicables (umbral de 10 px + enfriamiento de scroll)
+    const cardTapState = {
+      active: false,
+      moved: false,
+      startX: 0,
+      startY: 0,
+      startWinY: 0,
+      startRowX: 0,
+      rowEl: null,
+      lastScrollAt: 0
+    };
+
+    window.addEventListener("scroll", () => {
+      cardTapState.lastScrollAt = Date.now();
+      if (cardTapState.active) cardTapState.moved = true;
+    }, { passive: true });
+
+    document.addEventListener("scroll", (e) => {
+      if (e.target && e.target.classList && (e.target.classList.contains("trending-row") || e.target.classList.contains("modal-body"))) {
+        cardTapState.lastScrollAt = Date.now();
+        if (cardTapState.active) cardTapState.moved = true;
+      }
+    }, true);
+
+    document.addEventListener("pointerdown", (e) => {
+      const card = e.target.closest("[data-card-product]");
+      if (!card) {
+        cardTapState.active = false;
+        return;
+      }
+      cardTapState.active = true;
+      cardTapState.moved = false;
+      cardTapState.startX = e.clientX;
+      cardTapState.startY = e.clientY;
+      cardTapState.startWinY = window.scrollY || 0;
+      const row = card.closest(".trending-row");
+      cardTapState.rowEl = row || null;
+      cardTapState.startRowX = row ? row.scrollLeft : 0;
+    }, { passive: true });
+
+    document.addEventListener("pointermove", (e) => {
+      if (!cardTapState.active || cardTapState.moved) return;
+      const dx = Math.abs(e.clientX - cardTapState.startX);
+      const dy = Math.abs(e.clientY - cardTapState.startY);
+      const dWinY = Math.abs((window.scrollY || 0) - cardTapState.startWinY);
+      const dRowX = cardTapState.rowEl ? Math.abs(cardTapState.rowEl.scrollLeft - cardTapState.startRowX) : 0;
+      if (dx > 10 || dy > 10 || dWinY > 6 || dRowX > 6) {
+        cardTapState.moved = true;
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!cardTapState.active || cardTapState.moved || !e.touches || !e.touches.length) return;
+      const t0 = e.touches[0];
+      const dx = Math.abs(t0.clientX - cardTapState.startX);
+      const dy = Math.abs(t0.clientY - cardTapState.startY);
+      if (dx > 10 || dy > 10) cardTapState.moved = true;
+    }, { passive: true });
+
+    document.addEventListener("pointercancel", () => {
+      cardTapState.moved = true;
+      cardTapState.active = false;
+    }, { passive: true });
+
+    function wasCardGestureScroll() {
+      const recentScroll = (Date.now() - cardTapState.lastScrollAt) < 180;
+      const moved = cardTapState.moved;
+      cardTapState.active = false;
+      return Boolean(moved || recentScroll);
+    }
+
+    // 2. Registro seguro de Service Worker (PWA)
+    async function registerLumenServiceWorker() {
+      if (IS_LOCAL_FILE_PREVIEW || !("serviceWorker" in navigator)) return null;
+      try {
+        const reg = await navigator.serviceWorker.register("sw.js", { scope: "./" });
+        swRegistrationRef = reg;
+        return reg;
+      } catch (err) {
+        console.warn("SW register optional:", err);
+        return null;
+      }
+    }
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const out = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+      return out;
+    }
+
+    function arrayBufferToBase64(buf) {
+      if (!buf) return "";
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
+      return window.btoa(bin);
+    }
+
+    function dispatchLocalNativeNotification(payload) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const title = (payload && payload.title) || "Lumen Hub";
+      const opts = {
+        body: (payload && payload.body) || "Tienes una nueva actualización en Lumen Hub.",
+        icon: "icon-192.png",
+        badge: "icon-192.png",
+        tag: (payload && payload.tag) || "lumen-hub-local",
+        data: { url: (payload && payload.url) || "/index.html" }
+      };
+      if (swRegistrationRef && typeof swRegistrationRef.showNotification === "function") {
+        swRegistrationRef.showNotification(title, opts).catch(() => {});
+      } else {
+        try { new Notification(title, opts); } catch {}
+      }
+    }
+
+    // 3. Aviso personalizado de Notificaciones Push EXCLUSIVO del Menú Lateral
+    function renderSidebarPushCard() {
+      const wrap = document.getElementById("sidePushPromptWrap");
+      const titleEl = document.getElementById("sidePushTitle");
+      const descEl = document.getElementById("sidePushDesc");
+      const actionArea = document.getElementById("sidePushActionArea");
+      if (!wrap || !actionArea) return;
+
+      const s = state.siteSettings || {};
+      if (s.push_prompt_enabled === false) {
+        wrap.style.display = "none";
+        return;
+      }
+
+      if (!("Notification" in window)) {
+        wrap.style.display = "none";
+        return;
+      }
+
+      wrap.style.display = "block";
+      titleEl.textContent = (s.push_prompt_title && String(s.push_prompt_title).trim())
+        ? String(s.push_prompt_title).trim()
+        : "Activa las notificaciones de Lumen Hub";
+      descEl.textContent = (s.push_prompt_desc && String(s.push_prompt_desc).trim())
+        ? String(s.push_prompt_desc).trim()
+        : "Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.";
+
+      const perm = Notification.permission;
+      if (perm === "granted") {
+        actionArea.innerHTML = `<div class="side-push-status">✓ Notificaciones activas en este dispositivo</div>`;
+      } else if (perm === "denied") {
+        actionArea.innerHTML = `<div class="side-push-status denied">Bloqueadas en tu navegador. Actívalas desde el candado o ajustes del sitio en Chrome.</div>`;
+      } else {
+        actionArea.innerHTML = `<button type="button" class="side-push-btn" id="sideEnablePushBtn">🔔 Aceptar y activar avisos</button>`;
+        const btn = document.getElementById("sideEnablePushBtn");
+        if (btn) btn.addEventListener("click", requestMenuPushNotifications);
+      }
+    }
+
+    async function requestMenuPushNotifications() {
+      if (!("Notification" in window)) {
+        showToast("Tu navegador no soporta notificaciones push.");
+        return;
+      }
+      const btn = document.getElementById("sideEnablePushBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Solicitando permiso...";
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        renderSidebarPushCard();
+
+        if (permission !== "granted") {
+          showToast(permission === "denied" ? "Permiso bloqueado en el navegador" : "Activación cancelada");
+          return;
+        }
+
+        const reg = swRegistrationRef || await registerLumenServiceWorker();
+        const vapidKey = state.siteSettings && state.siteSettings.push_vapid_public_key
+          ? String(state.siteSettings.push_vapid_public_key).trim()
+          : "";
+
+        let subEndpoint = "local-browser://" + (state.user ? state.user.id : "guest") + "/" + (navigator.platform || "web");
+        let p256dh = "";
+        let authKey = "";
+
+        if (reg && reg.pushManager && vapidKey) {
+          try {
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(vapidKey)
+              });
+            }
+            if (sub && sub.endpoint) {
+              subEndpoint = sub.endpoint;
+              if (typeof sub.getKey === "function") {
+                p256dh = arrayBufferToBase64(sub.getKey("p256dh"));
+                authKey = arrayBufferToBase64(sub.getKey("auth"));
+              }
+            }
+          } catch (pushErr) {
+            console.warn("PushManager subscribe optional:", pushErr);
+          }
+        }
+
+        if (sb) {
+          try {
+            await sb.rpc("upsert_push_subscription", {
+              p_endpoint: subEndpoint,
+              p_p256dh: p256dh,
+              p_auth_key: authKey,
+              p_user_agent: (navigator.userAgent || "").slice(0, 240)
+            });
+          } catch (rpcErr) {
+            console.warn("upsert_push_subscription optional:", rpcErr);
+          }
+        }
+
+        dispatchLocalNativeNotification({
+          title: "¡Notificaciones de Lumen Hub activadas!",
+          body: "Te avisaremos cuando tus favoritos bajen de precio o se apruebe una compra.",
+          url: "/index.html",
+          tag: "lumen-hub-welcome"
+        });
+        showToast("¡Notificaciones activadas correctamente! 🔔");
+      } catch (err) {
+        console.warn("Push permission error:", err);
+        renderSidebarPushCard();
+      }
+    }
+
+    // 4. Botón Compartir producto + enlace directo (?producto=<id>)
+    function getShareableProductUrl(productId) {
+      if (IS_LOCAL_FILE_PREVIEW) {
+        return `https://lumenhub.pages.dev/index.html?producto=${encodeURIComponent(productId)}`;
+      }
+      const u = new URL(window.location.href);
+      u.hash = "";
+      u.search = "";
+      u.searchParams.set("producto", productId);
+      return u.toString();
+    }
+
+    async function copyTextFallback(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    async function shareActiveProduct() {
+      const pid = state.activeDetailId;
+      if (!pid) return;
+      const p = PRODUCTS.find(x => x.id === pid);
+      if (!p) return;
+
+      const title = getProdTitle(p);
+      const priceTxt = formatPrice(p.priceUsd);
+      const url = getShareableProductUrl(p.id);
+      const text = p.isDeal && p.discountPct > 0
+        ? `🔥 ${title} (-${p.discountPct}% OFF · ${priceTxt}) en Lumen Hub`
+        : `✨ ${title} (${priceTxt}) en Lumen Hub`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: `${title} — Lumen Hub`, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const copied = await copyTextFallback(url);
+      showToast(copied ? "Enlace del producto copiado ✓" : url);
+    }
+
+    const detailShareBtnEl = document.getElementById("detailShareBtn");
+    if (detailShareBtnEl) {
+      detailShareBtnEl.addEventListener("click", (e) => {
+        e.stopPropagation();
+        shareActiveProduct();
+      });
+    }
+
+    function openDeepLinkedProductIfNeeded() {
+      if (deepLinkHandled) return;
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const targetId = (params.get("producto") || params.get("p") || "").trim();
+        if (!targetId) {
+          deepLinkHandled = true;
+          return;
+        }
+        const found = PRODUCTS.find(x => x.id === targetId || (x.orderCode && x.orderCode.toLowerCase() === targetId.toLowerCase()));
+        if (found) {
+          deepLinkHandled = true;
+          openProductDetail(found.id);
+        }
+      } catch {}
+    }
+
     function init() {
       loadCachedExchangeRates();
       initPersistentTimers();
@@ -14907,8 +15398,11 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       initHeroCarouselGestures();
       startLumiIdleLoop();
       refreshExchangeRates();
+      registerLumenServiceWorker();
+      renderSidebarPushCard();
       initSupabaseAuth();
       syncPublicCatalogAndSettings();
+      openDeepLinkedProductIfNeeded();
 
       setInterval(tickAllTimers, 1000);
       setInterval(() => {
