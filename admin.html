@@ -1431,6 +1431,37 @@
       background: var(--bg-surface-2);
     }
 
+    .panel-card.panel-locked {
+      border-color: rgba(245, 158, 11, 0.28);
+      background: rgba(19, 16, 36, 0.72);
+    }
+    .panel-card.panel-locked input,
+    .panel-card.panel-locked textarea,
+    .panel-card.panel-locked select {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+    .panel-card.panel-locked .switch {
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .super-lock-badge {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.40);
+      white-space: nowrap;
+    }
+    .panel-card.panel-locked .super-lock-badge {
+      display: inline-flex;
+    }
+
     .info-callout {
       padding: 11px 13px;
       border-radius: 13px;
@@ -1811,13 +1842,17 @@
              SECTION 6: CONTROL GLOBAL (index, login, perfil)
         ========================================================= -->
         <section class="admin-section" id="sec-settings">
+          <div class="info-callout" id="delegatedSettingsNotice" style="display:none;background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.36);color:#FDE68A;">
+            <strong>🔒 Modo Solo Lectura en ajustes críticos:</strong> Solo el propietario (<strong>Super Admin</strong>) puede editar canales de WhatsApp, datos de pago, anuncios, mantenimiento, notificaciones Push y banners. Puedes consultarlos como referencia y editar libremente <strong>Categorías</strong> y <strong>Avatares</strong> al final.
+          </div>
           <form id="settingsForm" autocomplete="off">
-            <div class="panel-card">
+            <div class="panel-card" data-super-only-panel="1">
               <div class="panel-head">
                 <div>
                   <h3>Canales de WhatsApp y Datos de Pago</h3>
                   <p>Se sincronizan automáticamente con los botones de compra, soporte y pago manual.</p>
                 </div>
+                <span class="super-lock-badge">🔒 Solo lectura (Super Admin)</span>
               </div>
               <div class="form-grid-2">
                 <div class="field">
@@ -1847,12 +1882,13 @@
               </div>
             </div>
 
-            <div class="panel-card">
+            <div class="panel-card" data-super-only-panel="1">
               <div class="panel-head">
                 <div>
                   <h3>Anuncios, Mantenimiento y Términos</h3>
                   <p>Controla la barra superior de ofertas, el estado de la web y los textos legales.</p>
                 </div>
+                <span class="super-lock-badge">🔒 Solo lectura (Super Admin)</span>
               </div>
               <div class="toggle-row">
                 <div>
@@ -1881,13 +1917,16 @@
             </div>
 
             <!-- NOTIFICACIONES PUSH EN EL MENÚ (PWA) -->
-            <div class="panel-card">
+            <div class="panel-card" data-super-only-panel="1">
               <div class="panel-head">
                 <div>
                   <h3>Notificaciones Push en el Menú (PWA)</h3>
                   <p>Personaliza el aviso no intrusivo que aparece únicamente dentro del menú lateral de la tienda antes del permiso de Chrome.</p>
                 </div>
-                <span class="badge info" id="adminPushStatusBadge">Verificando...</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="super-lock-badge">🔒 Solo lectura (Super Admin)</span>
+                  <span class="badge info" id="adminPushStatusBadge">Verificando...</span>
+                </div>
               </div>
               <div class="toggle-row">
                 <div>
@@ -1915,13 +1954,16 @@
             </div>
 
             <!-- GESTOR DE BANNERS ROTATIVOS (PC Y MÓVIL) CON BÚSQUEDA DINÁMICA -->
-            <div class="panel-card">
+            <div class="panel-card" data-super-only-panel="1">
               <div class="panel-head">
                 <div>
                   <h3>Banners Rotativos de Anuncios (Máx. 4)</h3>
                   <p>Configura imágenes independientes para PC y Móvil, y vincula el botón <strong>Explorar Ahora</strong> buscando el producto en tiempo real.</p>
                 </div>
-                <button type="button" class="btn-sm btn-purple" id="addBannerRowBtn">+ Añadir anuncio</button>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="super-lock-badge">🔒 Solo lectura (Super Admin)</span>
+                  <button type="button" class="btn-sm btn-purple" id="addBannerRowBtn">+ Añadir anuncio</button>
+                </div>
               </div>
               <div class="info-callout" style="margin-bottom:12px;">
                 Cada anuncio rotará lateralmente en el cuadro principal de <code>index.html</code>. El botón <strong>Ver Ofertas</strong> redirige automáticamente a la sección de ofertas, y el botón <strong>Explorar Ahora</strong> abrirá el producto que vincules debajo.
@@ -3698,6 +3740,123 @@ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.product_reviews;
   END IF;
 END $$;
+
+
+-- ============================================================================
+-- LUMEN HUB — ACTUALIZACIÓN SQL v5 (BLOQUEO DE SEGURIDAD EN CONTROL GLOBAL)
+-- ============================================================================
+-- Qué hace este script:
+--   1. Asegura las columnas Push en site_settings.
+--   2. Protege public.site_settings a nivel de base de datos (RLS + Trigger):
+--      - SUPER ADMIN (jhenryhhuaman@gmail.com): puede editar TODA la configuración.
+--      - ADMINS DELEGADOS: solo lectura en WhatsApp, pagos (Yape/Plin/QR/titular),
+--        anuncios, mantenimiento, términos, notificaciones Push y banners rotativos.
+--      - ADMINS DELEGADOS SÍ pueden editar libremente: Categorías (categories_json)
+--        y Avatares (avatars_json).
+--   3. Es 100% seguro re-ejecutarlo: NO borra productos, pedidos, usuarios ni reseñas.
+-- ============================================================================
+
+-- 1. Asegurar columnas Push en site_settings (por si no se ejecutó v4 todavía)
+ALTER TABLE public.site_settings
+  ADD COLUMN IF NOT EXISTS push_prompt_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS push_prompt_title TEXT NOT NULL DEFAULT 'Activa las notificaciones de Lumen Hub',
+  ADD COLUMN IF NOT EXISTS push_prompt_desc TEXT NOT NULL DEFAULT 'Entérate al instante en tu celular cuando tus favoritos entren en oferta relámpago, se aprueben tus compras o publiquemos nuevos cursos y packs PDF.',
+  ADD COLUMN IF NOT EXISTS push_vapid_public_key TEXT NOT NULL DEFAULT '';
+
+-- 2. Asegurar función is_lumen_super_admin() (cuenta propietaria)
+CREATE OR REPLACE FUNCTION public.is_lumen_super_admin()
+RETURNS BOOLEAN
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+STABLE
+AS $$
+  SELECT lower(coalesce(auth.jwt() ->> 'email', '')) = 'jhenryhhuaman@gmail.com';
+$$;
+
+-- 3. Trigger de seguridad estricta en public.site_settings
+CREATE OR REPLACE FUNCTION public.enforce_site_settings_security()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  -- Permitir operaciones internas desde SQL Editor / service_role
+  IF auth.uid() IS NULL THEN
+    IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
+  END IF;
+
+  -- El Super Admin propietario tiene control total
+  IF public.is_lumen_super_admin() THEN
+    IF TG_OP = 'DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
+  END IF;
+
+  -- Ningún delegado ni cliente puede insertar o borrar filas de site_settings
+  IF TG_OP = 'INSERT' OR TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'Solo el propietario (Super Admin) puede crear o eliminar la configuración global.';
+  END IF;
+
+  -- En UPDATE, solo un administrador delegado activo puede continuar
+  IF NOT public.is_lumen_admin() THEN
+    RAISE EXCEPTION 'No tienes permisos para modificar la configuración.';
+  END IF;
+
+  -- Bloquear cualquier cambio en campos sensibles (pagos, WhatsApp, mantenimiento, anuncios, Push y banners)
+  IF
+    NEW.whatsapp_sales IS DISTINCT FROM OLD.whatsapp_sales OR
+    NEW.whatsapp_support IS DISTINCT FROM OLD.whatsapp_support OR
+    NEW.yape_number IS DISTINCT FROM OLD.yape_number OR
+    NEW.plin_number IS DISTINCT FROM OLD.plin_number OR
+    NEW.payment_holder IS DISTINCT FROM OLD.payment_holder OR
+    NEW.qr_image_url IS DISTINCT FROM OLD.qr_image_url OR
+    NEW.announcement_enabled IS DISTINCT FROM OLD.announcement_enabled OR
+    NEW.announcement_text IS DISTINCT FROM OLD.announcement_text OR
+    NEW.maintenance_mode IS DISTINCT FROM OLD.maintenance_mode OR
+    NEW.terms_text IS DISTINCT FROM OLD.terms_text OR
+    NEW.push_prompt_enabled IS DISTINCT FROM OLD.push_prompt_enabled OR
+    NEW.push_prompt_title IS DISTINCT FROM OLD.push_prompt_title OR
+    NEW.push_prompt_desc IS DISTINCT FROM OLD.push_prompt_desc OR
+    NEW.push_vapid_public_key IS DISTINCT FROM OLD.push_vapid_public_key OR
+    NEW.banners_json IS DISTINCT FROM OLD.banners_json
+  THEN
+    RAISE EXCEPTION 'Solo el propietario (Super Admin) puede modificar datos de pago, WhatsApp, anuncios, mantenimiento, notificaciones Push o banners. Como admin delegado solo puedes editar Categorías y Avatares.';
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_enforce_site_settings_security ON public.site_settings;
+CREATE TRIGGER trg_enforce_site_settings_security
+BEFORE INSERT OR UPDATE OR DELETE ON public.site_settings
+FOR EACH ROW EXECUTE FUNCTION public.enforce_site_settings_security();
+
+-- 4. Reforzar políticas RLS de public.site_settings
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Site settings public read" ON public.site_settings;
+DROP POLICY IF EXISTS "Site settings admin manage" ON public.site_settings;
+DROP POLICY IF EXISTS "Site settings super admin insert" ON public.site_settings;
+DROP POLICY IF EXISTS "Site settings super admin delete" ON public.site_settings;
+DROP POLICY IF EXISTS "Site settings admin update" ON public.site_settings;
+
+CREATE POLICY "Site settings public read" ON public.site_settings
+FOR SELECT TO anon, authenticated
+USING (TRUE);
+
+CREATE POLICY "Site settings super admin insert" ON public.site_settings
+FOR INSERT TO authenticated
+WITH CHECK (public.is_lumen_super_admin());
+
+CREATE POLICY "Site settings admin update" ON public.site_settings
+FOR UPDATE TO authenticated
+USING (public.is_lumen_admin())
+WITH CHECK (public.is_lumen_admin());
+
+CREATE POLICY "Site settings super admin delete" ON public.site_settings
+FOR DELETE TO authenticated
+USING (public.is_lumen_super_admin());
 
 `;
 
@@ -5703,6 +5862,39 @@ END $$;
       renderBannersEditor();
       renderCategoriesEditor();
       renderAvatarsEditor();
+      applySettingsRoleLocks();
+    }
+
+    function applySettingsRoleLocks() {
+      const superOk = isSuperAdmin();
+      const notice = document.getElementById("delegatedSettingsNotice");
+      if (notice) notice.style.display = superOk ? "none" : "block";
+
+      document.querySelectorAll('#sec-settings [data-super-only-panel="1"]').forEach(panel => {
+        panel.classList.toggle("panel-locked", !superOk);
+        panel.querySelectorAll("input, textarea, select, button").forEach(ctrl => {
+          if (ctrl.id === "addBannerRowBtn") {
+            ctrl.style.display = superOk ? "" : "none";
+          } else if (ctrl.hasAttribute("data-banner-remove") || ctrl.hasAttribute("data-banner-unlink") || ctrl.hasAttribute("data-banner-search")) {
+            ctrl.style.display = superOk ? "" : "none";
+          } else if (ctrl.tagName === "BUTTON") {
+            ctrl.disabled = !superOk;
+            ctrl.style.opacity = superOk ? "" : "0.5";
+          } else if (ctrl.type === "checkbox" || ctrl.tagName === "SELECT") {
+            ctrl.disabled = !superOk;
+          } else {
+            ctrl.readOnly = !superOk;
+            ctrl.disabled = !superOk;
+          }
+        });
+      });
+
+      const saveBtn = document.getElementById("saveSettingsBtn");
+      if (saveBtn) {
+        saveBtn.textContent = superOk
+          ? "Guardar Toda la Configuración Global"
+          : "Guardar Categorías y Avatares";
+      }
     }
 
     function renderBannersEditor() {
@@ -5747,6 +5939,7 @@ END $$;
         </div>
       `;
       }).join("");
+      if (!isSuperAdmin()) applySettingsRoleLocks();
     }
 
     let activeCatIconRowIdx = null;
@@ -7682,6 +7875,7 @@ END $$;
     });
 
     document.getElementById("addBannerRowBtn").addEventListener("click", () => {
+      if (!isSuperAdmin()) { showToast("Solo el Super Admin puede editar banners."); return; }
       state.settings.banners_json = readBannersFromDom();
       if (state.settings.banners_json.length >= 4) {
         showToast("Máximo 4 anuncios rotativos permitidos");
@@ -7705,8 +7899,7 @@ END $$;
 
     document.getElementById("settingsForm").addEventListener("submit", async e => {
       e.preventDefault();
-      const banners = readBannersFromDom().slice(0, 4);
-
+      const superOk = isSuperAdmin();
       const cats = readCategoriesFromDom();
 
       const avs = Array.from(document.querySelectorAll("#avatarsEditorGrid [data-av-idx]")).map((row, i) => ({
@@ -7715,31 +7908,54 @@ END $$;
         url: row.querySelector("[data-av-url]").value.trim() || DEFAULT_AVATARS[i].url
       }));
 
-      const payload = {
-        id: 1,
-        whatsapp_sales: document.getElementById("setWaSales").value.trim(),
-        whatsapp_support: document.getElementById("setWaSupport").value.trim(),
-        yape_number: document.getElementById("setYape").value.trim(),
-        plin_number: document.getElementById("setPlin").value.trim(),
-        payment_holder: document.getElementById("setHolder").value.trim(),
-        qr_image_url: document.getElementById("setQrUrl").value.trim(),
-        announcement_enabled: document.getElementById("setAnnEnabled").checked,
-        announcement_text: document.getElementById("setAnnText").value.trim(),
-        maintenance_mode: document.getElementById("setMaintenance").checked,
-        terms_text: document.getElementById("setTerms").value.trim(),
-        push_prompt_enabled: document.getElementById("setPushEnabled") ? document.getElementById("setPushEnabled").checked : true,
-        push_prompt_title: document.getElementById("setPushTitle") ? document.getElementById("setPushTitle").value.trim() : "",
-        push_prompt_desc: document.getElementById("setPushDesc") ? document.getElementById("setPushDesc").value.trim() : "",
-        push_vapid_public_key: document.getElementById("setPushVapid") ? document.getElementById("setPushVapid").value.trim() : "",
-        banners_json: banners,
-        categories_json: cats,
-        avatars_json: avs,
-        updated_at: new Date().toISOString()
-      };
-
       const btn = document.getElementById("saveSettingsBtn");
       btn.disabled = true;
+
       try {
+        if (!superOk) {
+          // Admin delegado: solo actualiza categorías y avatares (campos sensibles protegidos por RLS + trigger)
+          const delegatedPayload = {
+            categories_json: cats,
+            avatars_json: avs,
+            updated_at: new Date().toISOString()
+          };
+          if (!state.demoMode && sb) {
+            const { error } = await sb.from("site_settings").update(delegatedPayload).eq("id", 1);
+            if (error) { showToast("Error guardando categorías/avatares: " + error.message); return; }
+          }
+          state.settings = { ...state.settings, ...delegatedPayload };
+          renderSettingsForm();
+          updateAdminSidebarAvatar();
+          renderUsers();
+          renderReviewsAdmin();
+          showToast("Categorías y avatares guardados ✓");
+          await logAudit("Actualizar categorías y avatares", "site_settings", "id=1", `Categorías: ${cats.length} · Avatares: ${avs.length}`);
+          return;
+        }
+
+        const banners = readBannersFromDom().slice(0, 4);
+        const payload = {
+          id: 1,
+          whatsapp_sales: document.getElementById("setWaSales").value.trim(),
+          whatsapp_support: document.getElementById("setWaSupport").value.trim(),
+          yape_number: document.getElementById("setYape").value.trim(),
+          plin_number: document.getElementById("setPlin").value.trim(),
+          payment_holder: document.getElementById("setHolder").value.trim(),
+          qr_image_url: document.getElementById("setQrUrl").value.trim(),
+          announcement_enabled: document.getElementById("setAnnEnabled").checked,
+          announcement_text: document.getElementById("setAnnText").value.trim(),
+          maintenance_mode: document.getElementById("setMaintenance").checked,
+          terms_text: document.getElementById("setTerms").value.trim(),
+          push_prompt_enabled: document.getElementById("setPushEnabled") ? document.getElementById("setPushEnabled").checked : true,
+          push_prompt_title: document.getElementById("setPushTitle") ? document.getElementById("setPushTitle").value.trim() : "",
+          push_prompt_desc: document.getElementById("setPushDesc") ? document.getElementById("setPushDesc").value.trim() : "",
+          push_vapid_public_key: document.getElementById("setPushVapid") ? document.getElementById("setPushVapid").value.trim() : "",
+          banners_json: banners,
+          categories_json: cats,
+          avatars_json: avs,
+          updated_at: new Date().toISOString()
+        };
+
         if (!state.demoMode && sb) {
           let { error } = await sb.from("site_settings").upsert(payload, { onConflict: "id" });
           if (error && /push_prompt_|push_vapid_/i.test(error.message || "")) {
@@ -7750,7 +7966,7 @@ END $$;
             delete basePayload.push_vapid_public_key;
             const retry = await sb.from("site_settings").upsert(basePayload, { onConflict: "id" });
             if (retry.error) { showToast("Error guardando ajustes: " + retry.error.message); return; }
-            showToast("Ajustes guardados (ejecuta supabase_actualizacion_v4.sql para guardar campos Push)");
+            showToast("Ajustes guardados (ejecuta el script SQL v5 para guardar campos Push)");
           } else if (error) {
             showToast("Error guardando ajustes: " + error.message);
             return;
