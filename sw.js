@@ -1,9 +1,9 @@
 /* =========================================================
    LUMEN HUB — Service Worker (PWA + Caché + Push Nativo)
-   Versión: v4.0
+   Versión: v5.0
    ========================================================= */
 
-const CACHE_NAME = "lumen-hub-cache-v4";
+const CACHE_NAME = "lumen-hub-cache-v5";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -48,8 +48,9 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Ignorar APIs dinámicas (Supabase, traducciones, tipo de cambio)
+  // Ignorar API interna de Lumi IA (/api) y APIs externas
   if (
+    url.pathname.startsWith("/api") ||
     url.hostname.includes("supabase.co") ||
     url.hostname.includes("googleapis.com") ||
     url.hostname.includes("mymemory.translated.net") ||

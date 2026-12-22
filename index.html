@@ -86,7 +86,7 @@
     }
 
     html {
-      font-size: 15px;
+      font-size: clamp(14px, 0.7vw + 11.5px, 16px);
       scroll-behavior: smooth;
     }
 
@@ -4178,6 +4178,95 @@
       color: #FFFFFF;
       transform: scale(1.06);
     }
+
+    /* Lumi IA Text Input & Structured Product Cards */
+    .lumi-input-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .lumi-text-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .lumi-text-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.18);
+    }
+    .lumi-send-btn {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .lumi-send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .lumi-prod-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 8px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .lumi-prod-card:hover {
+      border-color: var(--accent-cyan);
+    }
+    .lumi-prod-card:active {
+      transform: scale(0.98);
+    }
+    .lumi-prod-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg-surface-2);
+    }
+    .lumi-prod-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .lumi-prod-title {
+      font-size: 0.77rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lumi-prod-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
   </style>
 </head>
 <body>
@@ -4607,6 +4696,10 @@
 
     <div class="lumi-chat-messages" id="lumiMessages"></div>
     <div class="lumi-options-area" id="lumiOptionsArea"></div>
+    <form class="lumi-input-bar" id="lumiTextForm" autocomplete="off">
+      <input type="text" class="lumi-text-input" id="lumiTextInput" placeholder="Escríbele a Lumi sobre cursos o PDFs..." />
+      <button type="submit" class="lumi-send-btn" id="lumiSendBtn">Enviar</button>
+    </form>
   </section>
 
   <div class="toast" id="toastEl"></div>
@@ -15434,6 +15527,110 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         }
       }, 150);
     });
+
+
+    /* =========================================================
+       LUMI IA — CHAT CON TECLADO CONECTADO A /api (CLOUDFLARE)
+    ========================================================= */
+    const lumiAiHistory = [];
+    (function initLumiTextChat() {
+      const form = document.getElementById("lumiTextForm");
+      const input = document.getElementById("lumiTextInput");
+      const sendBtn = document.getElementById("lumiSendBtn");
+      const msgs = document.getElementById("lumiMessages");
+      if (!form || !input || !msgs) return;
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (state.lumiBusy) return;
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        state.lumiBusy = true;
+        if (sendBtn) sendBtn.disabled = true;
+        updateLumiAvatars("thinking");
+
+        msgs.insertAdjacentHTML("beforeend", `<div class="chat-msg user">${escapeHtml(text)}</div>`);
+        const thinkingId = "thinking_ai_" + Date.now();
+        msgs.insertAdjacentHTML("beforeend", `
+          <div class="chat-msg bot" id="${thinkingId}">
+            <span class="thinking-bubble"><span class="mini-spin"></span> ${t("lumiThinking")}</span>
+          </div>
+        `);
+        msgs.scrollTop = msgs.scrollHeight;
+
+        try {
+          const catalogPayload = (Array.isArray(PRODUCTS) ? PRODUCTS : []).map(p => ({
+            id: p.id,
+            title: getProdTitle(p),
+            type: p.type,
+            price_usd: Number(p.priceUsd) || 0,
+            is_deal: Boolean(p.isDeal),
+            discount_pct: Number(p.discountPct) || 0,
+            category: p.category || ""
+          }));
+
+          const res = await fetch("/api", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              catalog: catalogPayload,
+              history: lumiAiHistory.slice(-6)
+            })
+          });
+
+          const data = await res.json();
+          const replyText = String(data.reply || "¡Hola! ¿En qué producto te puedo ayudar?");
+          lumiAiHistory.push({ role: "user", text }, { role: "model", text: replyText });
+
+          let cardsHtml = "";
+          if (Array.isArray(data.product_ids) && data.product_ids.length) {
+            cardsHtml = data.product_ids.map(pid => {
+              const prod = PRODUCTS.find(x => x.id === pid);
+              if (!prod) return "";
+              const priceLbl = formatPrice(prod.priceUsd);
+              const dealLbl = prod.isDeal && prod.discountPct > 0 ? ` · -${prod.discountPct}%` : "";
+              return `
+                <button type="button" class="lumi-prod-card" data-open-detail="${escapeHtml(prod.id)}">
+                  <img src="${escapeHtml(optCloudinaryUrl(prod.img || "", 120))}" alt="" />
+                  <div class="lumi-prod-info">
+                    <div class="lumi-prod-title">${escapeHtml(getProdTitle(prod))}</div>
+                    <div class="lumi-prod-meta">${escapeHtml(priceLbl)}${escapeHtml(dealLbl)} · Ver detalles →</div>
+                  </div>
+                </button>
+              `;
+            }).join("");
+          }
+
+          const waHtml = data.show_whatsapp
+            ? `<a href="https://wa.me/${WHATSAPP_SUPPORT || WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer" class="lumi-wa-inline-btn">${t("lumiWaOpenLink")}</a>`
+            : "";
+
+          const thEl = document.getElementById(thinkingId);
+          if (thEl) {
+            thEl.innerHTML = `<div>${escapeHtml(replyText)}</div>${cardsHtml}${waHtml}`;
+          }
+          updateLumiAvatars("happy");
+        } catch (err) {
+          const waLink = `https://wa.me/${WHATSAPP_SUPPORT || WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+          const thEl = document.getElementById(thinkingId);
+          if (thEl) {
+            thEl.innerHTML = `
+              <div>No pude conectar con el servidor de Lumi en este momento. Puedes consultarnos directo por WhatsApp:</div>
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="lumi-wa-inline-btn">${t("lumiWaOpenLink")}</a>
+            `;
+          }
+          updateLumiAvatars("idle");
+        } finally {
+          state.lumiBusy = false;
+          if (sendBtn) sendBtn.disabled = false;
+          msgs.scrollTop = msgs.scrollHeight;
+          setTimeout(() => { if (!state.lumiBusy) updateLumiAvatars("idle"); }, 1400);
+        }
+      });
+    })();
 
     init();
   </script>

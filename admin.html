@@ -45,7 +45,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html { font-size: 15px; }
+    html { font-size: clamp(14px, 0.7vw + 11.5px, 15.5px); }
 
     body {
       margin: 0;
@@ -1753,6 +1753,7 @@
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" id="seedFallbackProdsBtn" style="display:none;">↑ Cargar 15 ejemplos en BD</button>
+                <button type="button" class="btn-secondary" id="rotateFlashDealsBtn" title="Rotar ofertas relámpago sin repetir en Supabase">⚡ Rotar Ofertas</button>
                 <button type="button" class="btn-primary" id="openNewProductBtn">+ Nuevo Producto</button>
               </div>
             </div>
@@ -8549,6 +8550,34 @@ USING (public.is_lumen_super_admin());
     registerAdminSW();
     updateAdminPushBadge();
     bootAdmin();
+
+    const rotateFlashBtn = document.getElementById("rotateFlashDealsBtn");
+    if (rotateFlashBtn) {
+      rotateFlashBtn.addEventListener("click", async () => {
+        if (state.demoMode || !sb) {
+          showToast("Disponible solo conectado a Supabase");
+          return;
+        }
+        if (!confirm("¿Rotar ahora las ofertas relámpago sin repetir cursos recientes?")) return;
+        rotateFlashBtn.disabled = true;
+        rotateFlashBtn.textContent = "Rotando...";
+        try {
+          const { data, error } = await sb.rpc("rotate_flash_deals", { p_count: 6 });
+          if (error) {
+            showToast("Ejecuta el SQL v6 primero: " + error.message);
+          } else {
+            showToast("Ofertas relámpago rotadas ✓");
+            await logAudit("Rotar ofertas relámpago", "product", "flash_deals", JSON.stringify(data || {}));
+            await syncAllCloud();
+          }
+        } catch (err) {
+          showToast("Error rotando ofertas: " + err.message);
+        } finally {
+          rotateFlashBtn.disabled = false;
+          rotateFlashBtn.textContent = "⚡ Rotar Ofertas";
+        }
+      });
+    }
   </script>
 </body>
 </html>
