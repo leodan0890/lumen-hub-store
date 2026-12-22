@@ -820,57 +820,130 @@
 
     .switch-footer button:hover { text-decoration: underline; }
 
-    /* Terms Modal */
+
+    /* Media & Visual Protection (PC + Mobile) */
+    img, picture, video, canvas {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none !important;
+      pointer-events: none !important;
+    }
+    body.no-scroll {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    /* Fullscreen Terms Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 4, 14, 0.72);
-      backdrop-filter: blur(4px);
-      z-index: 50;
+      background: var(--bg-body);
+      z-index: 150;
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      flex-direction: column;
+      overscroll-behavior: contain;
     }
 
     .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
-      max-width: 420px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow-lg);
+      height: 100dvh;
+      max-height: 100dvh;
+      background: var(--bg-body);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
     .modal-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
     }
 
-    .modal-head h3 { margin: 0; font-size: 0.96rem; font-weight: 800; }
+    .modal-head-inner {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-head h3 { margin: 0; font-size: 1.02rem; font-weight: 800; }
 
     .close-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--bg-surface-2);
       border: 1px solid var(--border-color);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.86rem;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      flex-shrink: 0;
     }
 
-    .modal-text {
+    .modal-body-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 16px 36px;
+    }
+
+    .modal-body-inner {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .legal-doc { display: flex; flex-direction: column; gap: 12px; }
+    .legal-doc-banner {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(6, 182, 212, 0.14));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .legal-doc-banner strong { font-size: 0.92rem; font-weight: 800; color: var(--text-primary); }
+    .legal-doc-banner span { font-size: 0.74rem; color: var(--accent-cyan); font-weight: 700; }
+    .legal-section {
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+    .legal-section h4 {
+      margin: 0 0 7px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-purple-bright);
+    }
+    .legal-section p, .legal-section li {
       margin: 0;
       font-size: 0.82rem;
       color: var(--text-secondary);
-      line-height: 1.55;
+      line-height: 1.58;
+    }
+    .legal-section ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     /* Smart Country Code + WhatsApp Optional Field */
@@ -1288,16 +1361,73 @@
     </section>
   </main>
 
-  <!-- Terms Modal -->
-  <div class="modal-backdrop" id="termsModal">
+  <!-- Fullscreen Terms Modal -->
+  <div class="modal-backdrop" id="termsModal" role="dialog" aria-modal="true" aria-label="Términos y Condiciones">
     <div class="modal-box">
       <div class="modal-head">
-        <h3>Términos y Condiciones</h3>
-        <button type="button" class="close-btn" id="closeTermsBtn" aria-label="Cerrar">✕</button>
+        <div class="modal-head-inner">
+          <h3>Términos y Condiciones</h3>
+          <button type="button" class="close-btn" id="closeTermsBtn" aria-label="Cerrar">✕</button>
+        </div>
       </div>
-      <p class="modal-text">
-        Lumen Hub opera como catálogo digital curado. Tu cuenta se utiliza únicamente para vincular tus compras verificadas, guardar tus preferencias y brindarte acceso a tus enlaces de descarga en Google Drive o cursos adquiridos en Hotmart. Al registrarte, aceptas el uso responsable de tus accesos personales.
-      </p>
+      <div class="modal-body-scroll" id="termsModalScroll">
+        <div class="modal-body-inner" id="termsModalBody">
+          <div class="legal-doc">
+  <div class="legal-doc-banner">
+    <strong>LUMEN HUB — Términos y Condiciones Generales de Uso, Privacidad y Políticas Digitales</strong>
+    <span>Última actualización: Diciembre 2026 · Chachapoyas, Amazonas, Perú</span>
+  </div>
+
+  <div class="legal-section">
+    <h4>1. Identificación y Naturaleza del Servicio</h4>
+    <p><strong>Lumen Hub</strong> opera como un catálogo digital independiente especializado en la curación y difusión de cursos en línea de terceros (programa de afiliación) y paquetes descargables digitales en formato PDF. Lumen Hub no es una universidad, instituto ni entidad educativa estatal; todo el material difundido tiene fines estrictamente formativos e informativos y no sustituye asesoría médica, legal, contable, psicológica ni financiera profesional.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>2. Separación Legal respecto a Cursos en Hotmart (Terceros)</h4>
+    <p>Los cursos identificados como <strong>Hotmart</strong> pertenecen exclusivamente a productores independientes. El procesamiento de pagos con tarjeta o medios locales, la facturación, el acceso al aula virtual, el soporte académico, la emisión de certificados de culminación y la gestión de la <strong>garantía oficial de reembolso (7 a 15 días según cada productor)</strong> se efectúan directa y exclusivamente dentro de la plataforma oficial de <strong>Hotmart</strong>. Lumen Hub actúa únicamente como divulgador/afiliado, no almacena datos de tarjetas ni cuentas bancarias, y no asume responsabilidad por cambios unilaterales de precios, disponibilidad, contenido o políticas internas de Hotmart o de sus productores.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>3. Packs Digitales PDF y Política de No Reembolso</h4>
+    <p>Los Packs de Planos, Guías y Plantillas PDF se entregan de manera digital e inmediata mediante un enlace privado de <strong>Google Drive</strong> una vez verificado el comprobante de pago (Yape, Plin, Transferencia o PayPal). Dada la naturaleza intangible de los contenidos digitales de descarga inmediata e irreversible, <strong>no aplican devoluciones ni reembolsos</strong> una vez habilitado y entregado el acceso al enlace de Google Drive, salvo falla técnica comprobable e irreparable de los archivos que impida su apertura o descarga y no pueda ser subsanada por nuestro equipo de soporte.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>4. Transparencia sobre Inteligencia Artificial (Lumi IA e Imágenes)</h4>
+    <ul>
+      <li><strong>Asistente Lumi IA:</strong> El chat de soporte integrado utiliza Inteligencia Artificial automatizada para orientar sobre el catálogo y responder dudas frecuentes. Sus respuestas son estrictamente referenciales y no constituyen compromiso contractual, oferta vinculante ni asesoría técnica o legal. Para trámites formales sobre pagos, accesos o reclamos, el usuario cuenta con atención humana directa por WhatsApp y Libro de Reclamaciones.</li>
+      <li><strong>Imágenes y Material Visual:</strong> Las portadas, banners promocionales, avatares y fotografías de referencia pueden incluir recursos de bancos de imágenes o ilustraciones generadas o editadas mediante Inteligencia Artificial con fines estrictamente ilustrativos, sin garantizar una representación literal del producto final ni resultados idénticos.</li>
+    </ul>
+  </div>
+
+  <div class="legal-section">
+    <h4>5. Cuentas de Usuario, Uso Responsable y Eliminación de Cuenta</h4>
+    <p>El usuario debe registrarse con un correo electrónico real y vigente, siendo responsable de la confidencialidad de su contraseña. Queda estrictamente prohibida la reventa, distribución masiva, piratería o publicación de enlaces privados de Google Drive. El usuario puede <strong>eliminar su cuenta de forma permanente y automática</strong> en cualquier momento desde <em>Mi Perfil → Seguridad → Eliminar cuenta</em>, previa verificación de contraseña y confirmación explícita. La eliminación es definitiva e irreversible, conllevando la pérdida de accesos, pedidos e historial vinculados a dicha cuenta.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>6. Propiedad Intelectual y Protección de Contenido Visual</h4>
+    <p>El diseño del sitio, código fuente, textos curados, identidad visual «Lumen Hub», mascota «Lumi» y recursos gráficos están protegidos por normas de propiedad intelectual. Queda prohibida la descarga no autorizada, raspado automatizado (<em>scraping</em>), reproducción o explotación comercial del material visual de la plataforma sin consentimiento previo por escrito.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>7. Privacidad, Protección de Datos Personales y Cookies (Ley N° 29733 — Perú)</h4>
+    <p>En cumplimiento de la Ley de Protección de Datos Personales del Perú (Ley N° 29733), Lumen Hub recopila únicamente los datos mínimos necesarios para operar cuentas y entregas (nombre, correo electrónico, número de WhatsApp opcional, historial de solicitudes y preferencias de navegación). No vendemos ni cedemos datos a terceros con fines publicitarios. Utilizamos cookies y almacenamiento local técnico indispensable para conservar tu sesión, carrito, moneda, idioma y apariencia; puedes gestionar tu consentimiento en el aviso de cookies y ejercer tus derechos ARCO (Acceso, Rectificación, Cancelación y Oposición) desde tu perfil o canales oficiales de soporte.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>8. Exención de Responsabilidad sobre Resultados</h4>
+    <p>Cualquier mención de emprendimiento, ingresos, ahorros o habilidades alcanzables mediante los cursos o plantillas tiene carácter estrictamente orientativo. Los resultados finales dependen exclusivamente de la dedicación, inversión, habilidades previas y contexto de cada usuario. Lumen Hub no garantiza ingresos económicos ni resultados comerciales específicos.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>9. Libro de Reclamaciones y Legislación Aplicable</h4>
+    <p>Conforme al Código de Protección y Defensa del Consumidor del Perú (<strong>Ley N° 29571</strong>), el Reglamento del Libro de Reclamaciones (<strong>D.S. N° 011-2011-PCM</strong>) y la <strong>Ley N° 31435</strong>, el consumidor puede registrar un reclamo o queja en nuestro <strong>Libro de Reclamaciones Virtual</strong> disponible en el pie de página, recibiendo un código de seguimiento único y respuesta formal dentro del plazo legal máximo de <strong>15 días hábiles improrrogables</strong>.</p>
+  </div>
+</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2109,17 +2239,77 @@
       }
     });
 
+    let termsModalHistoryPushed = false;
+    function openTermsFullscreen() {
+      const m = document.getElementById("termsModal");
+      if (!m || m.classList.contains("open")) return;
+      m.classList.add("open");
+      document.body.classList.add("no-scroll");
+      const sc = document.getElementById("termsModalScroll");
+      if (sc) sc.scrollTop = 0;
+      if (!IS_LOCAL_PREVIEW && window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ lhLoginModal: "terms" }, "");
+        termsModalHistoryPushed = true;
+      }
+    }
+    function closeTermsFullscreen(fromPopstate = false) {
+      const m = document.getElementById("termsModal");
+      if (!m || !m.classList.contains("open")) return;
+      m.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+      if (!fromPopstate && termsModalHistoryPushed) {
+        termsModalHistoryPushed = false;
+        if (!IS_LOCAL_PREVIEW && window.history && typeof window.history.back === "function") {
+          window.history.back();
+        }
+      } else {
+        termsModalHistoryPushed = false;
+      }
+    }
+    window.addEventListener("popstate", () => {
+      const m = document.getElementById("termsModal");
+      if (m && m.classList.contains("open")) {
+        closeTermsFullscreen(true);
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const m = document.getElementById("termsModal");
+        if (m && m.classList.contains("open")) closeTermsFullscreen(false);
+      }
+    });
+
     document.getElementById("openTermsBtn").addEventListener("click", e => {
       e.preventDefault();
       e.stopPropagation();
-      document.getElementById("termsModal").classList.add("open");
+      openTermsFullscreen();
     });
     document.getElementById("closeTermsBtn").addEventListener("click", () => {
-      document.getElementById("termsModal").classList.remove("open");
+      closeTermsFullscreen(false);
     });
     document.getElementById("termsModal").addEventListener("click", e => {
-      if (e.target.id === "termsModal") e.target.classList.remove("open");
+      if (e.target.id === "termsModal") closeTermsFullscreen(false);
     });
+    /* =========================================================
+       MEDIA PROTECTION (BLOCK DOWNLOAD / CONTEXT MENU / DRAG)
+    ========================================================= */
+    (function initMediaProtection() {
+      document.addEventListener("contextmenu", e => {
+        if (e.target && e.target.closest("input, textarea")) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener("dragstart", e => {
+        if (e.target && (e.target.tagName === "IMG" || e.target.closest("img, picture, video, canvas"))) {
+          e.preventDefault();
+        }
+      }, true);
+      document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+          e.preventDefault();
+        }
+      });
+    })();
+
 
     function initSupportLinks() {
       const msg = encodeURIComponent(
@@ -2145,9 +2335,20 @@
           initSupportLinks();
         }
 
-        if (data.terms_text && String(data.terms_text).trim()) {
-          const tEl = document.querySelector("#termsModal .modal-text");
-          if (tEl) tEl.textContent = String(data.terms_text).trim();
+        if (data.terms_text && String(data.terms_text).trim().length > 420) {
+          const bodyEl = document.getElementById("termsModalBody");
+          const rawCustom = String(data.terms_text).trim();
+          if (bodyEl && !rawCustom.startsWith("Lumen Hub opera como catálogo digital curado. Tu cuenta se utiliza únicamente")) {
+            const extraNote = document.createElement("div");
+            extraNote.className = "legal-section";
+            extraNote.style.marginTop = "12px";
+            extraNote.innerHTML = "<h4>Cláusulas Adicionales del Administrador</h4><p></p>";
+            extraNote.querySelector("p").textContent = rawCustom;
+            if (!bodyEl.querySelector("[data-custom-terms]")) {
+              extraNote.setAttribute("data-custom-terms", "1");
+              bodyEl.appendChild(extraNote);
+            }
+          }
         }
 
         if (Array.isArray(data.avatars_json) && data.avatars_json.length) {

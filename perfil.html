@@ -1139,6 +1139,141 @@
       margin-top: 1px;
     }
 
+
+    /* Media & Visual Protection (PC + Mobile) */
+    img, picture, video, canvas {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none !important;
+      pointer-events: none !important;
+    }
+    body.no-scroll {
+      overflow: hidden !important;
+      touch-action: none;
+    }
+
+    /* Danger Zone & Account Deletion Confirmation Modal */
+    .danger-zone-card {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(244, 63, 94, 0.06);
+      border: 1px solid rgba(244, 63, 94, 0.34);
+    }
+    .danger-zone-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-size: 0.90rem;
+      font-weight: 800;
+      color: #FDA4AF;
+    }
+    .danger-zone-desc {
+      margin: 0 0 13px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+    .btn-danger-solid {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(244, 63, 94, 0.30);
+      transition: filter 0.16s ease, transform 0.12s ease, opacity 0.16s ease;
+    }
+    .btn-danger-solid:hover { filter: brightness(1.08); }
+    .btn-danger-solid:active { transform: scale(0.98); }
+    .btn-danger-solid:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .del-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: rgba(5, 4, 14, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .del-modal-backdrop.open { display: flex; }
+    .del-modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid rgba(244, 63, 94, 0.48);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+    }
+    .del-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .del-modal-head h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FDA4AF;
+    }
+    .del-modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .del-warning-list {
+      margin: 0 0 14px;
+      padding: 11px 12px 11px 28px;
+      border-radius: 12px;
+      background: rgba(244, 63, 94, 0.10);
+      border: 1px solid rgba(244, 63, 94, 0.30);
+      font-size: 0.76rem;
+      color: #FECDD3;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .del-modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-neutral {
+      flex: 1;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
   </style>
 </head>
 <body>
@@ -1383,6 +1518,21 @@
           <button type="submit" class="btn-primary" id="savePassBtn">Verificar y Actualizar Contraseña</button>
         </form>
 
+        <!-- Danger Zone: Permanent Account Deletion -->
+        <div class="danger-zone-card" id="dangerZoneCard">
+          <h3 class="danger-zone-head">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Zona de peligro · Eliminar cuenta</span>
+          </h3>
+          <p class="danger-zone-desc" id="dangerZoneDesc">
+            Si eliminas tu cuenta, se borrarán de forma <strong>permanente y automática</strong> tu acceso en Lumen Hub, tu perfil, tu historial de pedidos, reseñas y notificaciones. Esta acción no se puede deshacer.
+          </p>
+          <button type="button" class="btn-danger-soft" id="openDeleteAccountBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            <span>Eliminar mi cuenta permanentemente</span>
+          </button>
+        </div>
+
         <div class="support-inline">
           ¿Necesitas ayuda técnica con tu cuenta?
           <a id="waSupportLink" href="#" target="_blank" rel="noopener noreferrer">Contactar con soporte técnico</a>
@@ -1399,6 +1549,42 @@
     </div>
 
   </main>
+
+  <!-- Delete Account Confirmation Modal -->
+  <div class="del-modal-backdrop" id="deleteAccountModal" role="dialog" aria-modal="true" aria-label="Confirmar eliminación de cuenta">
+    <div class="del-modal-box">
+      <div class="del-modal-head">
+        <h3>Confirmar eliminación permanente</h3>
+        <button type="button" class="del-modal-close" id="closeDeleteModalBtn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="alert-box error" id="delModalError"></div>
+      <ul class="del-warning-list">
+        <li>Tu cuenta será eliminada definitivamente de <strong>Supabase Auth</strong> y de nuestras tablas de datos.</li>
+        <li>Perderás el acceso a tu historial de <strong>Mis Compras</strong>, enlaces de Google Drive vinculados y favoritos guardados.</li>
+        <li>Esta acción es <strong>irreversible</strong> y no podrá recuperarse.</li>
+      </ul>
+      <form id="deleteAccountForm" autocomplete="off" novalidate>
+        <div class="form-field">
+          <label for="delConfirmPass">1. Ingresa tu contraseña actual para verificar identidad</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input class="form-input has-toggle" id="delConfirmPass" type="password" required placeholder="Tu contraseña actual" autocomplete="new-password" />
+            <button type="button" class="eye-btn" data-toggle-pass="delConfirmPass" aria-label="Mostrar contraseña"></button>
+          </div>
+        </div>
+        <div class="form-field" style="margin-bottom:4px;">
+          <label for="delConfirmWord">2. Escribe la palabra <strong>ELIMINAR</strong> para confirmar</label>
+          <input class="form-input" id="delConfirmWord" type="text" required placeholder="ELIMINAR" style="padding-left:14px;text-transform:uppercase;letter-spacing:0.06em;font-weight:800;" autocomplete="off" />
+        </div>
+        <div class="del-modal-actions">
+          <button type="button" class="btn-neutral" id="cancelDeleteModalBtn">Cancelar</button>
+          <button type="submit" class="btn-danger-solid" id="confirmDeleteAccountBtn" style="flex:1.4;" disabled>Eliminar definitivamente</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="toast" id="toastEl"></div>
 
@@ -1890,6 +2076,7 @@
       document.getElementById("profileNameInput").value = fullName;
       document.getElementById("profileEmailInput").value = email;
       if (profWaWidget) profWaWidget.setValue(state.whatsapp || meta.whatsapp || "");
+      updateDangerZoneUI();
     }
 
     async function loadUserPurchasesCount() {
@@ -2274,6 +2461,190 @@
         renderAvatarGrid();
       }
     }
+
+
+    /* =========================================================
+       PERMANENT ACCOUNT DELETION (WITH CONFIRMATION + SUPABASE RPC)
+    ========================================================= */
+    let delModalHistoryPushed = false;
+
+    function updateDangerZoneUI() {
+      const btn = document.getElementById("openDeleteAccountBtn");
+      const desc = document.getElementById("dangerZoneDesc");
+      if (!btn || !desc) return;
+      const email = (state.user && state.user.email ? state.user.email : "").toLowerCase().trim();
+      if (ADMIN_EMAILS.includes(email)) {
+        btn.disabled = true;
+        btn.style.opacity = "0.55";
+        btn.style.cursor = "not-allowed";
+        desc.innerHTML = "La cuenta propietaria (<strong>Super Admin</strong>) está protegida por seguridad del sistema y no puede eliminarse desde esta pantalla.";
+      } else {
+        btn.disabled = false;
+        btn.style.opacity = "";
+        btn.style.cursor = "";
+      }
+    }
+
+    function syncDeleteConfirmButton() {
+      const pass = (document.getElementById("delConfirmPass")?.value || "").trim();
+      const word = (document.getElementById("delConfirmWord")?.value || "").trim().toUpperCase();
+      const submitBtn = document.getElementById("confirmDeleteAccountBtn");
+      if (submitBtn) {
+        submitBtn.disabled = !(pass.length >= 6 && word === "ELIMINAR");
+      }
+    }
+
+    function openDeleteAccountModal() {
+      if (!sb || !state.user) {
+        showError("Inicia sesión para poder gestionar la eliminación de tu cuenta.");
+        return;
+      }
+      const email = (state.user.email || "").toLowerCase().trim();
+      if (ADMIN_EMAILS.includes(email)) {
+        showError("La cuenta propietaria (Super Admin) está protegida y no puede eliminarse.");
+        return;
+      }
+      const m = document.getElementById("deleteAccountModal");
+      if (!m) return;
+      const errEl = document.getElementById("delModalError");
+      if (errEl) { errEl.classList.remove("show"); errEl.textContent = ""; }
+      document.getElementById("delConfirmPass").value = "";
+      document.getElementById("delConfirmWord").value = "";
+      syncDeleteConfirmButton();
+      m.classList.add("open");
+      document.body.classList.add("no-scroll");
+      if (!IS_LOCAL_PREVIEW && window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ lhPerfilModal: "deleteAccount" }, "");
+        delModalHistoryPushed = true;
+      }
+    }
+
+    function closeDeleteAccountModal(fromPopstate = false) {
+      const m = document.getElementById("deleteAccountModal");
+      if (!m || !m.classList.contains("open")) return;
+      m.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+      if (!fromPopstate && delModalHistoryPushed) {
+        delModalHistoryPushed = false;
+        if (!IS_LOCAL_PREVIEW && window.history && typeof window.history.back === "function") {
+          window.history.back();
+        }
+      } else {
+        delModalHistoryPushed = false;
+      }
+    }
+
+    document.getElementById("openDeleteAccountBtn")?.addEventListener("click", openDeleteAccountModal);
+    document.getElementById("closeDeleteModalBtn")?.addEventListener("click", () => closeDeleteAccountModal(false));
+    document.getElementById("cancelDeleteModalBtn")?.addEventListener("click", () => closeDeleteAccountModal(false));
+    document.getElementById("deleteAccountModal")?.addEventListener("click", e => {
+      if (e.target.id === "deleteAccountModal") closeDeleteAccountModal(false);
+    });
+    document.getElementById("delConfirmPass")?.addEventListener("input", syncDeleteConfirmButton);
+    document.getElementById("delConfirmWord")?.addEventListener("input", syncDeleteConfirmButton);
+
+    window.addEventListener("popstate", () => {
+      const m = document.getElementById("deleteAccountModal");
+      if (m && m.classList.contains("open")) {
+        closeDeleteAccountModal(true);
+      }
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const m = document.getElementById("deleteAccountModal");
+        if (m && m.classList.contains("open")) closeDeleteAccountModal(false);
+      }
+    });
+
+    document.getElementById("deleteAccountForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const errEl = document.getElementById("delModalError");
+      const showDelErr = (msg) => {
+        if (errEl) { errEl.textContent = msg; errEl.classList.add("show"); }
+      };
+      if (errEl) { errEl.classList.remove("show"); errEl.textContent = ""; }
+
+      if (!sb || !state.user || !state.user.email) {
+        showDelErr("No hay una sesión activa válida.");
+        return;
+      }
+      const currentPass = document.getElementById("delConfirmPass").value;
+      const word = (document.getElementById("delConfirmWord").value || "").trim().toUpperCase();
+      if (!currentPass || currentPass.length < 6) {
+        showDelErr("Ingresa tu contraseña actual para confirmar.");
+        return;
+      }
+      if (word !== "ELIMINAR") {
+        showDelErr("Escribe exactamente la palabra ELIMINAR en mayúsculas.");
+        return;
+      }
+
+      const btn = document.getElementById("confirmDeleteAccountBtn");
+      btn.disabled = true;
+      btn.textContent = "Verificando identidad...";
+
+      try {
+        const { error: authErr } = await sb.auth.signInWithPassword({
+          email: state.user.email,
+          password: currentPass
+        });
+        if (authErr) {
+          showDelErr("La contraseña actual es incorrecta. Verifica e intenta de nuevo.");
+          btn.disabled = false;
+          btn.textContent = "Eliminar definitivamente";
+          return;
+        }
+
+        btn.textContent = "Eliminando cuenta...";
+        const { error: rpcErr } = await sb.rpc("delete_own_account");
+        if (rpcErr) {
+          showDelErr("No se pudo eliminar la cuenta: " + (rpcErr.message || "Verifica haber ejecutado el Script SQL v6 en Supabase."));
+          btn.disabled = false;
+          btn.textContent = "Eliminar definitivamente";
+          return;
+        }
+
+        try { await sb.auth.signOut(); } catch {}
+        ["lh_v2_wish", "lh_v2_cart", "lh_v2_auth_intent", "lh_remember_me"].forEach(k => {
+          safeRemove(localStorage, k);
+          safeRemove(sessionStorage, k);
+        });
+        state.user = null;
+        state.isAdmin = false;
+        delModalHistoryPushed = false;
+        document.getElementById("deleteAccountModal").classList.remove("open");
+        document.body.classList.remove("no-scroll");
+        showToast("Cuenta eliminada permanentemente ✓");
+        setTimeout(() => {
+          if (!IS_LOCAL_PREVIEW) window.location.replace("index.html");
+          else renderHeroCard();
+        }, 1200);
+      } catch (err) {
+        showDelErr(err.message || "Error inesperado al eliminar la cuenta.");
+        btn.disabled = false;
+        btn.textContent = "Eliminar definitivamente";
+      }
+    });
+
+    /* =========================================================
+       MEDIA PROTECTION (BLOCK DOWNLOAD / CONTEXT MENU / DRAG)
+    ========================================================= */
+    (function initMediaProtection() {
+      document.addEventListener("contextmenu", e => {
+        if (e.target && e.target.closest("input, textarea")) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener("dragstart", e => {
+        if (e.target && (e.target.tagName === "IMG" || e.target.closest("img, picture, video, canvas"))) {
+          e.preventDefault();
+        }
+      }, true);
+      document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+          e.preventDefault();
+        }
+      });
+    })();
 
     // Boot
     profWaWidget = createWaPhoneWidget({

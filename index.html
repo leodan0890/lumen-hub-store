@@ -892,18 +892,6 @@
 
     .trend-media img { width: 100%; height: 100%; object-fit: cover; }
 
-    .trend-pill {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: linear-gradient(135deg, #7C3AED, #5B21B6);
-      color: #fff;
-      font-size: 0.66rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
-
     .trend-body {
       padding: 10px;
       display: flex;
@@ -978,34 +966,9 @@
       box-shadow: 0 6px 18px rgba(249, 115, 22, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    .price-stack { display: flex; flex-direction: column; line-height: 1.15; }
     .price-old { font-size: 0.72rem; color: var(--text-muted); text-decoration: line-through; font-weight: 600; }
     .price-now { font-size: 1.02rem; font-weight: 800; color: var(--text-primary); }
     .price-now.deal { color: var(--accent-orange); }
-
-    .circle-go-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #F59E0B, #F97316);
-      color: #1A102B;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.34);
-      transition: transform 0.14s ease, filter 0.16s ease;
-    }
-
-    .circle-go-btn:hover {
-      filter: brightness(1.08);
-      transform: translateX(1px);
-    }
-
-    .circle-go-btn:active {
-      transform: scale(0.94);
-    }
 
     /* =========================================================
        PDF PACKS PROMO BANNER
@@ -1829,8 +1792,6 @@
       flex: 1;
     }
 
-    .modal-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin-bottom: 12px; }
-
     /* Fullscreen Modal (Product Details & Mis Guardados) */
     .modal-wrap.fullscreen-modal {
       padding: 0;
@@ -2312,32 +2273,6 @@
       box-shadow: 0 0 0 3px var(--accent-purple-soft);
     }
 
-    .auth-notice {
-      padding: 10px 12px;
-      border-radius: 11px;
-      background: var(--accent-purple-soft);
-      border: 1px solid rgba(124, 58, 237, 0.26);
-      color: var(--text-primary);
-      font-size: 0.78rem;
-      font-weight: 600;
-      line-height: 1.42;
-      margin-bottom: 12px;
-    }
-
-    .auth-error {
-      padding: 9px 11px;
-      border-radius: 10px;
-      background: rgba(244, 63, 94, 0.10);
-      border: 1px solid rgba(244, 63, 94, 0.35);
-      color: var(--accent-rose);
-      font-size: 0.77rem;
-      font-weight: 700;
-      margin-bottom: 11px;
-      display: none;
-    }
-
-    .auth-error.show { display: block; }
-
     .profile-card {
       padding: 14px;
       border-radius: 16px;
@@ -2382,12 +2317,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .profile-actions-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
     }
 
     .btn-outline {
@@ -3354,28 +3283,6 @@
       background: var(--accent-purple-soft);
       color: var(--accent-purple-bright);
     }
-    .reviews-verified-note {
-      margin: 0 0 13px;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      line-height: 1.42;
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
-    .reviews-verified-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 15px;
-      height: 15px;
-      border-radius: 50%;
-      border: 1px solid var(--text-muted);
-      font-size: 0.62rem;
-      font-weight: 800;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
     .review-verified-tag {
       display: inline-flex;
       align-items: center;
@@ -4267,6 +4174,286 @@
       font-weight: 700;
       color: var(--accent-cyan);
     }
+
+    /* =========================================================
+       MEDIA & IMAGE DOWNLOAD PROTECTION (MOBILE + PC)
+    ========================================================= */
+    img, picture, video, canvas {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none !important;
+      pointer-events: none !important;
+    }
+    .detail-gallery-main-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: zoom-in;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+    .detail-gallery-main-wrap .detail-gallery-main {
+      border: none;
+      border-radius: 0;
+      display: block;
+    }
+    .glb-img-wrap {
+      cursor: zoom-in;
+    }
+    .glb-img-wrap.glb-zoomed {
+      cursor: grab;
+    }
+    .glb-img-wrap.glb-dragging {
+      cursor: grabbing;
+    }
+
+    /* =========================================================
+       STACKED FULLSCREEN LEGAL & COMPLAINTS MODALS + LEGAL DOCS
+    ========================================================= */
+    #legalModal, #complaintsModal {
+      z-index: 255;
+    }
+    .legal-doc {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .legal-doc-banner {
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(6, 182, 212, 0.10));
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .legal-doc-banner strong {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .legal-doc-banner span {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-purple-bright);
+    }
+    .legal-section {
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+    }
+    .legal-section h4 {
+      margin: 0 0 7px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-purple-bright);
+    }
+    .legal-section p, .legal-section li {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.58;
+    }
+    .legal-section ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Footer Libro de Reclamaciones Button */
+    .footer-complaints-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 11px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+    }
+    .footer-complaints-btn svg {
+      color: var(--accent-purple-bright);
+      flex-shrink: 0;
+    }
+    .footer-complaints-btn:hover {
+      border-color: var(--accent-purple-bright);
+      background: var(--accent-purple-soft);
+    }
+    .footer-complaints-btn:active { transform: scale(0.97); }
+
+    /* Complaints Form inside Fullscreen Modal */
+    .comp-form-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .comp-card {
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+    }
+    .comp-card-title {
+      margin: 0 0 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent-purple-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .comp-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .comp-grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .comp-radio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .comp-radio-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      font-size: 0.77rem;
+      line-height: 1.38;
+    }
+    .comp-radio-opt input {
+      margin-top: 2px;
+      accent-color: var(--accent-purple);
+      flex-shrink: 0;
+    }
+    .comp-radio-opt strong {
+      display: block;
+      font-size: 0.80rem;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .comp-radio-opt span {
+      color: var(--text-secondary);
+      font-size: 0.71rem;
+    }
+    .comp-success-box {
+      padding: 22px 18px;
+      border-radius: 18px;
+      background: rgba(16, 185, 129, 0.10);
+      border: 1.5px solid rgba(16, 185, 129, 0.42);
+      text-align: center;
+    }
+    .comp-code-pill {
+      display: inline-block;
+      margin: 8px 0 12px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent-emerald);
+      color: var(--accent-emerald);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    /* Lumi AI Transparency Mini Notice inside Chat */
+    .lumi-ai-disclaimer {
+      padding: 6px 11px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--bg-surface-2);
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+
+    /* Non-Intrusive Cookie Consent Banner */
+    .cookie-banner {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 180;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cookie-banner.show { display: flex; }
+    @media (min-width: 640px) {
+      .cookie-banner {
+        left: 18px;
+        right: auto;
+        margin: 0;
+      }
+    }
+    .cookie-banner-text {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      line-height: 1.46;
+    }
+    .cookie-banner-text strong { color: var(--text-primary); }
+    .cookie-banner-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .cookie-btn-accept {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .cookie-btn-essential {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .cookie-btn-policy {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--accent-purple-bright);
+      margin-left: auto;
+      text-decoration: underline;
+    }
+
   </style>
 </head>
 <body>
@@ -4354,7 +4541,7 @@
     </div>
 
     <!-- Hero Banner Carousel (Ofertas Relámpago — Bucle Infinito Táctil y Mouse) -->
-    <section class="hero-card hero-carousel-card" id="heroCardSection" aria-label="Ofertas Relámpago">
+    <section class="hero-card hero-carousel-card" aria-label="Ofertas Relámpago">
       <div class="hero-fixed-kicker" data-i18n="heroKicker">✦ OFERTAS RELÁMPAGO</div>
       <div class="hero-banner-stage" id="heroBannerStage">
         <div class="hero-banner-track" id="heroCarouselTrack"></div>
@@ -4438,17 +4625,20 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div>
-            <h4 data-i18n="trust4Title">Soporte con Lumi</h4>
-            <p data-i18n="trust4Desc">Ayuda 24/7 y WhatsApp</p>
+            <h4 data-i18n="trust4Title">Soporte con Lumi IA</h4>
+            <p data-i18n="trust4Desc">Asistente IA 24/7 y WhatsApp</p>
           </div>
         </div>
       </div>
       <div class="footer-links">
-        <button class="footer-link-btn" id="footerLumiBtn" data-i18n="navLumi">Hablar con Lumi</button>
-        <button class="footer-link-btn" id="footerTermsBtn" data-i18n="navTerms">Términos y Condiciones</button>
-        <button class="footer-link-btn" id="footerPolicyBtn" data-i18n="navPolicy">Política de No Reembolso (PDF)</button>
+        <button type="button" class="footer-link-btn" id="footerLumiBtn" data-i18n="navLumi">Hablar con Lumi IA</button>
+        <button type="button" class="footer-link-btn" id="footerTermsBtn" data-i18n="navTerms">Términos y Condiciones</button>
+        <button type="button" class="footer-complaints-btn" id="footerComplaintsBtn" aria-label="Abrir Libro de Reclamaciones Virtual">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="16" y2="11"/></svg>
+          <span>Libro de Reclamaciones</span>
+        </button>
       </div>
-      <div class="footer-copy">© 2026 LUMEN HUB — <span data-i18n="footerTag">Catálogo Digital Independiente · v2.6</span></div>
+      <div class="footer-copy">© 2026 LUMEN HUB — <span data-i18n="footerTag">Catálogo Digital Independiente · v2.7</span></div>
     </div>
   </footer>
 
@@ -4485,7 +4675,7 @@
 
       <div id="sidePushPromptWrap" style="display:none;">
         <div class="side-group-label">AVISOS EN TU CELULAR</div>
-        <div class="side-push-card" id="sidePushCard">
+        <div class="side-push-card" >
           <div class="side-push-head">
             <span class="side-push-ico" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -4586,13 +4776,23 @@
     </div>
   </div>
 
-  <div class="modal-wrap" id="legalModal">
+  <div class="modal-wrap fullscreen-modal" id="legalModal" role="dialog" aria-modal="true">
     <div class="modal-panel">
       <div class="modal-head">
         <h3 id="legalModalTitle" data-i18n="legalInfoTitle">Información Legal</h3>
-        <button class="icon-btn" data-close-modal="legalModal">✕</button>
+        <button type="button" class="icon-btn" data-close-modal="legalModal" aria-label="Cerrar">✕</button>
       </div>
       <div class="modal-body" id="legalModalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap fullscreen-modal" id="complaintsModal" role="dialog" aria-modal="true" aria-label="Libro de Reclamaciones Virtual">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3>📖 Libro de Reclamaciones Virtual</h3>
+        <button type="button" class="icon-btn" data-close-modal="complaintsModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body" id="complaintsModalBody"></div>
     </div>
   </div>
 
@@ -4620,7 +4820,7 @@
   <section class="reviews-fullscreen-screen" id="allReviewsScreen" aria-label="Todas las calificaciones y opiniones">
     <header class="rfs-header">
       <button type="button" class="rfs-back-btn" id="closeAllReviewsBtn" aria-label="Volver">←</button>
-      <img class="rfs-prod-thumb" id="rfsProdThumb" src="" alt="" />
+      <img class="rfs-prod-thumb" id="rfsProdThumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
       <div class="rfs-prod-meta">
         <div class="rfs-prod-title-row">
           <div class="rfs-prod-title" id="rfsProdTitle">Producto</div>
@@ -4628,6 +4828,7 @@
         </div>
         <div class="rfs-prod-sub" data-i18n="reviewsVerifiedSub">Calificaciones y opiniones verificadas</div>
       </div>
+      <button type="button" class="reviews-info-btn" id="openReviewsLegalBtnRfs" data-open-reviews-legal="1" aria-label="Aviso legal sobre reseñas" title="Información sobre calificaciones y opiniones">i</button>
     </header>
     <div class="rfs-chips-bar" id="rfsChipsBar"></div>
     <div class="rfs-toolbar">
@@ -4668,7 +4869,7 @@
       <button type="button" class="glb-close" id="glbCloseBtn" aria-label="Cerrar">✕</button>
     </div>
     <div class="glb-img-wrap" id="glbStage">
-      <img id="glbMainImg" src="" alt="Referencia del producto" />
+      <img id="glbMainImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Referencia del producto" />
     </div>
     <div class="glb-thumbs" id="glbThumbs"></div>
   </div>
@@ -4687,13 +4888,14 @@
       <div class="lumi-head-left">
         <div class="lumi-head-avatar" id="lumiHeaderAvatar"></div>
         <div>
-          <div class="lumi-head-title">Lumi</div>
-          <div class="lumi-head-sub" data-i18n="lumiSubtitle">Asistente virtual</div>
+          <div class="lumi-head-title">Lumi IA</div>
+          <div class="lumi-head-sub" data-i18n="lumiSubtitle">Asistente virtual con IA</div>
         </div>
       </div>
       <button class="lumi-chat-close" id="closeLumiBtn" aria-label="Close">✕</button>
     </div>
 
+    <div class="lumi-ai-disclaimer">Respuestas generadas por <strong>Lumi IA</strong> con fines orientativos. Para trámites formales usa WhatsApp o el Libro de Reclamaciones.</div>
     <div class="lumi-chat-messages" id="lumiMessages"></div>
     <div class="lumi-options-area" id="lumiOptionsArea"></div>
     <form class="lumi-input-bar" id="lumiTextForm" autocomplete="off">
@@ -4701,6 +4903,18 @@
       <button type="submit" class="lumi-send-btn" id="lumiSendBtn">Enviar</button>
     </form>
   </section>
+
+  <!-- Cookie Consent Banner -->
+  <div class="cookie-banner" id="cookieBanner" role="region" aria-label="Aviso de Cookies">
+    <p class="cookie-banner-text">
+      <strong>Uso de cookies y almacenamiento local:</strong> Utilizamos cookies técnicas esenciales para mantener tu sesión, carrito, moneda, idioma y preferencias de apariencia en Lumen Hub.
+    </p>
+    <div class="cookie-banner-actions">
+      <button type="button" class="cookie-btn-accept" id="cookieAcceptAllBtn">Aceptar todas</button>
+      <button type="button" class="cookie-btn-essential" id="cookieEssentialBtn">Solo esenciales</button>
+      <button type="button" class="cookie-btn-policy" id="cookieTermsLink">Términos y Privacidad</button>
+    </div>
+  </div>
 
   <div class="toast" id="toastEl"></div>
 
@@ -4968,8 +5182,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "trust2Desc": "Tarjeta, PayPal y pagos locales",
     "trust3Title": "Garantía Clara",
     "trust3Desc": "7 días en cursos oficiales",
-    "trust4Title": "Soporte con Lumi",
-    "trust4Desc": "Ayuda 24/7 y WhatsApp",
+    "trust4Title": "Soporte con Lumi IA",
+    "trust4Desc": "Asistente IA 24/7 y WhatsApp",
     "footerTag": "Catálogo Digital Independiente · v2.4",
     "mainMenu": "MENÚ PRINCIPAL",
     "sideExplore": "EXPLORAR CATÁLOGO",
@@ -4986,7 +5200,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "accessBtn": "Ver Acceso",
     "navCart": "Carrito de Packs PDF",
     "sideSupport": "SOPORTE Y LEGALES",
-    "navLumi": "Hablar con Lumi",
+    "navLumi": "Hablar con Lumi IA",
     "navTerms": "Términos y Condiciones",
     "navPolicy": "Política de No Reembolso (PDF)",
     "langNoCurr": "IDIOMA (SIN CAMBIAR MONEDA)",
@@ -5034,7 +5248,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "sortPriceAsc": "Precio: menor a mayor",
     "sortPriceDesc": "Precio: mayor a menor",
     "sortRating": "Mejor calificados",
-    "lumiSubtitle": "Asistente virtual",
+    "lumiSubtitle": "Asistente virtual con IA",
     "lumiNudge": "¡Hola! ¿Te ayudo a elegir? ✨",
     "lumiGreeting": "¡Hola! Soy Lumi ✨ ¿En qué te puedo ayudar hoy?",
     "lumiWelcomeBack": "¡Hola de nuevo! 👋 ¿En qué puedo ayudarte nuevamente?",
@@ -5218,7 +5432,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "trust2Desc": "Card, PayPal & local methods",
     "trust3Title": "Clear Guarantee",
     "trust3Desc": "7 days on official courses",
-    "trust4Title": "Lumi Support",
+    "trust4Title": "Lumi AI Support",
     "trust4Desc": "24/7 help & WhatsApp",
     "footerTag": "Independent Digital Catalog · v2.0",
     "mainMenu": "MAIN MENU",
@@ -5284,7 +5498,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "sortPriceAsc": "Price: low to high",
     "sortPriceDesc": "Price: high to low",
     "sortRating": "Highest rated",
-    "lumiSubtitle": "Virtual assistant",
+    "lumiSubtitle": "AI Virtual Assistant",
     "lumiNudge": "Hi! Need help choosing? ✨",
     "lumiGreeting": "Hi! I'm Lumi ✨ How can I help you today?",
     "lumiWelcomeBack": "Welcome back! 👋 How can I help you again?",
@@ -5468,7 +5682,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     "trust2Desc": "Cartão, PayPal e locais",
     "trust3Title": "Garantia Clara",
     "trust3Desc": "7 dias nos cursos oficiais",
-    "trust4Title": "Suporte com Lumi",
+    "trust4Title": "Suporte com Lumi IA",
     "trust4Desc": "Ajuda 24/7 e WhatsApp",
     "footerTag": "Catálogo Digital Independente · v2.0",
     "mainMenu": "MENU PRINCIPAL",
@@ -10973,8 +11187,34 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     /* =========================================================
        7. OVERLAY & SCROLL LOCK (LUMI FLOATS INDEPENDENTLY!)
     ========================================================= */
-    const MODAL_IDS = ["detailModal", "wishModal", "legalModal", "purchasesModal", "adminModal"];
+    const MODAL_IDS = ["detailModal", "wishModal", "legalModal", "complaintsModal", "purchasesModal", "adminModal"];
     const DRAWER_IDS = ["sidebarDrawer", "cartDrawer", "profileDrawer", "notifDrawer"];
+    const overlayHistoryStack = [];
+    let isHandlingPopstate = false;
+    let isPoppingHistorySync = false;
+
+    function pushOverlayState(key) {
+      if (overlayHistoryStack.includes(key)) return;
+      overlayHistoryStack.push(key);
+      const isFileProto = window.location.protocol === "file:" || window.location.protocol === "content:";
+      if (!isFileProto && window.history && typeof window.history.pushState === "function") {
+        window.history.pushState({ lhOverlay: key, depth: overlayHistoryStack.length }, "");
+      }
+    }
+
+    function popOverlayState(key, fromPopstate = false) {
+      const isPop = fromPopstate === true;
+      const idxPos = overlayHistoryStack.lastIndexOf(key);
+      if (idxPos === -1) return;
+      const wasTop = idxPos === overlayHistoryStack.length - 1;
+      overlayHistoryStack.splice(idxPos, 1);
+      const isFileProto = window.location.protocol === "file:" || window.location.protocol === "content:";
+      if (!isPop && !isHandlingPopstate && wasTop && !isFileProto && window.history && typeof window.history.back === "function") {
+        isPoppingHistorySync = true;
+        window.history.back();
+        setTimeout(() => { isPoppingHistorySync = false; }, 120);
+      }
+    }
 
     function closePopovers() {
       document.getElementById("marketPopover").classList.remove("open");
@@ -10983,8 +11223,14 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     }
 
     function syncBodyScroll() {
-      const anyModal = MODAL_IDS.some(id => document.getElementById(id).classList.contains("open"));
-      const anyDrawer = DRAWER_IDS.some(id => document.getElementById(id).classList.contains("open"));
+      const anyModal = MODAL_IDS.some(id => {
+        const el = document.getElementById(id);
+        return el && el.classList.contains("open");
+      });
+      const anyDrawer = DRAWER_IDS.some(id => {
+        const el = document.getElementById(id);
+        return el && el.classList.contains("open");
+      });
       const rfsOpen = document.getElementById("allReviewsScreen") && document.getElementById("allReviewsScreen").classList.contains("open");
       const glbOpen = document.getElementById("galleryLightbox") && document.getElementById("galleryLightbox").classList.contains("open");
       if (anyModal || anyDrawer || rfsOpen || glbOpen) {
@@ -10996,9 +11242,57 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     }
 
-    function closeAllOverlays(keepLumi = false) {
-      MODAL_IDS.forEach(id => document.getElementById(id).classList.remove("open"));
-      DRAWER_IDS.forEach(id => document.getElementById(id).classList.remove("open"));
+    function closeSingleOverlay(id, fromPopstate = false) {
+      const isPop = fromPopstate === true;
+      if (!id) return;
+      if (id === "galleryLightbox") {
+        closeGalleryLightbox(isPop);
+        return;
+      }
+      if (id === "allReviewsScreen") {
+        closeAllReviewsScreen(isPop);
+        return;
+      }
+      if (id === "lumiChatBox") {
+        state.lumiOpen = false;
+        const box = document.getElementById("lumiChatBox");
+        if (box) box.classList.remove("open");
+        popOverlayState("lumiChatBox", isPop);
+        syncBodyScroll();
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el && el.classList.contains("open")) {
+        el.classList.remove("open");
+        popOverlayState(id, isPop);
+      }
+      syncBodyScroll();
+    }
+
+    function closeTopOverlay(fromPopstate = false) {
+      const isPop = fromPopstate === true;
+      const glb = document.getElementById("galleryLightbox");
+      if (glb && glb.classList.contains("open")) { closeGalleryLightbox(isPop); return true; }
+      const rfsSheet = document.getElementById("rfsSortSheetBackdrop");
+      if (rfsSheet && rfsSheet.classList.contains("open")) { rfsSheet.classList.remove("open"); return true; }
+      if (overlayHistoryStack.length > 0) {
+        const top = overlayHistoryStack[overlayHistoryStack.length - 1];
+        closeSingleOverlay(top, isPop);
+        return true;
+      }
+      return false;
+    }
+
+    function closeAllOverlays(keepLumi = false, skipHistorySync = false) {
+      const prevCount = overlayHistoryStack.length;
+      MODAL_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      });
+      DRAWER_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      });
       const rfs = document.getElementById("allReviewsScreen");
       if (rfs) rfs.classList.remove("open");
       const rfsSheet = document.getElementById("rfsSortSheetBackdrop");
@@ -11008,7 +11302,20 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       closePopovers();
       if (!keepLumi) {
         state.lumiOpen = false;
-        document.getElementById("lumiChatBox").classList.remove("open");
+        const lBox = document.getElementById("lumiChatBox");
+        if (lBox) lBox.classList.remove("open");
+        overlayHistoryStack.length = 0;
+      } else {
+        const hadLumi = overlayHistoryStack.includes("lumiChatBox");
+        overlayHistoryStack.length = 0;
+        if (hadLumi && state.lumiOpen) overlayHistoryStack.push("lumiChatBox");
+      }
+      const isFileProto = window.location.protocol === "file:" || window.location.protocol === "content:";
+      if (!skipHistorySync && !isHandlingPopstate && prevCount > overlayHistoryStack.length && !isFileProto && window.history && typeof window.history.go === "function") {
+        const delta = overlayHistoryStack.length - prevCount;
+        isPoppingHistorySync = true;
+        window.history.go(delta);
+        setTimeout(() => { isPoppingHistorySync = false; }, 160);
       }
       syncBodyScroll();
     }
@@ -11023,25 +11330,45 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     }
 
-    function openModal(id) {
-      closeAllOverlays();
+    function openModal(id, opts = {}) {
+      const stacked = Boolean(opts && opts.stacked);
+      if (!stacked) closeAllOverlays(false, true);
+      else closePopovers();
       const el = document.getElementById(id);
       if (el) {
+        const wasOpen = el.classList.contains("open");
         el.classList.add("open");
+        if (!wasOpen) pushOverlayState(id);
         resetScrollableInside(el);
       }
       syncBodyScroll();
     }
 
     function openDrawer(id) {
-      closeAllOverlays();
+      closeAllOverlays(false, true);
       const el = document.getElementById(id);
       if (el) {
+        const wasOpen = el.classList.contains("open");
         el.classList.add("open");
+        if (!wasOpen) pushOverlayState(id);
         resetScrollableInside(el);
       }
       syncBodyScroll();
     }
+
+    window.addEventListener("popstate", () => {
+      if (isPoppingHistorySync) {
+        isPoppingHistorySync = false;
+        return;
+      }
+      if (overlayHistoryStack.length === 0) return;
+      isHandlingPopstate = true;
+      try {
+        closeTopOverlay(true);
+      } finally {
+        isHandlingPopstate = false;
+      }
+    });
 
     let toastTimeout = null;
     function showToast(msg) {
@@ -12078,7 +12405,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
       renderAllReviewsScreenContent();
       const screen = document.getElementById("allReviewsScreen");
-      if (screen) screen.classList.add("open");
+      if (screen && !screen.classList.contains("open")) {
+        screen.classList.add("open");
+        pushOverlayState("allReviewsScreen");
+      }
       const bodyScroll = document.getElementById("rfsBodyScroll");
       if (bodyScroll) {
         try { bodyScroll.scrollTo({ top: 0, behavior: "instant" }); } catch {}
@@ -12088,14 +12418,18 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       syncBodyScroll();
     }
 
-    function closeAllReviewsScreen() {
+    function closeAllReviewsScreen(fromPopstate = false) {
+      const isPop = fromPopstate === true;
       const bodyScroll = document.getElementById("rfsBodyScroll");
       if (bodyScroll) {
         try { bodyScroll.scrollTo({ top: 0, behavior: "instant" }); } catch {}
         bodyScroll.scrollTop = 0;
       }
       const screen = document.getElementById("allReviewsScreen");
-      if (screen) screen.classList.remove("open");
+      if (screen && screen.classList.contains("open")) {
+        screen.classList.remove("open");
+        popOverlayState("allReviewsScreen", isPop);
+      }
       const sheet = document.getElementById("rfsSortSheetBackdrop");
       if (sheet) sheet.classList.remove("open");
       // Refresh preview in detail modal preserving exact scroll position
@@ -12233,6 +12567,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       clampLbPan();
       img.classList.toggle("glb-interacting", interacting);
       img.classList.toggle("glb-zoomed", lbZoom.scale > 1.02);
+      const stg = document.getElementById("glbStage");
+      if (stg) stg.classList.toggle("glb-zoomed", lbZoom.scale > 1.02);
       img.style.transform = `translate3d(${lbZoom.tx}px, ${lbZoom.ty}px, 0) scale(${lbZoom.scale})`;
     }
 
@@ -12279,7 +12615,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       lbZoom.openedFromMain = Boolean(opts && opts.fromMain);
       renderGalleryLightbox();
       const el = document.getElementById("galleryLightbox");
-      if (el) el.classList.add("open");
+      if (el && !el.classList.contains("open")) {
+        el.classList.add("open");
+        pushOverlayState("galleryLightbox");
+      }
       syncBodyScroll();
     }
 
@@ -12303,10 +12642,14 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     }
 
-    function closeGalleryLightbox() {
+    function closeGalleryLightbox(fromPopstate = false) {
+      const isPop = fromPopstate === true;
       resetLbZoom(true);
       const el = document.getElementById("galleryLightbox");
-      if (el) el.classList.remove("open");
+      if (el && el.classList.contains("open")) {
+        el.classList.remove("open");
+        popOverlayState("galleryLightbox", isPop);
+      }
       syncBodyScroll();
     }
 
@@ -12653,7 +12996,9 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       document.getElementById("detailModalBody").innerHTML = `
         <div class="detail-inner">
           <div class="detail-gallery-wrap">
-            <img class="detail-gallery-main" id="detailMainImg" data-open-lightbox-main="1" src="${escapeUrlAttr(optCloudinaryUrl(p.img, 960))}" alt="${escapeHtml(title)}" />
+            <div class="detail-gallery-main-wrap" data-open-lightbox-main="1" role="button" tabindex="0" aria-label="Ampliar imagen principal">
+              <img class="detail-gallery-main" id="detailMainImg" src="${escapeUrlAttr(optCloudinaryUrl(p.img, 960))}" alt="${escapeHtml(title)}" decoding="async" draggable="false" />
+            </div>
           </div>
           ${p.isDeal && orderStatus !== "approved" ? buildCountdownHTML(p.id, "card") : ""}
           <div class="prod-meta-row" style="margin-bottom:6px;flex-wrap:wrap;">
@@ -13129,10 +13474,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
 
       const closeModalBtn = e.target.closest("[data-close-modal]");
-      if (closeModalBtn) { closeAllOverlays(true); return; }
+      if (closeModalBtn) { closeSingleOverlay(closeModalBtn.getAttribute("data-close-modal"), false); return; }
 
       const closeDrawerBtn = e.target.closest("[data-close-drawer]");
-      if (closeDrawerBtn) { closeAllOverlays(true); return; }
+      if (closeDrawerBtn) { closeSingleOverlay(closeDrawerBtn.getAttribute("data-close-drawer"), false); return; }
 
       const catBtn = e.target.closest("[data-cat]");
       if (catBtn) {
@@ -13355,8 +13700,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       renderSidebarPushCard();
       openDrawer("sidebarDrawer");
     });
-    document.getElementById("closeSidebarBtn").addEventListener("click", () => closeAllOverlays(true));
-    document.getElementById("globalBackdrop").addEventListener("click", () => closeAllOverlays(true));
+    document.getElementById("closeSidebarBtn").addEventListener("click", () => closeSingleOverlay("sidebarDrawer", false));
+    document.getElementById("globalBackdrop").addEventListener("click", () => { if (!closeTopOverlay(false)) closeAllOverlays(true); });
 
     document.getElementById("themeDarkBtn").addEventListener("click", () => applyTheme("dark"));
     document.getElementById("themeLightBtn").addEventListener("click", () => applyTheme("light"));
@@ -13417,20 +13762,334 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     document.getElementById("trendingViewAllBtn").addEventListener("click", () => { state.category = "deals"; renderCategories(); syncCategoryView(); renderCatalog(); });
     document.getElementById("pdfBannerBtn").addEventListener("click", () => { state.category = "pdf"; renderCategories(); syncCategoryView(); renderCatalog(); });
 
-    document.getElementById("footerLumiBtn").addEventListener("click", () => { closeAllOverlays(true); toggleLumi(true); });
-    document.getElementById("footerTermsBtn").addEventListener("click", () => {
+    const FULL_LEGAL_TERMS_HTML = `<div class="legal-doc">
+  <div class="legal-doc-banner">
+    <strong>LUMEN HUB — Términos y Condiciones Generales de Uso, Privacidad y Políticas Digitales</strong>
+    <span>Última actualización: Diciembre 2026 · Chachapoyas, Amazonas, Perú</span>
+  </div>
+
+  <div class="legal-section">
+    <h4>1. Identificación y Naturaleza del Servicio</h4>
+    <p><strong>Lumen Hub</strong> opera como un catálogo digital independiente especializado en la curación y difusión de cursos en línea de terceros (programa de afiliación) y paquetes descargables digitales en formato PDF. Lumen Hub no es una universidad, instituto ni entidad educativa estatal; todo el material difundido tiene fines estrictamente formativos e informativos y no sustituye asesoría médica, legal, contable, psicológica ni financiera profesional.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>2. Separación Legal respecto a Cursos en Hotmart (Terceros)</h4>
+    <p>Los cursos identificados como <strong>Hotmart</strong> pertenecen exclusivamente a productores independientes. El procesamiento de pagos con tarjeta o medios locales, la facturación, el acceso al aula virtual, el soporte académico, la emisión de certificados de culminación y la gestión de la <strong>garantía oficial de reembolso (7 a 15 días según cada productor)</strong> se efectúan directa y exclusivamente dentro de la plataforma oficial de <strong>Hotmart</strong>. Lumen Hub actúa únicamente como divulgador/afiliado, no almacena datos de tarjetas ni cuentas bancarias, y no asume responsabilidad por cambios unilaterales de precios, disponibilidad, contenido o políticas internas de Hotmart o de sus productores.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>3. Packs Digitales PDF y Política de No Reembolso</h4>
+    <p>Los Packs de Planos, Guías y Plantillas PDF se entregan de manera digital e inmediata mediante un enlace privado de <strong>Google Drive</strong> una vez verificado el comprobante de pago (Yape, Plin, Transferencia o PayPal). Dada la naturaleza intangible de los contenidos digitales de descarga inmediata e irreversible, <strong>no aplican devoluciones ni reembolsos</strong> una vez habilitado y entregado el acceso al enlace de Google Drive, salvo falla técnica comprobable e irreparable de los archivos que impida su apertura o descarga y no pueda ser subsanada por nuestro equipo de soporte.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>4. Transparencia sobre Inteligencia Artificial (Lumi IA e Imágenes)</h4>
+    <ul>
+      <li><strong>Asistente Lumi IA:</strong> El chat de soporte integrado utiliza Inteligencia Artificial automatizada para orientar sobre el catálogo y responder dudas frecuentes. Sus respuestas son estrictamente referenciales y no constituyen compromiso contractual, oferta vinculante ni asesoría técnica o legal. Para trámites formales sobre pagos, accesos o reclamos, el usuario cuenta con atención humana directa por WhatsApp y Libro de Reclamaciones.</li>
+      <li><strong>Imágenes y Material Visual:</strong> Las portadas, banners promocionales, avatares y fotografías de referencia pueden incluir recursos de bancos de imágenes o ilustraciones generadas o editadas mediante Inteligencia Artificial con fines estrictamente ilustrativos, sin garantizar una representación literal del producto final ni resultados idénticos.</li>
+    </ul>
+  </div>
+
+  <div class="legal-section">
+    <h4>5. Cuentas de Usuario, Uso Responsable y Eliminación de Cuenta</h4>
+    <p>El usuario debe registrarse con un correo electrónico real y vigente, siendo responsable de la confidencialidad de su contraseña. Queda estrictamente prohibida la reventa, distribución masiva, piratería o publicación de enlaces privados de Google Drive. El usuario puede <strong>eliminar su cuenta de forma permanente y automática</strong> en cualquier momento desde <em>Mi Perfil → Seguridad → Eliminar cuenta</em>, previa verificación de contraseña y confirmación explícita. La eliminación es definitiva e irreversible, conllevando la pérdida de accesos, pedidos e historial vinculados a dicha cuenta.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>6. Propiedad Intelectual y Protección de Contenido Visual</h4>
+    <p>El diseño del sitio, código fuente, textos curados, identidad visual «Lumen Hub», mascota «Lumi» y recursos gráficos están protegidos por normas de propiedad intelectual. Queda prohibida la descarga no autorizada, raspado automatizado (<em>scraping</em>), reproducción o explotación comercial del material visual de la plataforma sin consentimiento previo por escrito.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>7. Privacidad, Protección de Datos Personales y Cookies (Ley N° 29733 — Perú)</h4>
+    <p>En cumplimiento de la Ley de Protección de Datos Personales del Perú (Ley N° 29733), Lumen Hub recopila únicamente los datos mínimos necesarios para operar cuentas y entregas (nombre, correo electrónico, número de WhatsApp opcional, historial de solicitudes y preferencias de navegación). No vendemos ni cedemos datos a terceros con fines publicitarios. Utilizamos cookies y almacenamiento local técnico indispensable para conservar tu sesión, carrito, moneda, idioma y apariencia; puedes gestionar tu consentimiento en el aviso de cookies y ejercer tus derechos ARCO (Acceso, Rectificación, Cancelación y Oposición) desde tu perfil o canales oficiales de soporte.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>8. Exención de Responsabilidad sobre Resultados</h4>
+    <p>Cualquier mención de emprendimiento, ingresos, ahorros o habilidades alcanzables mediante los cursos o plantillas tiene carácter estrictamente orientativo. Los resultados finales dependen exclusivamente de la dedicación, inversión, habilidades previas y contexto de cada usuario. Lumen Hub no garantiza ingresos económicos ni resultados comerciales específicos.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>9. Libro de Reclamaciones y Legislación Aplicable</h4>
+    <p>Conforme al Código de Protección y Defensa del Consumidor del Perú (<strong>Ley N° 29571</strong>), el Reglamento del Libro de Reclamaciones (<strong>D.S. N° 011-2011-PCM</strong>) y la <strong>Ley N° 31435</strong>, el consumidor puede registrar un reclamo o queja en nuestro <strong>Libro de Reclamaciones Virtual</strong> disponible en el pie de página, recibiendo un código de seguimiento único y respuesta formal dentro del plazo legal máximo de <strong>15 días hábiles improrrogables</strong>.</p>
+  </div>
+</div>`;
+    const REVIEWS_LEGAL_NOTICE_HTML = `<div class="legal-doc">
+  <div class="legal-doc-banner">
+    <strong>Transparencia sobre Calificaciones, Estrellas y Opiniones</strong>
+    <span>Sistema independiente de la comunidad Lumen Hub</span>
+  </div>
+
+  <div class="legal-section">
+    <h4>1. Independencia Total respecto a Hotmart y Terceros</h4>
+    <p>Las calificaciones numéricas, estrellas, barras de distribución y reseñas mostradas en esta plataforma pertenecen <strong>exclusivamente a la comunidad de Lumen Hub</strong>. No provienen, no replican ni se encuentran sincronizadas con las valoraciones, puntajes o comentarios publicados dentro de <strong>Hotmart</strong> ni en los sitios web externos de cada productor.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>2. Origen y Verificación de las Reseñas</h4>
+    <ul>
+      <li><strong>Opiniones de usuarios registrados:</strong> Los clientes con cuenta activa en Lumen Hub pueden valorar y compartir su experiencia sobre los productos. Las reseñas vinculadas a una compra o validación registrada muestran la insignia <strong>✓ Verificada</strong>.</li>
+      <li><strong>Reseñas editoriales / referenciales:</strong> Algunos productos pueden incluir opiniones referenciales o resúmenes de orientación curados por la comunidad para facilitar la evaluación inicial del contenido digital.</li>
+    </ul>
+  </div>
+
+  <div class="legal-section">
+    <h4>3. Cálculo Automático en Tiempo Real</h4>
+    <p>El puntaje promedio (de 1.0 a 5.0 estrellas) y los porcentajes de cada barra se calculan automáticamente a partir de las reseñas visibles activas en Lumen Hub y se actualizan conforme se registran nuevas opiniones.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>4. Moderación y Protección Comunitaria</h4>
+    <p>Lumen Hub se reserva el derecho de ocultar o eliminar comentarios que contengan spam, lenguaje ofensivo, enlaces maliciosos, datos personales de terceros o información ajena al producto evaluado.</p>
+  </div>
+
+  <div class="legal-section">
+    <h4>5. Carácter Subjetivo y Exención de Resultados</h4>
+    <p>Toda calificación y comentario refleja una experiencia individual y subjetiva. Las opiniones publicadas no garantizan que cada usuario obtenga resultados económicos, académicos o comerciales idénticos.</p>
+  </div>
+</div>`;
+
+    function openTermsLegalModal(stacked = false) {
       document.getElementById("legalModalTitle").textContent = t("navTerms");
-      const customTerms = (state.lang === "es" && state.siteSettings && state.siteSettings.terms_text)
-        ? escapeHtml(state.siteSettings.terms_text)
-        : t("termsContent");
-      document.getElementById("legalModalBody").innerHTML = `<p style="margin:0;line-height:1.6;font-size:0.86rem;color:var(--text-secondary);">${customTerms}</p>`;
-      openModal("legalModal");
-    });
-    document.getElementById("footerPolicyBtn").addEventListener("click", () => {
-      document.getElementById("legalModalTitle").textContent = t("navPolicy");
-      document.getElementById("legalModalBody").innerHTML = `<p style="margin:0;line-height:1.6;font-size:0.86rem;color:var(--text-secondary);">${t("policyContent")}</p>`;
-      openModal("legalModal");
-    });
+      let html = FULL_LEGAL_TERMS_HTML;
+      const customRaw = (state.siteSettings && state.siteSettings.terms_text) ? String(state.siteSettings.terms_text).trim() : "";
+      if (customRaw.length > 420 && !customRaw.startsWith("Lumen Hub opera como catálogo digital curado. Tu cuenta se utiliza únicamente")) {
+        html += `<div class="legal-doc" style="margin-top:12px;"><div class="legal-section"><h4>Cláusulas Adicionales Publicadas</h4><p>${escapeHtml(customRaw)}</p></div></div>`;
+      }
+      document.getElementById("legalModalBody").innerHTML = html;
+      openModal("legalModal", { stacked });
+    }
+
+    function openComplaintsModal() {
+      const body = document.getElementById("complaintsModalBody");
+      if (!body) return;
+      const u = state.user;
+      const meta = (u && u.user_metadata) || {};
+      const defName = (state.profileData && state.profileData.full_name) || meta.full_name || "";
+      const defEmail = (u && u.email) || "";
+      const defPhone = (state.profileData && state.profileData.whatsapp) || meta.whatsapp || "";
+      const todayStr = new Date().toLocaleDateString("es-PE", { day: "2-digit", month: "long", year: "numeric" });
+
+      body.innerHTML = `
+        <div class="comp-form-wrap">
+          <div class="legal-doc-banner">
+            <strong>HOJA DE RECLAMACIÓN VIRTUAL — LUMEN HUB</strong>
+            <span>Ley N° 29571 · D.S. N° 011-2011-PCM · Ley N° 31435 · Chachapoyas, Amazonas, Perú · Fecha: ${escapeHtml(todayStr)}</span>
+          </div>
+
+          <form id="complaintsForm" autocomplete="off">
+            <div class="comp-card" style="margin-bottom:12px;">
+              <h4 class="comp-card-title">1. Identificación del Consumidor Reclamante</h4>
+              <div class="comp-grid-2">
+                <div class="form-field">
+                  <label for="cmpFullName">Nombre completo *</label>
+                  <input class="form-input" id="cmpFullName" type="text" required value="${escapeAttr(defName)}" placeholder="Nombres y apellidos completos" />
+                </div>
+                <div class="form-field">
+                  <label for="cmpEmail">Correo electrónico *</label>
+                  <input class="form-input" id="cmpEmail" type="email" required value="${escapeAttr(defEmail)}" placeholder="correo@ejemplo.com" />
+                </div>
+                <div class="form-field">
+                  <label for="cmpDocType">Tipo de documento *</label>
+                  <select class="form-select" id="cmpDocType">
+                    <option value="DNI">DNI</option>
+                    <option value="CE">Carné de Extranjería</option>
+                    <option value="PASAPORTE">Pasaporte</option>
+                    <option value="RUC">RUC</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="cmpDocNumber">Número de documento *</label>
+                  <input class="form-input" id="cmpDocNumber" type="text" required minlength="6" maxlength="20" placeholder="Ej. 71234567" />
+                </div>
+                <div class="form-field">
+                  <label for="cmpPhone">Teléfono / WhatsApp</label>
+                  <input class="form-input" id="cmpPhone" type="tel" value="${escapeAttr(defPhone)}" placeholder="Ej. +51987654321" />
+                </div>
+                <div class="form-field">
+                  <label for="cmpAddress">Domicilio (ciudad / dirección)</label>
+                  <input class="form-input" id="cmpAddress" type="text" placeholder="Ej. Jr. Amazonas 123, Chachapoyas" />
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;margin-top:4px;">
+                <input type="checkbox" id="cmpIsMinor" style="width:16px;height:16px;accent-color:var(--accent-purple);" />
+                <span>El reclamante es menor de edad</span>
+              </label>
+              <div class="form-field" id="cmpGuardianWrap" style="display:none;margin-top:10px;margin-bottom:0;">
+                <label for="cmpGuardianName">Nombre del padre, madre o apoderado *</label>
+                <input class="form-input" id="cmpGuardianName" type="text" placeholder="Nombres y apellidos del apoderado" />
+              </div>
+            </div>
+
+            <div class="comp-card" style="margin-bottom:12px;">
+              <h4 class="comp-card-title">2. Identificación del Bien Contratado</h4>
+              <div class="comp-radio-row">
+                <label class="comp-radio-opt">
+                  <input type="radio" name="cmpItemType" value="producto" checked />
+                  <div><strong>Producto Digital</strong><span>Pack de Planos / Plantillas PDF</span></div>
+                </label>
+                <label class="comp-radio-opt">
+                  <input type="radio" name="cmpItemType" value="servicio" />
+                  <div><strong>Servicio Digital</strong><span>Curso Online / Asesoría / Plataforma</span></div>
+                </label>
+              </div>
+              <div class="comp-grid-2">
+                <div class="form-field">
+                  <label for="cmpItemDesc">Descripción del producto o servicio *</label>
+                  <input class="form-input" id="cmpItemDesc" type="text" required placeholder="Ej. Pack Papercraft 3D (PDF-01)" />
+                </div>
+                <div class="form-field">
+                  <label for="cmpItemAmount">Monto reclamado (USD · opcional)</label>
+                  <input class="form-input" id="cmpItemAmount" type="number" step="0.01" min="0" placeholder="Ej. 2.40" />
+                </div>
+              </div>
+            </div>
+
+            <div class="comp-card" style="margin-bottom:12px;">
+              <h4 class="comp-card-title">3. Detalle de la Reclamación y Pedido del Consumidor</h4>
+              <div class="comp-radio-row">
+                <label class="comp-radio-opt">
+                  <input type="radio" name="cmpClaimType" value="reclamo" checked />
+                  <div><strong>Reclamo</strong><span>Disconformidad relacionada a los productos o servicios.</span></div>
+                </label>
+                <label class="comp-radio-opt">
+                  <input type="radio" name="cmpClaimType" value="queja" />
+                  <div><strong>Queja</strong><span>Malestar respecto a la atención al público (no vinculado al bien).</span></div>
+                </label>
+              </div>
+              <div class="form-field">
+                <label for="cmpDetail">Detalle de los hechos *</label>
+                <textarea class="review-textarea" id="cmpDetail" required minlength="10" rows="4" placeholder="Describe claramente lo sucedido, fechas y referencias de tu compra o atención..."></textarea>
+              </div>
+              <div class="form-field" style="margin-bottom:0;">
+                <label for="cmpRequest">Pedido concreto del consumidor *</label>
+                <textarea class="review-textarea" id="cmpRequest" required minlength="5" rows="3" placeholder="Indica qué solución o respuesta solicitas..."></textarea>
+              </div>
+            </div>
+
+            <p style="margin:0 0 12px;font-size:0.73rem;color:var(--text-muted);line-height:1.45;">
+              La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. Lumen Hub dará respuesta a tu hoja de reclamación en un plazo no mayor a <strong>15 días hábiles improrrogables</strong>.
+            </p>
+
+            <button type="submit" class="btn-purple" id="cmpSubmitBtn" style="width:100%;padding:13px;font-size:0.88rem;">
+              Registrar Hoja de Reclamación
+            </button>
+          </form>
+        </div>
+      `;
+
+      const minorChk = document.getElementById("cmpIsMinor");
+      const guardWrap = document.getElementById("cmpGuardianWrap");
+      if (minorChk && guardWrap) {
+        minorChk.addEventListener("change", () => {
+          guardWrap.style.display = minorChk.checked ? "block" : "none";
+          const gInp = document.getElementById("cmpGuardianName");
+          if (gInp) gInp.required = minorChk.checked;
+        });
+      }
+
+      const form = document.getElementById("complaintsForm");
+      if (form) {
+        form.addEventListener("submit", async ev => {
+          ev.preventDefault();
+          const btn = document.getElementById("cmpSubmitBtn");
+          const fullName = document.getElementById("cmpFullName").value.trim();
+          const email = document.getElementById("cmpEmail").value.trim().toLowerCase();
+          const docType = document.getElementById("cmpDocType").value;
+          const docNumber = document.getElementById("cmpDocNumber").value.trim();
+          const phone = document.getElementById("cmpPhone").value.trim();
+          const address = document.getElementById("cmpAddress").value.trim();
+          const isMinor = document.getElementById("cmpIsMinor").checked;
+          const guardianName = document.getElementById("cmpGuardianName").value.trim();
+          const itemType = (document.querySelector('input[name="cmpItemType"]:checked')?.value) || "producto";
+          const itemDesc = document.getElementById("cmpItemDesc").value.trim();
+          const amtRaw = document.getElementById("cmpItemAmount").value;
+          const itemAmount = amtRaw !== "" && !isNaN(parseFloat(amtRaw)) ? parseFloat(amtRaw) : null;
+          const claimType = (document.querySelector('input[name="cmpClaimType"]:checked')?.value) || "reclamo";
+          const detail = document.getElementById("cmpDetail").value.trim();
+          const consumerRequest = document.getElementById("cmpRequest").value.trim();
+
+          if (fullName.length < 2 || docNumber.length < 6 || !email.includes("@") || detail.length < 10 || consumerRequest.length < 5) {
+            showToast("Completa todos los campos obligatorios del formulario");
+            return;
+          }
+          if (isMinor && guardianName.length < 2) {
+            showToast("Ingresa el nombre del padre, madre o apoderado");
+            return;
+          }
+
+          btn.disabled = true;
+          btn.textContent = "Registrando hoja de reclamación...";
+
+          try {
+            let claimCode = "LR-" + new Date().getFullYear() + "-" + String(Date.now()).slice(-6);
+            if (sb) {
+              const { data, error } = await sb.rpc("submit_complaint", {
+                p_full_name: fullName,
+                p_doc_type: docType,
+                p_doc_number: docNumber,
+                p_email: email,
+                p_phone: phone,
+                p_address: address,
+                p_is_minor: isMinor,
+                p_guardian_name: guardianName,
+                p_item_type: itemType,
+                p_item_amount: itemAmount,
+                p_item_description: itemDesc,
+                p_claim_type: claimType,
+                p_detail: detail,
+                p_consumer_request: consumerRequest
+              });
+              if (error) {
+                showToast("Error registrando reclamo: " + error.message);
+                btn.disabled = false;
+                btn.textContent = "Registrar Hoja de Reclamación";
+                return;
+              }
+              if (Array.isArray(data) && data[0] && data[0].claim_code) {
+                claimCode = data[0].claim_code;
+              } else if (data && data.claim_code) {
+                claimCode = data.claim_code;
+              }
+            }
+
+            body.innerHTML = `
+              <div class="comp-form-wrap">
+                <div class="comp-success-box">
+                  <div style="font-size:2rem;margin-bottom:6px;">✓</div>
+                  <h3 style="margin:0 0 6px;font-size:1.08rem;font-weight:800;">Hoja de Reclamación Registrada</h3>
+                  <p style="margin:0;font-size:0.80rem;color:var(--text-secondary);">Conserva tu código oficial de seguimiento:</p>
+                  <div class="comp-code-pill" id="registeredClaimCode">${escapeHtml(claimCode)}</div>
+                  <p style="margin:0 0 14px;font-size:0.78rem;color:var(--text-secondary);line-height:1.5;">
+                    Registrado a nombre de <strong>${escapeHtml(fullName)}</strong> (${escapeHtml(email)}). Recibirás respuesta formal en un plazo máximo de <strong>15 días hábiles improrrogables</strong>.
+                  </p>
+                  <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn-purple" id="copyClaimCodeBtn">Copiar código</button>
+                    <button type="button" class="btn-outline" style="width:auto;padding:10px 16px;" data-close-modal="complaintsModal">Volver a la tienda</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            document.getElementById("copyClaimCodeBtn")?.addEventListener("click", () => {
+              copyTextFallback(claimCode).then(() => showToast("Código copiado ✓"));
+            });
+            showToast("Hoja de reclamación registrada ✓");
+          } catch (err) {
+            showToast("Error al enviar reclamo: " + (err.message || "Intenta de nuevo"));
+            btn.disabled = false;
+            btn.textContent = "Registrar Hoja de Reclamación";
+          }
+        });
+      }
+
+      openModal("complaintsModal");
+    }
+
+    document.getElementById("footerLumiBtn").addEventListener("click", () => { closeAllOverlays(true, true); toggleLumi(true); });
+    document.getElementById("footerTermsBtn").addEventListener("click", () => openTermsLegalModal(false));
+    document.getElementById("footerComplaintsBtn").addEventListener("click", openComplaintsModal);
 
     const searchInput = document.getElementById("searchInput");
     const searchClearBtn = document.getElementById("searchClearBtn");
@@ -13459,7 +14118,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     function toggleLumi(forceOpen = null) {
       const next = forceOpen !== null ? forceOpen : !state.lumiOpen;
       if (next) {
-        closeAllOverlays(true);
+        if (!state.lumiOpen) {
+          closeAllOverlays(true, true);
+          pushOverlayState("lumiChatBox");
+        }
         if (state.lumiStep === "bye") {
           const msgs = document.getElementById("lumiMessages");
           msgs.insertAdjacentHTML("beforeend", `<div class="chat-msg bot">${t("lumiWelcomeBack")}</div>`);
@@ -13467,6 +14129,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           renderLumiOptions();
           setTimeout(() => { msgs.scrollTop = msgs.scrollHeight; }, 30);
         }
+      } else if (state.lumiOpen) {
+        popOverlayState("lumiChatBox", false);
       }
       state.lumiOpen = next;
       if (state.lumiOpen) state.lumiScrollY = window.scrollY;
@@ -13484,7 +14148,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
     document.getElementById("closeLumiBtn").addEventListener("click", () => toggleLumi(false));
 
     MODAL_IDS.forEach(id => {
-      document.getElementById(id).addEventListener("click", e => { if (e.target.id === id) closeAllOverlays(); });
+      const mEl = document.getElementById(id);
+      if (mEl) mEl.addEventListener("click", e => { if (e.target.id === id) closeSingleOverlay(id, false); });
     });
 
     /* =========================================================
@@ -13802,7 +14467,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           <p class="auth-gate-note">${escapeHtml(t("authGateNoteModal"))}</p>
         </div>
       `;
-      openModal("legalModal");
+      openModal("legalModal", { stacked: true });
       const btn = document.getElementById("authGateModalContinueBtn");
       if (btn) {
         btn.addEventListener("click", () => goToLogin(intent), { once: true });
@@ -14724,15 +15389,10 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
        12. INIT
     ========================================================= */
     document.addEventListener("click", async e => {
-      if (e.target.closest("#openReviewsLegalBtn")) {
+      if (e.target.closest("#openReviewsLegalBtn, [data-open-reviews-legal]")) {
         document.getElementById("legalModalTitle").textContent = "Acerca de las calificaciones y opiniones";
-        document.getElementById("legalModalBody").innerHTML = `
-          <p style="margin:0;line-height:1.6;font-size:0.84rem;color:var(--text-secondary);">
-            Las calificaciones, estrellas y comentarios mostrados en esta sección corresponden exclusivamente a la comunidad de <strong>Lumen Hub</strong> y se administran de manera independiente a plataformas externas como Hotmart.<br><br>
-            El puntaje promedio y las barras de distribución se calculan automáticamente a partir de las reseñas publicadas en nuestra plataforma y se actualizan en tiempo real conforme nuevos usuarios comparten su opinión.
-          </p>
-        `;
-        openModal("legalModal");
+        document.getElementById("legalModalBody").innerHTML = REVIEWS_LEGAL_NOTICE_HTML;
+        openModal("legalModal", { stacked: true });
         return;
       }
 
@@ -14885,7 +15545,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     });
 
-    document.getElementById("closeAllReviewsBtn").addEventListener("click", closeAllReviewsScreen);
+    document.getElementById("closeAllReviewsBtn").addEventListener("click", () => closeAllReviewsScreen(false));
 
     document.getElementById("rfsOpenSortBtn").addEventListener("click", () => {
       document.querySelectorAll('input[name="rfsSortRadio"]').forEach(r => {
@@ -14915,13 +15575,13 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       renderAllReviewsScreenContent();
     });
 
-    document.getElementById("glbCloseBtn").addEventListener("click", closeGalleryLightbox);
+    document.getElementById("glbCloseBtn").addEventListener("click", () => closeGalleryLightbox(false));
     document.getElementById("galleryLightbox").addEventListener("click", e => {
       if (Date.now() - lbZoom.justInteractedAt < 350) return;
       if (Date.now() - lbZoom.openedAt < 350) return;
       // Only close when tapping the outer dark backdrop (never #glbStage or #glbMainImg)
       if (e.target.id === "galleryLightbox" && lbZoom.scale <= 1.02) {
-        closeGalleryLightbox();
+        closeGalleryLightbox(false);
       }
     });
 
@@ -15097,7 +15757,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         lbZoom.justInteractedAt = Date.now();
       }, { passive: false });
 
-      img.addEventListener("dblclick", e => {
+      stage.addEventListener("dblclick", e => {
         // CRITICAL: Ignore synthetic dblclick fired by mobile browsers right after touch double-tap!
         if (Date.now() - lbZoom.lastTouchEndAt < 650) {
           e.preventDefault();
@@ -15109,7 +15769,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         lbZoom.justInteractedAt = Date.now();
       });
 
-      img.addEventListener("mousedown", e => {
+      stage.addEventListener("mousedown", e => {
         if (e.button !== 0 || lbZoom.scale <= 1.02) return;
         e.preventDefault();
         mouseDragging = true;
@@ -15117,7 +15777,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
         mouseStartY = e.clientY;
         mouseOrigTx = lbZoom.tx;
         mouseOrigTy = lbZoom.ty;
-        img.classList.add("glb-dragging");
+        stage.classList.add("glb-dragging"); img.classList.add("glb-dragging");
       });
 
       window.addEventListener("mousemove", e => {
@@ -15131,7 +15791,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       window.addEventListener("mouseup", () => {
         if (!mouseDragging) return;
         mouseDragging = false;
-        img.classList.remove("glb-dragging");
+        stage.classList.remove("glb-dragging"); img.classList.remove("glb-dragging");
         applyLbTransform(false);
       });
 
@@ -15149,9 +15809,8 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           }
           return;
         }
-        const rfs = document.getElementById("allReviewsScreen");
-        if (rfs && rfs.classList.contains("open") && e.key === "Escape") {
-          closeAllReviewsScreen();
+        if (e.key === "Escape") {
+          closeTopOverlay(false);
         }
       });
     })();
@@ -15630,6 +16289,65 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           setTimeout(() => { if (!state.lumiBusy) updateLumiAvatars("idle"); }, 1400);
         }
       });
+    })();
+
+
+    /* =========================================================
+       COOKIE CONSENT BANNER + MEDIA PROTECTION + RESILIENT IMAGES
+    ========================================================= */
+    const COOKIE_CONSENT_KEY = "lh_cookie_consent_v1";
+    (function initCookieBanner() {
+      const banner = document.getElementById("cookieBanner");
+      if (!banner) return;
+      const saved = safeStoreGet(localStorage, COOKIE_CONSENT_KEY);
+      if (!saved) {
+        setTimeout(() => banner.classList.add("show"), 900);
+      }
+      function saveChoice(choice) {
+        safeStoreSet(localStorage, COOKIE_CONSENT_KEY, choice);
+        banner.classList.remove("show");
+      }
+      document.getElementById("cookieAcceptAllBtn")?.addEventListener("click", () => {
+        saveChoice("all");
+        showToast("Preferencias de cookies guardadas ✓");
+      });
+      document.getElementById("cookieEssentialBtn")?.addEventListener("click", () => {
+        saveChoice("essential");
+        showToast("Solo cookies esenciales activas ✓");
+      });
+      document.getElementById("cookieTermsLink")?.addEventListener("click", () => {
+        openTermsLegalModal(true);
+      });
+    })();
+
+    (function initGlobalMediaProtectionAndImageFallback() {
+      // Block context menu, drag & save shortcut across PC & Mobile
+      document.addEventListener("contextmenu", e => {
+        if (e.target && e.target.closest("input, textarea")) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener("dragstart", e => {
+        if (e.target && (e.target.tagName === "IMG" || e.target.closest("img, picture, video, canvas"))) {
+          e.preventDefault();
+        }
+      }, true);
+      document.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+          e.preventDefault();
+        }
+      });
+
+      // Automatic Cloudinary transform fallback if an image fails to load
+      window.addEventListener("error", e => {
+        const tEl = e.target;
+        if (!tEl || tEl.tagName !== "IMG") return;
+        const curSrc = tEl.getAttribute("src") || "";
+        if (!curSrc || curSrc.startsWith("data:")) return;
+        if (!tEl.dataset.lhRawRetry && curSrc.includes("res.cloudinary.com") && /\/upload\/[^/]*(f_auto|q_auto)[^/]*\//.test(curSrc)) {
+          tEl.dataset.lhRawRetry = "1";
+          tEl.src = curSrc.replace(/\/upload\/[^/]*(f_auto|q_auto)[^/]*\//, "/upload/");
+        }
+      }, true);
     })();
 
     init();
