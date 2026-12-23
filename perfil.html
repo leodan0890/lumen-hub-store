@@ -1153,6 +1153,139 @@
       touch-action: none;
     }
 
+    /* Lumi IA Floating Assistant in Perfil */
+    .lumi-prof-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 120;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.32), rgba(124, 58, 237, 0.34));
+      border: 2px solid rgba(34, 211, 238, 0.78);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14), 0 8px 24px rgba(6, 182, 212, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 1.45rem;
+      transition: transform 0.18s ease;
+    }
+    .lumi-prof-fab:hover { transform: scale(1.07); }
+    .lumi-prof-fab:active { transform: scale(0.95); }
+    .lumi-prof-box {
+      position: fixed;
+      right: 12px;
+      bottom: 86px;
+      width: min(92vw, 365px);
+      max-height: min(68dvh, 490px);
+      background: var(--bg-surface);
+      border: 1.5px solid rgba(34, 211, 238, 0.45);
+      border-radius: 22px;
+      box-shadow: var(--shadow-lg);
+      z-index: 130;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(16px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .lumi-prof-box.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .lumi-prof-head {
+      background: linear-gradient(135deg, #1E1346 0%, #3B1D7A 60%, #0E7490 100%);
+      color: #FFFFFF;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+    .lumi-prof-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    .lumi-p-msg {
+      max-width: 89%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.80rem;
+      line-height: 1.44;
+      word-break: break-word;
+    }
+    .lumi-p-msg.bot {
+      align-self: flex-start;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-color);
+      border-bottom-left-radius: 4px;
+    }
+    .lumi-p-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #7C3AED, #6D28D9);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+    .lumi-prof-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .lumi-p-media {
+      margin-top: 7px;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+    }
+    .lumi-p-media img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      display: block;
+      pointer-events: auto !important;
+      cursor: pointer;
+    }
+    .lumi-p-media video {
+      width: 100%;
+      max-height: 200px;
+      display: block;
+      background: #000;
+      pointer-events: auto !important;
+    }
+    .lumi-p-act {
+      margin-top: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: #6EE7B7;
+    }
+    .lumi-p-act.err {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.40);
+      color: #FDA4AF;
+    }
+
     /* Danger Zone & Account Deletion Confirmation Modal */
     .danger-zone-card {
       margin-top: 22px;
@@ -1585,6 +1718,25 @@
       </form>
     </div>
   </div>
+
+  <!-- Lumi IA Floating Assistant in Perfil -->
+  <button type="button" class="lumi-prof-fab" id="lumiProfFab" aria-label="Hablar con Lumi IA" title="Lumi IA">🤖</button>
+  <section class="lumi-prof-box" id="lumiProfBox" aria-label="Asistente Virtual Lumi IA">
+    <div class="lumi-prof-head">
+      <div>
+        <strong style="display:block;font-size:0.90rem;">Lumi IA</strong>
+        <small id="lumiProfSub" style="font-size:0.68rem;color:#A5F3FC;">Asistente virtual con IA</small>
+      </div>
+      <button type="button" class="del-modal-close" id="closeLumiProfBtn" style="background:rgba(255,255,255,0.16);color:#FFF;border:none;">✕</button>
+    </div>
+    <div class="lumi-prof-msgs" id="lumiProfMsgs">
+      <div class="lumi-p-msg bot">¡Hola! Soy Lumi ✨ ¿En qué puedo ayudarte desde tu perfil hoy?</div>
+    </div>
+    <form class="lumi-prof-form" id="lumiProfForm" autocomplete="off">
+      <input type="text" class="form-input" id="lumiProfInput" placeholder="Escríbele a Lumi..." style="flex:1;height:38px;padding:0 12px;" />
+      <button type="submit" class="btn-primary" id="lumiProfSendBtn" style="width:auto;height:38px;padding:0 13px;font-size:0.80rem;">Enviar</button>
+    </form>
+  </section>
 
   <div class="toast" id="toastEl"></div>
 
@@ -2667,6 +2819,181 @@
     if (!IS_LOCAL_PREVIEW && "serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
     }
+
+    /* =========================================================
+       LUMI IA + PRESENCIA EN TIEMPO REAL EN PERFIL.HTML
+    ========================================================= */
+    function escP(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function scrollLumiProfBottom() {
+      const box = document.getElementById("lumiProfMsgs");
+      if (!box) return;
+      const go = () => { box.scrollTop = box.scrollHeight; };
+      go();
+      requestAnimationFrame(() => { go(); requestAnimationFrame(go); });
+      setTimeout(go, 120);
+    }
+
+    const lumiProfHistory = [];
+    let lumiProfBusy = false;
+
+    async function executePerfilLumiActions(actions) {
+      if (!sb || !state.user || !Array.isArray(actions) || !actions.length) return [];
+      const out = [];
+      for (const act of actions) {
+        if (!act || !act.type) continue;
+        try {
+          if (act.type === "update_site_settings") {
+            const patch = { ...(act.params || {}), updated_at: new Date().toISOString() };
+            const { error } = await sb.from("site_settings").update(patch).eq("id", 1);
+            out.push(error ? { ok: false, text: "Permiso denegado: " + error.message } : { ok: true, text: "✓ Configuración global actualizada." });
+            continue;
+          }
+          const targetId = String(act.target_id || "").trim();
+          if (!targetId) continue;
+          let patch = null;
+          if (act.type === "toggle_product_visibility") patch = { is_active: Boolean(act.params?.is_active), updated_at: new Date().toISOString() };
+          else if (act.type === "update_product_badge") patch = { badge: String(act.params?.badge ?? "").trim(), updated_at: new Date().toISOString() };
+          else if (act.type === "update_product_price") patch = { price_usd: Number(act.params?.price_usd), updated_at: new Date().toISOString() };
+          else if (act.type === "update_product_fields") patch = { ...(act.params || {}), updated_at: new Date().toISOString() };
+          if (patch) {
+            const { error } = await sb.from("products").update(patch).or(`id.eq.${targetId},order_code.ilike.${targetId}`);
+            out.push(error ? { ok: false, text: "Error: " + error.message } : { ok: true, text: `✓ Cambio aplicado en ${targetId}.` });
+          }
+        } catch (err) {
+          out.push({ ok: false, text: "Error: " + (err.message || err) });
+        }
+      }
+      return out;
+    }
+
+    (function initPerfilLumiAndPresence() {
+      const fab = document.getElementById("lumiProfFab");
+      const box = document.getElementById("lumiProfBox");
+      const closeBtn = document.getElementById("closeLumiProfBtn");
+      const form = document.getElementById("lumiProfForm");
+      const input = document.getElementById("lumiProfInput");
+      const sendBtn = document.getElementById("lumiProfSendBtn");
+      const msgs = document.getElementById("lumiProfMsgs");
+      const subEl = document.getElementById("lumiProfSub");
+      if (!fab || !box || !form || !msgs) return;
+
+      fab.addEventListener("click", () => {
+        const opening = !box.classList.contains("open");
+        box.classList.toggle("open", opening);
+        if (subEl && state.user) {
+          const em = (state.user.email || "").toLowerCase().trim();
+          if (ADMIN_EMAILS.includes(em)) subEl.textContent = "👑 Super Admin · Control 100%";
+          else if (state.isAdmin) subEl.textContent = "★ Admin Delegado";
+          else subEl.textContent = "Asistente virtual con IA";
+        }
+        if (opening) scrollLumiProfBottom();
+      });
+      closeBtn?.addEventListener("click", () => box.classList.remove("open"));
+
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        if (lumiProfBusy) return;
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        lumiProfBusy = true;
+        sendBtn.disabled = true;
+
+        msgs.insertAdjacentHTML("beforeend", `<div class="lumi-p-msg user">${escP(text)}</div>`);
+        const tid = "lumi_p_th_" + Date.now();
+        msgs.insertAdjacentHTML("beforeend", `<div class="lumi-p-msg bot" id="${tid}">Lumi está pensando...</div>`);
+        scrollLumiProfBottom();
+
+        try {
+          let authToken = "";
+          let catalog = [];
+          let lumiMedia = [];
+          let liveStats = null;
+
+          if (sb) {
+            try {
+              const { data: sd } = await sb.auth.getSession();
+              authToken = sd?.session?.access_token || "";
+            } catch {}
+            try {
+              const { data: prods } = await sb.from("products").select("id, order_code, title, type, price_usd, is_deal, discount_pct, badge, is_active, category").limit(100);
+              if (Array.isArray(prods)) catalog = prods;
+            } catch {}
+            try {
+              const { data: lm } = await sb.from("lumi_media").select("id, title, media_type, media_url, keywords, description, allowed_role").eq("is_active", true).limit(60);
+              if (Array.isArray(lm)) lumiMedia = lm;
+            } catch {}
+            if (state.isAdmin) {
+              try {
+                const { data: st } = await sb.rpc("get_admin_live_stats");
+                if (st) liveStats = st;
+              } catch {}
+            }
+          }
+
+          const res = await fetch("/api", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+            },
+            body: JSON.stringify({
+              message: text,
+              catalog,
+              history: lumiProfHistory.slice(-8),
+              lumiMedia,
+              stats: liveStats,
+              pageContext: "perfil",
+              authToken
+            })
+          });
+
+          const data = await res.json();
+          const replyText = String(data.reply || "¿En qué te puedo ayudar?");
+          lumiProfHistory.push({ role: "user", text }, { role: "model", text: replyText });
+
+          let actHtml = "";
+          if (Array.isArray(data.actions) && data.actions.length) {
+            const actRes = await executePerfilLumiActions(data.actions);
+            actHtml = actRes.map(r => `<div class="lumi-p-act ${r.ok ? "" : "err"}">${escP(r.text)}</div>`).join("");
+          }
+
+          let medHtml = "";
+          if (Array.isArray(data.media) && data.media.length) {
+            medHtml = data.media.map(m => {
+              const u = String(m.url || "");
+              if (!/^https:\/\//i.test(u)) return "";
+              const isV = m.type === "video" || /\.(mp4|webm|mov)(\?|$)/i.test(u) || u.includes("/video/upload/");
+              return `<div class="lumi-p-media">${isV
+                ? `<video controls playsinline preload="metadata" src="${escP(u)}"></video>`
+                : `<img src="${escP(optCloudinaryUrl(u, 520))}" alt="${escP(m.title || "")}" onclick="window.open('${escP(u)}','_blank')" onload="scrollLumiProfBottom()" />`}</div>`;
+            }).join("");
+          }
+
+          const el = document.getElementById(tid);
+          if (el) el.innerHTML = `<div>${escP(replyText)}</div>${actHtml}${medHtml}`;
+          scrollLumiProfBottom();
+        } catch {
+          const el = document.getElementById(tid);
+          if (el) el.textContent = "No pude conectar con Lumi en este momento.";
+          scrollLumiProfBottom();
+        } finally {
+          lumiProfBusy = false;
+          sendBtn.disabled = false;
+          scrollLumiProfBottom();
+        }
+      });
+
+      const pingPerfilPresence = async () => {
+        if (!sb || !state.user) return;
+        try { await sb.rpc("ping_user_presence"); } catch {}
+      };
+      setTimeout(pingPerfilPresence, 1800);
+      setInterval(pingPerfilPresence, 60000);
+    })();
   </script>
 </body>
 </html>

@@ -4465,6 +4465,64 @@
       margin: 4px 0 0;
     }
 
+    /* Lumi IA Multimedia (Cloudinary Images & Videos) + Executive Action Chips */
+    .lumi-media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .lumi-media-card {
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+    }
+    .lumi-media-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      color: var(--accent-cyan);
+      background: rgba(6, 182, 212, 0.08);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .lumi-media-img-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      cursor: zoom-in;
+      background: var(--bg-surface-2);
+    }
+    .lumi-media-img-btn img {
+      width: 100%;
+      max-height: 185px;
+      object-fit: cover;
+      display: block;
+    }
+    .lumi-media-video {
+      width: 100%;
+      max-height: 210px;
+      display: block;
+      background: #000000;
+      pointer-events: auto !important;
+    }
+    .lumi-action-log {
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1.38;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #34D399;
+    }
+    .lumi-action-log.err {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.40);
+      color: #FDA4AF;
+    }
+
     /* Lumi Keyboard-Open Mobile Mode */
     .lumi-chat-box.kb-open {
       right: 8px;
@@ -10628,6 +10686,9 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (s.plin_number && s.plin_number.trim()) {
         dynMethods.push({ id: "plin", name: "Plin (Perú)", value: s.plin_number.trim(), sub: holder });
       }
+      if (s.prex_number && s.prex_number.trim()) {
+        dynMethods.push({ id: "prex", name: "Prex Perú (Prexpe)", value: s.prex_number.trim(), sub: holder });
+      }
       if (dynMethods.length > 0) {
         dynMethods.push({ id: "paypal", name: "PayPal (Internacional)", value: "pagos@lumenhub.digital", sub: "Pago instantáneo USD" });
         PAYMENT_METHODS = dynMethods;
@@ -12046,7 +12107,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       }
     }
 
-    const HERO_AUTO_INTERVAL_MS = 20000; // 20 segundos por anuncio
+    const HERO_AUTO_INTERVAL_MS = 8000; // 8 segundos por anuncio
     let heroAutoIntervalId = null;
 
     function resetHeroAutoTimer() {
@@ -12213,27 +12274,48 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       if (!row || trendingLoopState.bound) return;
       trendingLoopState.bound = true;
 
-      const pauseFor = (ms = 1400) => {
-        trendingLoopState.pausedUntil = performance.now() + ms;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchIsHorizDrag = false;
+      let lastTouchAt = 0;
+
+      row.addEventListener("touchstart", e => {
+        lastTouchAt = Date.now();
+        trendingLoopState.hovering = false;
+        touchIsHorizDrag = false;
+        if (e.touches && e.touches.length) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      row.addEventListener("touchmove", e => {
+        lastTouchAt = Date.now();
+        if (!e.touches || !e.touches.length) return;
+        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dx > 8 && dx > dy) {
+          touchIsHorizDrag = true;
+          trendingLoopState.pointerDown = true;
+          trendingLoopState.scrollFloat = row.scrollLeft;
+        }
+      }, { passive: true });
+
+      const finishTouch = () => {
+        lastTouchAt = Date.now();
+        trendingLoopState.pointerDown = false;
+        trendingLoopState.hovering = false;
+        trendingLoopState.scrollFloat = row.scrollLeft;
+        trendingLoopState.pausedUntil = touchIsHorizDrag ? performance.now() + 250 : 0;
+        touchIsHorizDrag = false;
       };
+      row.addEventListener("touchend", finishTouch, { passive: true });
+      row.addEventListener("touchcancel", finishTouch, { passive: true });
 
-      row.addEventListener("touchstart", () => {
-        trendingLoopState.pointerDown = true;
-        trendingLoopState.scrollFloat = row.scrollLeft;
-        pauseFor(2500);
-      }, { passive: true });
-      row.addEventListener("touchend", () => {
-        trendingLoopState.pointerDown = false;
-        trendingLoopState.scrollFloat = row.scrollLeft;
-        pauseFor(1100);
-      }, { passive: true });
-      row.addEventListener("touchcancel", () => {
-        trendingLoopState.pointerDown = false;
-        trendingLoopState.scrollFloat = row.scrollLeft;
-        pauseFor(1100);
-      }, { passive: true });
-
-      row.addEventListener("mouseenter", () => { trendingLoopState.hovering = true; });
+      row.addEventListener("mouseenter", () => {
+        if (Date.now() - lastTouchAt < 800) return;
+        trendingLoopState.hovering = true;
+      });
       row.addEventListener("mouseleave", () => {
         trendingLoopState.hovering = false;
         if (trendingLoopState.dragging) {
@@ -12242,31 +12324,38 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
           row.classList.remove("is-dragging");
         }
         trendingLoopState.scrollFloat = row.scrollLeft;
-        pauseFor(500);
+        trendingLoopState.pausedUntil = 0;
       });
       row.addEventListener("mousedown", e => {
-        if (e.button !== 0) return;
-        trendingLoopState.dragging = true;
-        trendingLoopState.pointerDown = true;
+        if (e.button !== 0 || Date.now() - lastTouchAt < 800) return;
         trendingLoopState.dragStartX = e.clientX;
         trendingLoopState.dragStartScroll = row.scrollLeft;
         trendingLoopState.scrollFloat = row.scrollLeft;
-        row.classList.add("is-dragging");
-        pauseFor(2500);
+        trendingLoopState.dragging = false;
+        trendingLoopState._mouseDown = true;
       });
       window.addEventListener("mousemove", e => {
-        if (!trendingLoopState.dragging) return;
+        if (!trendingLoopState._mouseDown) return;
         const dx = e.clientX - trendingLoopState.dragStartX;
-        row.scrollLeft = trendingLoopState.dragStartScroll - dx;
-        trendingLoopState.scrollFloat = row.scrollLeft;
+        if (!trendingLoopState.dragging && Math.abs(dx) > 6) {
+          trendingLoopState.dragging = true;
+          trendingLoopState.pointerDown = true;
+          row.classList.add("is-dragging");
+        }
+        if (trendingLoopState.dragging) {
+          row.scrollLeft = trendingLoopState.dragStartScroll - dx;
+          trendingLoopState.scrollFloat = row.scrollLeft;
+        }
       });
       window.addEventListener("mouseup", () => {
-        if (!trendingLoopState.dragging) return;
+        if (!trendingLoopState._mouseDown) return;
+        const wasDrag = trendingLoopState.dragging;
+        trendingLoopState._mouseDown = false;
         trendingLoopState.dragging = false;
         trendingLoopState.pointerDown = false;
         row.classList.remove("is-dragging");
         trendingLoopState.scrollFloat = row.scrollLeft;
-        pauseFor(900);
+        trendingLoopState.pausedUntil = wasDrag ? performance.now() + 250 : 0;
       });
 
       row.addEventListener("scroll", () => {
@@ -16357,8 +16446,7 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const dx = Math.abs(e.clientX - cardTapState.startX);
       const dy = Math.abs(e.clientY - cardTapState.startY);
       const dWinY = Math.abs((window.scrollY || 0) - cardTapState.startWinY);
-      const dRowX = cardTapState.rowEl ? Math.abs(cardTapState.rowEl.scrollLeft - cardTapState.startRowX) : 0;
-      if (dx > 10 || dy > 10 || dWinY > 6 || dRowX > 6) {
+      if (dx > 12 || dy > 12 || dWinY > 8) {
         cardTapState.moved = true;
       }
     }, { passive: true });
@@ -16676,9 +16764,152 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
 
 
     /* =========================================================
-       LUMI IA — CHAT CON TECLADO CONECTADO A /api (CLOUDFLARE)
+       LUMI IA — CHAT EJECUTIVO, MULTIMEDIA CLOUDINARY, AUTOSCROLL Y PRESENCIA
     ========================================================= */
     const lumiAiHistory = [];
+    let lumiMediaCache = [];
+
+    function scrollLumiToBottom() {
+      const msgs = document.getElementById("lumiMessages");
+      if (!msgs) return;
+      const go = () => { msgs.scrollTop = msgs.scrollHeight; };
+      go();
+      requestAnimationFrame(() => {
+        go();
+        requestAnimationFrame(go);
+      });
+      setTimeout(go, 90);
+      setTimeout(go, 240);
+    }
+
+    async function loadLumiMediaCache() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from("lumi_media")
+          .select("id, title, media_type, media_url, keywords, description, allowed_role")
+          .eq("is_active", true)
+          .order("created_at", { ascending: false })
+          .limit(60);
+        if (!error && Array.isArray(data)) lumiMediaCache = data;
+      } catch {}
+    }
+
+    async function pingUserPresenceIndex() {
+      if (!sb || !state.user) return;
+      try { await sb.rpc("ping_user_presence"); } catch {}
+    }
+
+    async function executeLumiAdminActionsIndex(actions) {
+      if (!sb || !Array.isArray(actions) || !actions.length) return [];
+      const results = [];
+      for (const act of actions) {
+        if (!act || !act.type) continue;
+        try {
+          if (act.type === "update_site_settings") {
+            const patch = { ...(act.params || {}), updated_at: new Date().toISOString() };
+            const { error } = await sb.from("site_settings").update(patch).eq("id", 1);
+            if (error) {
+              results.push({ ok: false, text: "Permiso denegado: " + error.message });
+            } else {
+              results.push({ ok: true, text: "✓ Configuración global actualizada en Supabase." });
+              try {
+                await sb.from("audit_logs").insert([{
+                  admin_email: state.user?.email || "lumi",
+                  action: "Lumi IA: Configuración global",
+                  target_type: "site_settings",
+                  target_id: "id=1",
+                  details: JSON.stringify(act.params || {})
+                }]);
+              } catch {}
+              if (typeof syncSiteSettingsFromCloud === "function") await syncSiteSettingsFromCloud();
+            }
+            continue;
+          }
+
+          const rawTarget = String(act.target_id || "").trim();
+          const prod = (Array.isArray(PRODUCTS) ? PRODUCTS : []).find(
+            p => String(p.id).toLowerCase() === rawTarget.toLowerCase() || String(p.orderCode || p.order_code || "").toLowerCase() === rawTarget.toLowerCase()
+          );
+          const targetId = prod ? prod.id : rawTarget;
+          if (!targetId) continue;
+
+          let patch = null;
+          let label = "";
+          if (act.type === "toggle_product_visibility") {
+            const nextVis = Boolean(act.params?.is_active);
+            patch = { is_active: nextVis, updated_at: new Date().toISOString() };
+            label = nextVis ? `✓ Producto ${targetId} publicado.` : `✓ Producto ${targetId} ocultado.`;
+          } else if (act.type === "update_product_badge") {
+            const nextBadge = String(act.params?.badge ?? "").trim();
+            patch = { badge: nextBadge, updated_at: new Date().toISOString() };
+            label = nextBadge ? `✓ Insignia de ${targetId} cambiada a ${nextBadge}.` : `✓ Insignia quitada de ${targetId}.`;
+          } else if (act.type === "update_product_price") {
+            const nextPrice = Number(act.params?.price_usd);
+            if (!Number.isFinite(nextPrice) || nextPrice < 0) continue;
+            patch = { price_usd: nextPrice, updated_at: new Date().toISOString() };
+            label = `✓ Precio de ${targetId} actualizado a $${nextPrice.toFixed(2)} USD.`;
+          } else if (act.type === "update_product_fields") {
+            const allowed = ["title", "description", "badge", "price_usd", "discount_pct", "is_deal", "is_active"];
+            patch = { updated_at: new Date().toISOString() };
+            for (const k of allowed) {
+              if (act.params && act.params[k] !== undefined) patch[k] = act.params[k];
+            }
+            label = `✓ Producto ${targetId} actualizado.`;
+          }
+
+          if (patch) {
+            const { error } = await sb.from("products").update(patch).eq("id", targetId);
+            if (error) {
+              results.push({ ok: false, text: `Error en ${targetId}: ${error.message}` });
+            } else {
+              results.push({ ok: true, text: label });
+              try {
+                await sb.from("audit_logs").insert([{
+                  admin_email: state.user?.email || "lumi",
+                  action: `Lumi IA: ${act.type}`,
+                  target_type: "product",
+                  target_id: targetId,
+                  details: JSON.stringify(act.params || {})
+                }]);
+              } catch {}
+              if (typeof syncProductsFromCloud === "function") await syncProductsFromCloud();
+            }
+          }
+        } catch (err) {
+          results.push({ ok: false, text: "Error ejecutando acción: " + (err.message || err) });
+        }
+      }
+      return results;
+    }
+
+    function renderLumiMediaHtml(mediaList) {
+      if (!Array.isArray(mediaList) || !mediaList.length) return "";
+      const items = mediaList.map(m => {
+        const url = String(m.url || "").trim();
+        if (!/^https:\/\//i.test(url)) return "";
+        const title = m.title ? `<div class="lumi-media-title">${escapeHtml(m.title)}</div>` : "";
+        const isVideo = m.type === "video" || /\.(mp4|webm|mov|m3u8)(\?|$)/i.test(url) || url.includes("/video/upload/");
+        if (isVideo) {
+          return `
+            <div class="lumi-media-card">
+              ${title}
+              <video class="lumi-media-video" controls playsinline preload="metadata" src="${escapeHtml(url)}"></video>
+            </div>
+          `;
+        }
+        return `
+          <div class="lumi-media-card">
+            ${title}
+            <button type="button" class="lumi-media-img-btn" data-lumi-zoom="${escapeHtml(url)}">
+              <img src="${escapeHtml(optCloudinaryUrl(url, 600))}" alt="${escapeHtml(m.title || "Recurso")}" loading="lazy" onload="scrollLumiToBottom()" />
+            </button>
+          </div>
+        `;
+      }).filter(Boolean).join("");
+      return items ? `<div class="lumi-media-list">${items}</div>` : "";
+    }
+
     (function initLumiTextChat() {
       const form = document.getElementById("lumiTextForm");
       const input = document.getElementById("lumiTextInput");
@@ -16686,10 +16917,20 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
       const msgs = document.getElementById("lumiMessages");
       if (!form || !input || !msgs) return;
 
+      msgs.addEventListener("click", e => {
+        const zoomBtn = e.target.closest("[data-lumi-zoom]");
+        if (zoomBtn) {
+          const zUrl = zoomBtn.getAttribute("data-lumi-zoom");
+          if (zUrl && typeof openGalleryLightbox === "function") {
+            openGalleryLightbox([zUrl], 0);
+          }
+        }
+      });
+
       input.addEventListener("focus", () => {
         lumiInputFocusedAt = Date.now();
-        setTimeout(adjustLumiForKeyboard, 80);
-        setTimeout(adjustLumiForKeyboard, 280);
+        setTimeout(() => { adjustLumiForKeyboard(); scrollLumiToBottom(); }, 80);
+        setTimeout(() => { adjustLumiForKeyboard(); scrollLumiToBottom(); }, 280);
       });
       input.addEventListener("blur", () => {
         lumiInputFocusedAt = Date.now();
@@ -16714,32 +16955,68 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             <span class="thinking-bubble"><span class="mini-spin"></span> ${t("lumiThinking")}</span>
           </div>
         `);
-        msgs.scrollTop = msgs.scrollHeight;
+        scrollLumiToBottom();
 
         try {
+          if (!lumiMediaCache.length) await loadLumiMediaCache();
+
+          let authToken = "";
+          if (sb) {
+            try {
+              const { data: sessData } = await sb.auth.getSession();
+              authToken = sessData?.session?.access_token || "";
+            } catch {}
+          }
+
+          let liveStats = null;
+          if (sb && state.isAdmin) {
+            try {
+              const { data: stData } = await sb.rpc("get_admin_live_stats");
+              if (stData) liveStats = stData;
+            } catch {}
+          }
+
           const catalogPayload = (Array.isArray(PRODUCTS) ? PRODUCTS : []).map(p => ({
             id: p.id,
+            order_code: p.orderCode || p.order_code || "",
             title: getProdTitle(p),
             type: p.type,
             price_usd: Number(p.priceUsd) || 0,
             is_deal: Boolean(p.isDeal),
             discount_pct: Number(p.discountPct) || 0,
+            badge: p.badge || "",
+            is_active: p.is_active !== false,
             category: p.category || ""
           }));
 
           const res = await fetch("/api", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(authToken ? { Authorization: `Bearer ${authToken}` } : {})
+            },
             body: JSON.stringify({
               message: text,
               catalog: catalogPayload,
-              history: lumiAiHistory.slice(-6)
+              history: lumiAiHistory.slice(-8),
+              lumiMedia: lumiMediaCache,
+              stats: liveStats,
+              pageContext: "index",
+              authToken
             })
           });
 
           const data = await res.json();
           const replyText = String(data.reply || "¡Hola! ¿En qué producto te puedo ayudar?");
           lumiAiHistory.push({ role: "user", text }, { role: "model", text: replyText });
+
+          let actionHtml = "";
+          if (Array.isArray(data.actions) && data.actions.length) {
+            const actionResults = await executeLumiAdminActionsIndex(data.actions);
+            actionHtml = actionResults
+              .map(r => `<div class="lumi-action-log ${r.ok ? "" : "err"}">${escapeHtml(r.text)}</div>`)
+              .join("");
+          }
 
           let cardsHtml = "";
           if (Array.isArray(data.product_ids) && data.product_ids.length) {
@@ -16760,15 +17037,18 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             }).join("");
           }
 
+          const mediaHtml = renderLumiMediaHtml(data.media);
+
           const waHtml = data.show_whatsapp
             ? `<a href="https://wa.me/${WHATSAPP_SUPPORT || WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener noreferrer" class="lumi-wa-inline-btn">${t("lumiWaOpenLink")}</a>`
             : "";
 
           const thEl = document.getElementById(thinkingId);
           if (thEl) {
-            thEl.innerHTML = `<div>${escapeHtml(replyText)}</div>${cardsHtml}${waHtml}`;
+            thEl.innerHTML = `<div>${escapeHtml(replyText)}</div>${actionHtml}${mediaHtml}${cardsHtml}${waHtml}`;
           }
           updateLumiAvatars("happy");
+          scrollLumiToBottom();
         } catch (err) {
           const waLink = `https://wa.me/${WHATSAPP_SUPPORT || WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
           const thEl = document.getElementById(thinkingId);
@@ -16779,13 +17059,21 @@ WITH CHECK (lower(auth.jwt() ->> 'email') = 'jhenryhhuaman@gmail.com');`;
             `;
           }
           updateLumiAvatars("idle");
+          scrollLumiToBottom();
         } finally {
           state.lumiBusy = false;
           if (sendBtn) sendBtn.disabled = false;
-          msgs.scrollTop = msgs.scrollHeight;
+          scrollLumiToBottom();
           setTimeout(() => { if (!state.lumiBusy) updateLumiAvatars("idle"); }, 1400);
         }
       });
+
+      // Cargar multimedia de Lumi y activar latido de presencia cada 60s
+      setTimeout(() => {
+        loadLumiMediaCache();
+        pingUserPresenceIndex();
+      }, 1500);
+      setInterval(pingUserPresenceIndex, 60000);
     })();
 
 
